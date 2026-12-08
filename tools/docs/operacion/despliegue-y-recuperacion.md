@@ -69,7 +69,7 @@ La contraseña no se pasa mediante argumentos de shell. El usuario necesita los 
 ```bash
 python3 tools/documentacion/respaldar_base.py \
   --defaults-file /ruta/privada/client.cnf \
-  --database sgp \
+  --database _2627_PC01 \
   --output-dir /ruta/privada/respaldos/sgp-AAAA-MM-DD-HHMM
 ```
 

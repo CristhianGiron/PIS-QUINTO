@@ -89,7 +89,7 @@ def verify(defaults, database):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--defaults-file',type=Path,required=True)
-    parser.add_argument('--database',default='sgp')
+    parser.add_argument('--database',default='_2627_PC01')
     parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args()
     result=verify(args.defaults_file,args.database)

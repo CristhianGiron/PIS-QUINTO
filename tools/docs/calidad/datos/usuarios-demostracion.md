@@ -80,7 +80,7 @@ Para verificar los registros directamente en MySQL, utilice un archivo de conexi
 ```bash
 python3 tools/demo/verificar_demostracion.py \
   --defaults-file /ruta/privada/mysql-pruebas.cnf \
-  --database sgp \
+  --database _2627_PC01 \
   --output docs/calidad/ejecuciones/demostracion/verificacion-datos.json
 ```
 

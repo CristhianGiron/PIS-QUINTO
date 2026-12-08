@@ -27,7 +27,7 @@ Desde `PC01_BackEnd`:
 
 La API local se ejecuta en `http://localhost:8080`. Configure las variables de
 conexión y seleccione el perfil requerido antes de iniciar el servicio. Por defecto
-usa `jdbc:mysql://localhost:3306/sgp`, Connector/J y `MySQLDialect`. Flyway
+usa `jdbc:mysql://localhost:3306/_2627_PC01`, Connector/J y `MySQLDialect`. Flyway
 aplica V1–V32 y Hibernate valida el esquema. Para comprobar las migraciones
 en una instancia MySQL temporal, ejecute desde la raíz del proyecto:
 

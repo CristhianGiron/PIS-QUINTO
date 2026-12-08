@@ -28,7 +28,7 @@ pruebas y produccion.
 Por defecto el backend intenta conectarse a:
 
 ```text
-jdbc:mysql://localhost:3306/sgp
+jdbc:mysql://localhost:3306/_2627_PC01
 ```
 
 ## Compartir en la red local
@@ -75,7 +75,7 @@ recomienda un dominio, HTTPS y un proxy inverso.
 Variables recomendadas para desarrollo:
 
 ```bash
-export SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/sgp
+export SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/_2627_PC01
 export SPRING_DATASOURCE_USERNAME=cristhian
 export SPRING_DATASOURCE_PASSWORD=1234
 export SPRING_JPA_HIBERNATE_DDL_AUTO=validate
@@ -91,12 +91,12 @@ export JWT_SECRET=dev-default-jwt-secret-please-change-this-32chars!
 
 Los perfiles `dev` y `prod` usan MySQL por defecto, con URL `jdbc:mysql:`,
 driver `com.mysql.cj.jdbc.Driver` y `org.hibernate.dialect.MySQLDialect`.
-Conservan el nombre de base `sgp` y las credenciales locales configuradas.
+Conservan el nombre de base `_2627_PC01` y las credenciales locales configuradas.
 Revise las variables exportadas o configuradas en el IDE: tienen prioridad sobre
 los archivos y deben dejar de apuntar a MariaDB. Si necesita definirlas:
 
 ```bash
-export SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/sgp
+export SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/_2627_PC01
 export SPRING_DATASOURCE_DRIVER_CLASS_NAME=com.mysql.cj.jdbc.Driver
 export SPRING_JPA_HIBERNATE_DIALECT=org.hibernate.dialect.MySQLDialect
 ```
@@ -143,7 +143,7 @@ Variables minimas:
 
 ```bash
 export SPRING_PROFILES_ACTIVE=prod
-export SPRING_DATASOURCE_URL=jdbc:mysql://host:3306/sgp
+export SPRING_DATASOURCE_URL=jdbc:mysql://host:3306/_2627_PC01
 export SPRING_DATASOURCE_USERNAME=usuario
 export SPRING_DATASOURCE_PASSWORD=clave
 export SPRING_JPA_HIBERNATE_DDL_AUTO=validate
@@ -189,7 +189,7 @@ revisar dos cosas:
 Para MySQL:
 
 ```bash
-export SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/sgp
+export SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/_2627_PC01
 export SPRING_DATASOURCE_DRIVER_CLASS_NAME=com.mysql.cj.jdbc.Driver
 export SPRING_JPA_HIBERNATE_DIALECT=org.hibernate.dialect.MySQLDialect
 ```
