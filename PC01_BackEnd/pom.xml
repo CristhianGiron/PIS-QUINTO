@@ -27,7 +27,10 @@
 	<description>API del Sistema de Gestión de Prácticas académicas</description>
 	<url/>
 	<licenses>
-		<license/>
+		<license>
+			<name>Licencia propietaria SGP - Todos los derechos reservados</name>
+			<comments>Consulte LICENSE en PIS-QUINTO. Se requiere autorización previa y escrita salvo los usos legales y las autorizaciones vigentes, incluido el uso académico institucional que corresponda.</comments>
+		</license>
 	</licenses>
 	<developers>
 		<developer/>

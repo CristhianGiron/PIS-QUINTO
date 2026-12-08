@@ -2,6 +2,7 @@
   "name": "sgp-qa",
   "version": "1.0.0",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Herramientas reproducibles de comprobación del SGP",
   "engines": {
     "node": ">=22.12.0"

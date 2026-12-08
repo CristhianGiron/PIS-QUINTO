@@ -14,6 +14,8 @@
 
 Proyecto PIS-QUINTO. La plataforma conserva su nombre: Sistema de Gestión de Prácticas (SGP). Incluye una API Spring Boot y una aplicación React. Versión en `VERSION`.
 
+Proyecto propietario. Copyright © 2026 Cristhian Hipólito Girón Chamba, respecto de los derechos que le correspondan sobre sus aportaciones originales. Todos los derechos reservados. La [licencia propietaria](LICENSE) exige autorización previa y escrita salvo los usos permitidos por la ley y las autorizaciones vigentes; reconoce expresamente la licencia institucional para uso académico no comercial prevista en el artículo 114 del Código Ingenios, cuando corresponda. Se respetan los derechos de otros titulares y las licencias de terceros.
+
 ## Ejecutar
 
 Configure MySQL y las variables de entorno siguiendo la [guía de configuración](../PLE-academico/docs/operacion/configuracion-entornos.md).
