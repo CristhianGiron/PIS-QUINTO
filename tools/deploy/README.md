@@ -1,6 +1,6 @@
 # Despliegue de PC01 en Loxasmart
 
-Aplicación: `PC01_BackEnd` (Spring Boot 4.0.6, bytecode Java 17) y
+Aplicación: `PC01_BackEnd` (Spring Boot 4.0.6, bytecode Java 25) y
 `PC01_FrontEnd` (React 19, Create React App y navegación hash).
 Las migraciones MySQL V1–V32 se conservan sin modificar.
 
@@ -33,13 +33,13 @@ bash tools/deploy/build.sh VERSION_NUEVA
 
 `build.sh` ejecuta Maven `clean verify`, `npm ci`, la suite React y la construcción
 para la subruta. Produce `.deploy/VERSION_NUEVA`, ignorado por Git, con JAR, frontend,
-comprobador JDBC compilado para Java 17 y `SHA256SUMS`. No incluye archivos privados.
+comprobador JDBC compilado para Java 25 y `SHA256SUMS`. No incluye archivos privados.
 No omite pruebas ante un fallo.
 
 Use un **JDK** para compilar. El servidor solo necesita un entorno de ejecución.
-`TEST_JAVA` permite probar con otro ejecutable Java; `MOCKITO_AGENT` permite indicar
-el JAR de Mockito compatible con el proyecto para evitar el auto-attach de la JVM.
-En este equipo se usó JDK 21 para compilar y Java 25 para ejecutar las pruebas.
+`TEST_JAVA` permite probar con otro ejecutable Java 25. Maven Surefire carga
+automáticamente Mockito como agente al iniciar las pruebas, sin auto-attach.
+La compilación y las pruebas requieren JDK 25. `build.sh` selecciona el JDK mediante `tools/java25.sh`; `SGP_JAVA25_HOME` permite indicar una instalación propia.
 
 ## Preparación inicial de la cuenta
 

@@ -17,6 +17,8 @@ Las herramientas y la documentación están incluidas en este repositorio. Las g
 | Carpeta | Propósito |
 | --- | --- |
 | [Documentos](docs/README.md) | Guías técnicas, requisitos, API, memoria académica y evidencias conservadas |
+| `java25.sh` | Selección del JDK 25 para la terminal actual: `source tools/java25.sh` |
+| `configurar-java25-global.sh` | Instalación y selección de Java 25 para todos los usuarios de Ubuntu/Debian; requiere `sudo` |
 | `documentacion/` | Catálogo, cabeceras, enlaces y exportación de requisitos; respaldo, recuperación y empaquetado |
 | [QA](qa/README.md) | Contratos estáticos y recorridos de navegador con su propio lockfile |
 | `academico/` | Capturador de imágenes para la memoria académica |

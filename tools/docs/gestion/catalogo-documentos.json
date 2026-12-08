@@ -319,7 +319,7 @@
       "audiencia": "Lectores de la sección",
       "versionReferencia": "1.0.0-rc.1",
       "revisionDocumental": "2026-12-08",
-      "contenidoSha256": "db5d757eafc7a0ea9c8e1645fe0f1998594491fe93b603fa3f51d891920cbb82"
+      "contenidoSha256": "8a05f3699ec3c84b4f326fae777a8965e0c5250a33e3039ec23ffd45d145e46f"
     },
     {
       "id": "DOC-A3620F7E",
@@ -396,7 +396,18 @@
       "audiencia": "Desarrollo",
       "versionReferencia": "1.0.0-rc.1",
       "revisionDocumental": "2026-12-08",
-      "contenidoSha256": "7c8ff50ac11e41dcd7ba1c0596e1a0e5b4f68b212225ecfdd43750281335bd76"
+      "contenidoSha256": "6af755cf042d463d9edd06fceb04237a2b76ae69c2a9274571d8c96928bc9d5f"
+    },
+    {
+      "id": "DOC-EF01F844",
+      "ruta": "tools/docs/desarrollo/migracion-java25-2026-12-08.md",
+      "titulo": "Migración del backend a Java 25 LTS",
+      "tipo": "Guía técnica",
+      "estado": "Vigente",
+      "audiencia": "Desarrollo",
+      "versionReferencia": "1.0.0-rc.1",
+      "revisionDocumental": "2026-12-08",
+      "contenidoSha256": "99f8a435163411325bcc270644886a4e0ff059f5beb5f892b2f213cf2d0282bb"
     },
     {
       "id": "DOC-979031BD",
@@ -462,7 +473,7 @@
       "audiencia": "Operación",
       "versionReferencia": "1.0.0-rc.1",
       "revisionDocumental": "2026-12-08",
-      "contenidoSha256": "5ec05faba8468e8e82900fb648e47a6e29eb038927d768f24295dc4a03fe06d9"
+      "contenidoSha256": "276228b5d57ae04a904b57a389382308eceac02555126f8d899287efaac862c2"
     },
     {
       "id": "DOC-6FB0971B",

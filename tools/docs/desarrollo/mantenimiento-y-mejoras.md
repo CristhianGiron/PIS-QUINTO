@@ -13,7 +13,7 @@ Esta guía organiza el trabajo futuro del SGP. La PLE es un recurso académico y
 
 ## Preparar el entorno
 
-Desde `PIS-QUINTO`, configure MySQL según [operación](../operacion/configuracion-entornos.md). Use una base de pruebas separada al ensayar cambios de esquema. El backend necesita Java 17; el frontend usa React y su lockfile de npm.
+Desde `PIS-QUINTO`, configure MySQL según [operación](../operacion/configuracion-entornos.md). Use una base de pruebas separada al ensayar cambios de esquema. El backend necesita un JDK 25 LTS completo; el frontend usa React y su lockfile de npm.
 
 ```bash
 cd PC01_BackEnd

@@ -23,6 +23,8 @@
 
 Los entornos locales usan MySQL por defecto. La guía identifica cómo configurar sus perfiles y cómo comprobar el historial de migraciones de cada instalación. Las pruebas H2 no sustituyen la verificación sobre el motor de destino.
 
+El backend utiliza JDK 25 LTS. Consulte la [migración a Java 25 y su validación](migracion-java25-2026-12-08.md).
+
 ## Referencias del frontend
 
 - [Guía de desarrollo](frontend/guia-desarrollo.md): estructura, permisos y extensión de páginas.

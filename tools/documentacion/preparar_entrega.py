@@ -54,7 +54,7 @@ def main():
         '.env.prod.example: plantilla sin credenciales; completar en una ubicación privada.\n'
         'herramientas/: iniciador productivo y comprobaciones de respaldo/restauración.\n'
         'No se incluye ninguna base de datos ni archivo de credenciales.\n\n'
-        'Requisitos: Java 17 o superior compatible con el JAR, MySQL configurado,\n'
+        'Requisitos: Java 25 LTS compatible con el JAR, MySQL configurado,\n'
         'y un servidor web para el frontend. El iniciador usa loopback de forma predeterminada.\n'
         'Completar conexión, secreto JWT persistente y ruta SGP_JAR antes de iniciarlo.\n'
         'Flyway aplica migraciones al arrancar: respaldar, restaurar y ensayar antes de\n'

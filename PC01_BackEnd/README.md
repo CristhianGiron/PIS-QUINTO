@@ -13,7 +13,7 @@
 # PC01_BackEnd — backend de PIS-QUINTO
 
 API REST de PIS-QUINTO implementada con Spring Boot y Maven. El proyecto requiere
-Java 17 y MySQL; la configuración de perfiles y base de datos está centralizada en la
+un JDK 25 LTS completo y MySQL; la configuración de perfiles y base de datos está centralizada en la
 [guía de entornos](../tools/docs/operacion/configuracion-entornos.md).
 
 ## Ejecución y pruebas

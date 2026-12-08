@@ -17,6 +17,12 @@
 Esta guia resume como levantar el SGP sin mezclar configuracion de desarrollo,
 pruebas y produccion.
 
+El backend requiere un JDK 25 LTS completo. Configure `JAVA_HOME` y el `PATH` con ese JDK como predeterminado; compruebe
+que `java -version` y `javac -version` indiquen 25. En este equipo las nuevas
+terminales ya lo seleccionan automáticamente. El comando `source tools/java25.sh`
+queda como selección manual opcional desde la raíz de PIS-QUINTO. Si el JDK está en otra ubicación, defina
+`SGP_JAVA25_HOME` con su ruta. Consulte los [prerrequisitos](../../../README.md#prerrequisitos).
+
 ## Perfiles
 
 - Sin perfil activo, Spring usa el perfil `dev` por defecto.

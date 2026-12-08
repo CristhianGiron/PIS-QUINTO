@@ -8,7 +8,7 @@
 # @fecha         2026-11-09 11:08:16
 # @nota          Define la construcción y ejecución del contenedor del backend.
 
-FROM eclipse-temurin:17-jdk
+FROM eclipse-temurin:25-jdk
 
 WORKDIR /app
 

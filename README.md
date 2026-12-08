@@ -22,7 +22,7 @@ Proyecto propietario. Copyright © 2026 Cristhian Hipólito Girón Chamba, respe
 | --- | --- |
 | Node.js | Versión 22.12 o posterior de la rama 22, para el frontend y las herramientas de QA. [Descarga oficial](https://nodejs.org/en/download). |
 | npm | Versión 10, incluida en la distribución de Node.js 22. Se usa `npm ci` con el lockfile del proyecto. |
-| Java | JDK 17 o JDK 21 para compilar y ejecutar el backend; configure `JAVA_HOME` y el `PATH` para el mismo JDK. Se requiere `javac`, además de `java`. |
+| Java | JDK 25 LTS completo para compilar y ejecutar el backend. Se requiere `javac`, además de `java`; un JRE no basta para compilar. [Distribuciones de OpenJDK](https://jdk.java.net/). |
 | Maven y Spring Boot | El repositorio incluye Maven Wrapper (`mvnw` y `mvnw.cmd`), configurado con Maven 3.9.15. Spring Boot 4.0.6 y sus dependencias se descargan desde `pom.xml`; no necesita instalar Spring Boot, Spring CLI ni Maven globalmente. |
 | MySQL | Servidor MySQL 8.4, iniciado y accesible; una base `_2627_PC01` y un usuario con permisos para aplicar migraciones y operar sobre ella. |
 | Red y terminal | Acceso a los repositorios de npm y Maven durante la primera instalación. Los ejemplos usan Bash; en Windows use `mvnw.cmd` y la sintaxis de variables de su terminal. |
@@ -37,6 +37,10 @@ java -version
 javac -version
 mysql --version
 ```
+
+Configure `JAVA_HOME` y el `PATH` para que su terminal utilice el JDK 25 por defecto. En este equipo ya se selecciona automáticamente al abrir una terminal nueva. Si necesita seleccionarlo manualmente, `source tools/java25.sh` configura la terminal actual. Si lo instaló en otra ubicación, defina `SGP_JAVA25_HOME=/ruta/al/jdk-25` antes de cargarlo. En Windows, configure `JAVA_HOME` con su JDK 25 y agregue `%JAVA_HOME%\bin` al `PATH`. Compruebe que tanto `java` como `javac` indiquen la versión 25.
+
+La instalación comprobada y los resultados de pruebas se describen en el [informe de migración a Java 25](tools/docs/desarrollo/migracion-java25-2026-12-08.md).
 
 Con el JDK instalado, puede comprobar el Wrapper desde la raíz de `PIS-QUINTO`:
 
