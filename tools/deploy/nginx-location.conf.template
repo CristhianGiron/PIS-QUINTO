@@ -1,0 +1,41 @@
+# PARA EL ADMINISTRADOR: incluir en el bloque HTTPS existente de www.loxasmart.com.
+# Sustituir __BACKEND_PORT__ por el puerto asignado a esta cuenta.
+# No sustituye nginx.conf ni los bloques de otros usuarios.
+location = /_2627_PC01 {
+    return 308 /_2627_PC01/;
+}
+
+location ^~ /_2627_PC01/api/ {
+    client_max_body_size 60m;
+    proxy_pass http://127.0.0.1:__BACKEND_PORT__/api/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 120s;
+}
+
+location = /_2627_PC01/ws/notifications {
+    proxy_pass http://127.0.0.1:__BACKEND_PORT__/ws/notifications;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    # No registrar la query del WebSocket, que actualmente transporta el token JWT.
+    access_log off;
+    proxy_read_timeout 75s;
+}
+
+location ^~ /_2627_PC01/static/ {
+    alias /home/_2627_PC01/sgp-pc01/current/frontend/static/;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+}
+
+# La aplicación usa navegación hash. Los recursos inexistentes deben devolver 404.
+location /_2627_PC01/ {
+    alias /home/_2627_PC01/sgp-pc01/current/frontend/;
+    index index.html;
+    add_header Cache-Control "no-cache";
+}

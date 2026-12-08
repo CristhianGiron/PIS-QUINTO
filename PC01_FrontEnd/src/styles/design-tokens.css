@@ -1,0 +1,29 @@
+/*
+ * @institucion   Universidad Nacional de Loja
+ * @carrera       Pedagogía de las Ciencias Experimentales - Informática
+ * @asignatura    Programación Web
+ * @docente       Johnny H. Sánchez L.
+ * @proyecto      Sistema de Gestión de Prácticas (SGP)
+ * @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+ * @file          design-tokens.css
+ * @fecha         2026-12-07 01:24:11
+ * @nota          Define los estilos de la interfaz del SGP para design-tokens.
+ */
+
+/* Shared geometry and interaction tokens for every palette. */
+:root {
+  --sgp-radius-control: .625rem;
+  --sgp-radius-surface: .875rem;
+  --sgp-radius-popover: .75rem;
+  --sgp-radius-overlay: 1rem;
+  --sgp-control-height: 2.75rem;
+  --sgp-icon-button-size: 2.25rem;
+  --sgp-icon-tile-size: 2rem;
+  --sgp-motion-fast: 150ms;
+}
+@media (pointer: coarse) {
+  :root { --sgp-icon-button-size: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --sgp-motion-fast: 0ms; }
+}

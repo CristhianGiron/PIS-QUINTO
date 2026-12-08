@@ -7,44 +7,44 @@
   @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
   @file          README.md
   @fecha         2026-11-09 11:08:16
-  @nota          Documenta SGPv1.
+  @nota          Documenta PIS-QUINTO.
 -->
 
-# SGPv1
+# PIS-QUINTO
 
-Sistema de gestión de prácticas académicas compuesto por una API Spring Boot y
-una aplicación web React.
+Proyecto PIS-QUINTO. La plataforma conserva su nombre: Sistema de Gestión de Prácticas (SGP). Incluye una API Spring Boot y una aplicación React. Versión en `VERSION`.
 
-## Componentes
+## Ejecutar
 
-- [Backend](BackEnd/README.md): API REST, seguridad, persistencia y migraciones.
-- [Guía de desarrollo frontend](docs/desarrollo/frontend/guia-desarrollo.md):
-  interfaz web, autenticación, navegación y comandos de trabajo.
-- [Índice de documentación](docs/README.md): requisitos, permisos, guías técnicas
-  y artefactos relacionados.
+Configure MySQL y las variables de entorno siguiendo la [guía de configuración](../PLE-academico/docs/operacion/configuracion-entornos.md).
 
-## Primeros pasos
+```bash
+cd PC01_BackEnd
+./mvnw spring-boot:run
+```
 
-1. Configure los perfiles y la conexión de base de datos según la
-   [guía de entornos](docs/desarrollo/configuracion-entornos.md).
-2. Inicie la API desde `BackEnd` con `./mvnw spring-boot:run`.
-3. Instale dependencias e inicie la interfaz desde `FrontEnd` con
-   `npm install` y `npm start`.
-4. Para probar endpoints, siga la [guía Postman](docs/api/guia-postman.md).
+En otra terminal, desde `PIS-QUINTO`:
 
-En desarrollo local, la interfaz usa el proxy para comunicarse con la API en
-`http://localhost:8080`. Para cambiar a una IP compartida en la red local,
-consulte la [guía de configuración de entornos](docs/desarrollo/configuracion-entornos.md).
+```bash
+npm ci --prefix PC01_FrontEnd
+npm start --prefix PC01_FrontEnd
+```
 
+## Documentación y mantenimiento
 
-## Documentación por tarea
+La documentación académica y técnica se mantiene separada en [PLE-academico](../PLE-academico/README.md). Consulte la [ruta de mantenimiento y mejoras](../PLE-academico/docs/desarrollo/mantenimiento-y-mejoras.md), los [requisitos](../PLE-academico/docs/requisitos/especificacion.md) y la [guía de operación](../PLE-academico/docs/operacion/despliegue-y-recuperacion.md).
 
-- [Flujos y permisos del sistema](docs/producto/README.md).
-- [Requisitos y artefactos](docs/requisitos/README.md).
-- [API y Postman](docs/api/README.md).
-- [Desarrollo y operación](docs/desarrollo/README.md).
-- [Pruebas, informes y evidencias](docs/testing/README.md).
+`PC01_BackEnd/` y `PC01_FrontEnd/` contienen la aplicación; `tools/` conserva herramientas ejecutables de QA, demostración y operación. Las salidas de pruebas se escriben en `../PLE-academico/docs/calidad/ejecuciones/`. Los respaldos privados se conservan fuera de la web.
 
-Los [prototipos HTML/CSS](prototipos-interfaces/README.md) se conservan como material de diseño independiente del frontend React.
+Despliegue remoto: [scripts reutilizables](tools/deploy/README.md) y
+[estado verificado de Loxasmart](../PLE-academico/docs/operacion/despliegue-loxasmart.md).
 
-- [Estructura y convenciones del proyecto](docs/desarrollo/estructura-proyecto.md).
+## Verificar
+
+```bash
+npm test --prefix PC01_FrontEnd -- --watchAll=false --runInBand
+npm run build --prefix PC01_FrontEnd
+(cd PC01_BackEnd && ./mvnw test)
+node tools/qa/check-contracts.cjs
+python3 tools/documentacion/verificar_documentacion.py
+```

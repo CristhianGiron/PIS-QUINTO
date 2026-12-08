@@ -16,6 +16,7 @@ coverage/
 __pycache__/
 *.py[cod]
 *.tsbuildinfo
+.deploy/
 
 # Archivos temporales del entorno
 .DS_Store
@@ -23,9 +24,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Auxiliares regenerables de la bitácora LaTeX
-docs/bitacora/*.aux
-docs/bitacora/*.log
-docs/bitacora/*.out
-docs/bitacora/*.toc
-docs/bitacora/*.synctex.gz
+# Credenciales locales: conservar solo plantillas sin secretos
+.env
+.env.*
+!**/.env.example
+!**/.env.prod.example

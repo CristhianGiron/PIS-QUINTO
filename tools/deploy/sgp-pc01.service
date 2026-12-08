@@ -1,0 +1,20 @@
+[Unit]
+Description=SGP PC01 API (cuenta _2627_PC01)
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=exec
+WorkingDirectory=%h/sgp-pc01
+EnvironmentFile=%h/.config/sgp-pc01/runtime.env
+LoadCredentialEncrypted=db-password:%h/.config/sgp-pc01/db-password.cred
+LoadCredentialEncrypted=jwt-secret:%h/.config/sgp-pc01/jwt-secret.cred
+ExecStart=/bin/bash %h/sgp-pc01/current/ops/run-backend.sh
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=45
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
