@@ -1,0 +1,48 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          secuencia.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/practices/pages/PracticeIncidentsPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/practiceincident/PracticeIncidentController.java
+'/
+title CU-027 — Gestionar incidencias\nSecuencia — curso normal de eventos
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+skinparam maxMessageSize 65
+actor "Participante / responsable / dirección" as A
+boundary "PracticeIncidentsPage\n~#/practices · incidencias" as UI
+control "practiceincident/PracticeIncidentController" as C
+control "practiceincident/PracticeIncidentService" as S
+database "Persistencia del módulo" as DB
+A -> UI : Reportar situación; asignar responsable; evaluar y decidir con motivo
+UI -> C : POST /api/enrollments/{enrollmentId}/incidents\nPATCH /api/incidents/{id}/assign · /evaluate · /decide
+C -> S : Delegar operación del módulo
+S -> DB : Cargar datos necesarios
+DB --> S : Registros del ámbito solicitado
+S -> S : Participación, rol por transición, estado de incidencia y práctica
+S -> DB : Guardar incidencia e historial; dirección aplica los efectos académicos autorizados
+DB --> S : Resultado de persistencia o consulta
+S --> C : Incidencia actualizada y efectos reflejados en la práctica
+C --> UI : Respuesta de éxito
+UI --> A : Mostrar resultado de la operación
+note over UI, S
+Participante reporta; personal autorizado asigna; responsable evalúa;
+dirección decide. No se conceden todas las acciones al mismo rol.
+end note
+@enduml

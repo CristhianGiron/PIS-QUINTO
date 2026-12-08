@@ -1,0 +1,48 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          secuencia.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/documents/pages/DidacticPlansPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/DidacticPlanController.java
+'/
+title CU-020 — Gestionar planificación didáctica\nSecuencia — curso normal de eventos
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+skinparam maxMessageSize 65
+actor "Estudiante / tutor institucional / supervisor" as A
+boundary "DidacticPlansPage\n~#/didactic-plans" as UI
+control "DidacticPlanController" as C
+control "DidacticPlanService" as S
+database "Persistencia del módulo" as DB
+A -> UI : Crear o editar planificación; supervisor añade recomendaciones
+UI -> C : POST /api/didactic-plans · o PUT /api/didactic-plans/{id}\nSupervisión: PATCH /api/didactic-plans/{id}/recommendations
+C -> S : Delegar operación del módulo
+S -> DB : Cargar datos necesarios
+DB --> S : Registros del ámbito solicitado
+S -> S : Autoría, rol y práctica asignada; campos de la planificación
+S -> DB : Guardar planificación o recomendaciones autorizadas
+DB --> S : Resultado de persistencia o consulta
+S --> C : Planificación y retroalimentación actualizadas
+C --> UI : Respuesta de éxito
+UI --> A : Mostrar resultado de la operación
+note over UI, S
+La edición y las recomendaciones se habilitan por rol y ámbito; no equivalen a
+una aprobación documental de L.2.
+end note
+@enduml

@@ -18,6 +18,10 @@ __pycache__/
 *.tsbuildinfo
 .deploy/
 
+# Resultados regenerables; conservar el paquete citado por la guía de despliegue.
+/tools/docs/calidad/ejecuciones/*
+!/tools/docs/calidad/ejecuciones/despliegue-loxasmart-2026-12-07/
+
 # Archivos temporales del entorno
 .DS_Store
 npm-debug.log*

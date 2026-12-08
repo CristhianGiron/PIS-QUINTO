@@ -146,6 +146,6 @@ const practices = [
   }
  } finally { await browser.close();await new Promise(r => server.close(r)); }
  const evidence = { date: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Guayaquil' }).format(new Date()), mode: 'Isolated API fixtures, not live backend authorization', routes: results.length, interactions, errors, toolbarChecks, results };
- fs.writeFileSync(path.join(project, '../PLE-academico/docs/calidad/ejecuciones/evidencia-qa-workspaces.json'), JSON.stringify(evidence, null, 2));
+ fs.writeFileSync(path.join(project, 'tools/docs/calidad/ejecuciones/evidencia-qa-workspaces.json'), JSON.stringify(evidence, null, 2));
  console.log(JSON.stringify({ routes: results.length, interactions, toolbarChecks: toolbarChecks.length, errors }));if (errors.length) process.exitCode = 1;
 })().catch(e => { console.error(e);process.exitCode = 1; });

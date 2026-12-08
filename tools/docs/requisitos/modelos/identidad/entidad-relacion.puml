@@ -1,0 +1,124 @@
+@startuml
+title SGP — Entidad–relación: Identidad y acceso
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+entity "academic_cycles" as academic_cycles <<referencia>> #F0F0F0 {
+    career_id : bigint
+  * id : bigint <<PK>>
+}
+entity "account_roles" as account_roles {
+  * account_id : bigint <<PK>> <<FK>>
+  * role_id : bigint <<PK>> <<FK>>
+}
+entity "accounts" as accounts {
+  * deleted : bit(1)
+  * enabled : bit(1)
+  * locked : bit(1)
+  * password_change_required : bit(1)
+    academic_cycle_id : bigint <<FK>>
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+  * id : bigint <<PK>>
+    institution_id : bigint <<FK>>
+    person_id : bigint <<FK>>
+    updated_at : datetime(6)
+  * password : varchar(255)
+    profile_image_type : varchar(255)
+  * username : varchar(255)
+    profile_image : longblob
+    career_id : bigint <<FK>>
+    grade_id : bigint <<FK>>
+    grade_parallel_id : bigint <<FK>>
+  * auth_version : bigint
+  .. Claves únicas ..
+  UK1 : person_id
+  UK2 : username
+}
+entity "auth_sessions" as auth_sessions {
+  * id : varchar(36) <<PK>>
+  * account_id : bigint <<FK>>
+  * refresh_hash : varchar(64)
+  * created_at : datetime(6)
+  * expires_at : datetime(6)
+    revoked_at : datetime(6)
+}
+entity "careers" as careers <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "grade_parallels" as grade_parallels <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+  * grade_id : bigint
+}
+entity "grades" as grades <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+    institution_id : bigint
+}
+entity "institutions" as institutions <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "notifications" as notifications {
+    is_read : bit(1)
+    created_at : datetime(6)
+  * id : bigint <<PK>>
+  * recipient_id : bigint <<FK>>
+    updated_at : datetime(6)
+    link : varchar(255)
+    title : varchar(255)
+    type : varchar(255)
+    message : longtext
+}
+entity "persons" as persons {
+  * id : bigint <<PK>>
+    address : varchar(255)
+    cedula : varchar(255)
+    institutional_email : varchar(255)
+    last_names : varchar(255)
+    names : varchar(255)
+    phone : varchar(255)
+  .. Claves únicas ..
+  UK1 : institutional_email
+  UK2 : cedula
+}
+entity "refresh_token" as refresh_token {
+  * revoked : bit(1)
+    account_id : bigint <<FK>>
+    expiration : datetime(6)
+  * id : bigint <<PK>>
+    token : varchar(255)
+}
+entity "roles" as roles {
+  * id : bigint <<PK>>
+  * name : varchar(255)
+  .. Claves únicas ..
+  UK1 : name
+}
+accounts ||--o{ account_roles : account_id ->\nid
+roles ||--o{ account_roles : role_id ->\nid
+academic_cycles |o..o{ accounts : academic_cycle_id ->\nid
+academic_cycles |o..o{ accounts : academic_cycle_id, career_id ->\nid, career_id
+grades |o..o{ accounts : grade_id, institution_id ->\nid, institution_id
+grade_parallels |o..o{ accounts : grade_parallel_id, grade_id ->\nid, grade_id
+careers |o..o{ accounts : career_id ->\nid
+grades |o..o{ accounts : grade_id ->\nid
+grade_parallels |o..o{ accounts : grade_parallel_id ->\nid
+persons |o..o| accounts : person_id ->\nid
+institutions |o..o{ accounts : institution_id ->\nid
+accounts ||..o{ auth_sessions : account_id ->\nid
+accounts ||..o{ notifications : recipient_id ->\nid
+accounts |o..o{ refresh_token : account_id ->\nid
+legend bottom
+Fuente: information_schema de MySQL reconstruido con V1–V32, sin datos operativos.
+* : NOT NULL; PK : clave primaria; FK : clave foránea; UK : clave única.
+GENERATED : columna calculada por MySQL, no editable de forma independiente.
+Cardinalidad física: nulabilidad y unicidad de las columnas de cada FK.
+FK compuestas conservan todas sus columnas; los CHECK se identifican por nombre.
+<<referencia>>: tabla de otra área, muestra PK y claves referenciadas.
+Línea continua: FK incluida en la PK; discontinua: relación no identificadora.
+endlegend
+@enduml

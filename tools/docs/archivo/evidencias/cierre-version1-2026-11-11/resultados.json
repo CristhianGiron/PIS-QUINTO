@@ -1,0 +1,251 @@
+{
+  "version": "1.0.0-rc.1",
+  "date": "2026-11-11",
+  "sourceCommit": "50354aee5786e4172420fe0731567fc581d7b4f8",
+  "acceptance": "institutional-pending",
+  "rehearsal": {
+    "rehearsalPassed": true,
+    "backupDirectory": "/home/cristhian/Escritorio/SGP/.backups/sgp-cierre-v1-20261111-105207",
+    "backupSha256": "517d1f851289e7011ce38661231707aa8e53e24b4ec5d76336301f88891daab4",
+    "restoredTablesV23": 54,
+    "preservedBusinessTables": 53,
+    "versionAfterRehearsal": "27",
+    "httpSmoke": [
+      {
+        "route": "/api/public/institutional-defaults",
+        "status": 200
+      },
+      {
+        "route": "/api/account/me",
+        "status": 401
+      },
+      {
+        "route": "/api/enrollments/practices",
+        "status": 401
+      },
+      {
+        "route": "/api/admin/recovery/password",
+        "status": 400,
+        "productionRecoveryDisabled": true
+      }
+    ],
+    "httpRoles": [
+      {
+        "role": "ROLE_ESTUDIANTE",
+        "bcryptLogin": true,
+        "profile": 200,
+        "accountAdministration": 403,
+        "rotatingRefresh": true,
+        "reusedRefresh": 401,
+        "revokedSession": 401
+      },
+      {
+        "role": "ROLE_TUTOR_PRACTICAS",
+        "bcryptLogin": true,
+        "profile": 200,
+        "accountAdministration": 403,
+        "rotatingRefresh": true,
+        "reusedRefresh": 401,
+        "revokedSession": 401
+      },
+      {
+        "role": "ROLE_TUTOR_INSTITUCIONAL",
+        "bcryptLogin": true,
+        "profile": 200,
+        "accountAdministration": 403,
+        "rotatingRefresh": true,
+        "reusedRefresh": 401,
+        "revokedSession": 401
+      },
+      {
+        "role": "ROLE_DIRECTORA_INSTITUCION",
+        "bcryptLogin": true,
+        "profile": 200,
+        "accountAdministration": 403,
+        "rotatingRefresh": true,
+        "reusedRefresh": 401,
+        "revokedSession": 401
+      },
+      {
+        "role": "ROLE_DIRECTOR_PRACTICAS",
+        "bcryptLogin": true,
+        "profile": 200,
+        "accountAdministration": 403,
+        "rotatingRefresh": true,
+        "reusedRefresh": 401,
+        "revokedSession": 401
+      },
+      {
+        "role": "ROLE_ADMIN",
+        "bcryptLogin": true,
+        "profile": 200,
+        "accountAdministration": 200,
+        "rotatingRefresh": true,
+        "reusedRefresh": 401,
+        "revokedSession": 401
+      }
+    ],
+    "pdfRoundTrip": {
+      "sha256": "977c3278639ae259925d7cc1ee04b1a9d4c352f1d5e811716a5b373b1889fe35",
+      "bytes": 1170205,
+      "tablesVerifiedV27": 61,
+      "syntheticFixture": true
+    },
+    "operationalDatabaseModified": false
+  },
+  "localDatabase": {
+    "applied": true,
+    "version": "27",
+    "migrationsApplied": [
+      "24",
+      "25",
+      "26",
+      "27"
+    ],
+    "originalBusinessTablesPreserved": 53,
+    "httpSmoke": [
+      {
+        "route": "/api/public/institutional-defaults",
+        "status": 200
+      },
+      {
+        "route": "/api/account/me",
+        "status": 401
+      },
+      {
+        "route": "/api/enrollments/practices",
+        "status": 401
+      },
+      {
+        "route": "/api/admin/recovery/password",
+        "status": 400,
+        "productionRecoveryDisabled": true
+      }
+    ],
+    "preUpdateBackup": "/home/cristhian/Escritorio/SGP/.backups/sgp-cierre-v1-20261111-105207",
+    "postUpdateBackup": "/home/cristhian/Escritorio/SGP/.backups/sgp-cierre-v1-20261111-105207-v27",
+    "postUpdateBackupSha256": "02c807fc517c934bc87d864b2f76f6498e6719be22c41995b8c664795f07246d",
+    "hibernateValidate": true,
+    "verificationBackendStopped": true
+  },
+  "postUpdateRestore": {
+    "dumpSha256": "02c807fc517c934bc87d864b2f76f6498e6719be22c41995b8c664795f07246d",
+    "tablesVerified": 61,
+    "rowsVerified": 1876,
+    "restoredContentsMatch": true,
+    "version": "27"
+  },
+  "httpAuthenticationRoles": [
+    {
+      "role": "ROLE_ESTUDIANTE",
+      "bcryptLogin": true,
+      "profile": 200,
+      "accountAdministration": 403,
+      "rotatingRefresh": true,
+      "reusedRefresh": 401,
+      "revokedSession": 401
+    },
+    {
+      "role": "ROLE_TUTOR_PRACTICAS",
+      "bcryptLogin": true,
+      "profile": 200,
+      "accountAdministration": 403,
+      "rotatingRefresh": true,
+      "reusedRefresh": 401,
+      "revokedSession": 401
+    },
+    {
+      "role": "ROLE_TUTOR_INSTITUCIONAL",
+      "bcryptLogin": true,
+      "profile": 200,
+      "accountAdministration": 403,
+      "rotatingRefresh": true,
+      "reusedRefresh": 401,
+      "revokedSession": 401
+    },
+    {
+      "role": "ROLE_DIRECTORA_INSTITUCION",
+      "bcryptLogin": true,
+      "profile": 200,
+      "accountAdministration": 403,
+      "rotatingRefresh": true,
+      "reusedRefresh": 401,
+      "revokedSession": 401
+    },
+    {
+      "role": "ROLE_DIRECTOR_PRACTICAS",
+      "bcryptLogin": true,
+      "profile": 200,
+      "accountAdministration": 403,
+      "rotatingRefresh": true,
+      "reusedRefresh": 401,
+      "revokedSession": 401
+    },
+    {
+      "role": "ROLE_ADMIN",
+      "bcryptLogin": true,
+      "profile": 200,
+      "accountAdministration": 200,
+      "rotatingRefresh": true,
+      "reusedRefresh": 401,
+      "revokedSession": 401
+    }
+  ],
+  "mariadbRegression": {
+    "cases": 84,
+    "passed": 84,
+    "failures": 0,
+    "isolatedQaDatabase": true
+  },
+  "backend": {
+    "cases": 252,
+    "passed": 250,
+    "skippedOptionalSql": 2,
+    "failures": 0,
+    "errors": 0
+  },
+  "frontend": {
+    "suites": 59,
+    "tests": 212,
+    "passed": 212
+  },
+  "delivery": {
+    "version": "1.0.0-rc.1",
+    "archive": "/home/cristhian/Escritorio/SGP/entregas/sgp-1.0.0-rc.1.zip",
+    "sha256": "3754ce2672e3f5d7d37682f40bc2189b8a3f9aed3a935a1fdef891310f9df8a2",
+    "files": 23
+  },
+  "launcherChecks": [
+    {
+      "case": "missing_configuration",
+      "rejected": true
+    },
+    {
+      "case": "weak_or_development_secret",
+      "rejected": true
+    },
+    {
+      "case": "weak_or_development_secret",
+      "rejected": true
+    },
+    {
+      "case": "production_properties_forced_even_with_development_environment",
+      "passed": true,
+      "databaseContacted": false
+    }
+  ],
+  "preparationSourceSha256": {
+    "VERSION": "8e3ccfbe492191dbb919be7b4ef3d93bd88f92b1d99532b25ba19c5ad9f1f722",
+    "BackEnd/pom.xml": "174295a8d71e0f0dbb76244d4f509e6fdf7037e7ab940d879552ee392dbe0986",
+    "FrontEnd/package.json": "917e3ee36f54ce3d2b09134e6eb807e6b843196e1b8c4f4b368ac859dd241031",
+    "FrontEnd/package-lock.json": "8e07591c8deb31fa065f8fd13c3d33cb870149813d8e9d35c78384e26ae1da54",
+    "BackEnd/src/main/resources/application-prod.properties": "2ad488db36fe788f1e33c12979384e9ebaccacdc7022e398c0f1c7c6c31bb493",
+    "BackEnd/.env.prod.example": "19954ea8fb82bafbac32a512a7a7b7455691e4410311fd6b8cede9526e30f326",
+    "docs/herramientas/respaldar_base.py": "f669f00050b5f96ba54ed744dd35ae9a13293391f49676d7d7ba5298292e8f1a",
+    "docs/herramientas/actualizar_cabeceras.py": "0b51b7048ba3f5372cf11da53021f4ab7d41f1716cdc0f714531071c7343b4ca",
+    "docs/herramientas/verificar_documentacion.py": "98ffdc3890658e70c593b681853a494bb710dafd7b4fbe2b1cc8fe93b0c01665",
+    "docs/herramientas/preparar_entrega.py": "292ebc9ee57cedbc9855279f287cb9d74fe246b8e030f315ecc32dd1e672de56",
+    "docs/herramientas/verificar_respaldo.py": "9030cfb9a0f28ef9acb45d1e055153d21ca40c012933f8a09eddf682e0dc93d3",
+    "docs/herramientas/iniciar_produccion.sh": "903beb41e7ea1717c852b832cd302e1adffaa35f7657c74d64f974553a86c681"
+  }
+}

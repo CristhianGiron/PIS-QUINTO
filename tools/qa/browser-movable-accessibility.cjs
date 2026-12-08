@@ -14,7 +14,7 @@
 const fs=require('fs'),path=require('path'),http=require('http');
 const project=path.resolve(__dirname,'../..'),root=require('./runtime.cjs').buildPath;
 const puppeteer=require('./runtime.cjs').puppeteer;
-const output=process.env.SGP_QA_OUTPUT || path.join(project,'../PLE-academico/docs/calidad/ejecuciones/accesibilidad-movil');fs.mkdirSync(output,{recursive:true});
+const output=process.env.SGP_QA_OUTPUT || path.join(project,'tools/docs/calidad/ejecuciones/accesibilidad-movil');fs.mkdirSync(output,{recursive:true});
 const positionKey='sgp-accessibility-position';
 (async()=>{
  const server=http.createServer((req,res)=>{const f=path.resolve(root,'.'+(req.url.split('?')[0]==='/'?'/index.html':req.url.split('?')[0]));if(!f.startsWith(root+'/')||!fs.existsSync(f)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',({'.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.json':'application/json'})[path.extname(f)]||'text/html');fs.createReadStream(f).pipe(res);});

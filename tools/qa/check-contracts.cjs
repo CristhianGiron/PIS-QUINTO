@@ -51,8 +51,8 @@ function checkContracts() {
 }
 if(require.main===module){
  const result=checkContracts();
- fs.mkdirSync(path.join(project,'../PLE-academico/docs/calidad/ejecuciones'),{recursive:true});
- fs.writeFileSync(path.join(project,'../PLE-academico/docs/calidad/ejecuciones/evidencia-qa-contratos.json'),JSON.stringify(result,null,2)+'\n');
+ fs.mkdirSync(path.join(project,'tools/docs/calidad/ejecuciones'),{recursive:true});
+ fs.writeFileSync(path.join(project,'tools/docs/calidad/ejecuciones/evidencia-qa-contratos.json'),JSON.stringify(result,null,2)+'\n');
  console.log(JSON.stringify(result,null,2));if(result.missing.length)process.exitCode=1;
 }
 module.exports={buildConfig,checkContracts};

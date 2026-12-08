@@ -1,0 +1,133 @@
+@startuml
+title SGP — Clases de dominio: Revisión, planificación y versiones
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+class FeedbackComment {
+  - id : Long {id}
+  - documentType : FeedbackDocumentType
+  - documentId : Long
+  - sectionKey : String
+  - entryId : Long
+  - reviewCycle : Integer
+  - authorRole : String
+  - message : String
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+}
+class FeedbackHistoryEntry {
+  - id : Long {id}
+  - documentType : FeedbackDocumentType
+  - documentId : Long
+  - sectionKey : String
+  - entryId : Long
+  - reviewCycle : Integer
+  - authorRole : String
+  - message : String
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+}
+class DidacticPlan {
+  - id : Long {id}
+  - authorType : DidacticPlanAuthorType
+  - status : DidacticPlanStatus
+  - title : String
+  - teacherName : String
+  - areaSubject : String
+  - periods : Integer
+  - weeks : Integer
+  - startWeek : LocalDate
+  - endWeek : LocalDate
+  - gradeCourse : String
+  - parallel : String
+  - planningUnitTitle : String
+  - curricularInsertions : String
+  - learningObjectives : String
+  - evaluationCriteria : String
+  - duaPrinciples : String
+  - uploadedPdf : byte[]
+  - uploadedPdfFilename : String
+  - uploadedPdfContentType : String
+  - uploadedPdfSize : Long
+  - recommendations : String
+  - recommendedAt : LocalDateTime
+  - submittedAt : LocalDateTime
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class DidacticPlanWeek {
+  - id : Long {id}
+  - weekNumber : Integer
+  - startDate : LocalDate
+  - endDate : LocalDate
+  - contents : String
+  - skill : String
+  - methodologyActivities : String
+  - resources : String
+  - evaluationIndicators : String
+  - evaluationActivities : String
+}
+class DidacticPlanRevision {
+  - id : Long {id}
+  - revisionNumber : int
+  - returnedAt : LocalDateTime
+  - reason : String
+  - snapshotJson : String
+  - uploadedPdf : byte[]
+  - uploadedPdfFilename : String
+  - uploadedPdfContentType : String
+}
+class PracticeDocumentVersion {
+  - id : Long {id}
+  - kind : PracticeDocumentKind
+  - documentId : Long
+  - revisionNumber : int
+  - createdAt : LocalDateTime
+  - event : String
+  - documentStatus : String
+  - snapshotJson : String
+  - snapshotHash : String
+  - pdf : byte[]
+  - pdfHash : String
+}
+class Account <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Course <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Enrollment <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Institution <<referencia>> #F0F0F0 {
+  - id : Long
+}
+FeedbackComment "0..*" --> "0..1" Account : author
+FeedbackHistoryEntry "0..*" --> "0..1" Account : author
+DidacticPlan "0..*" --> "1" Enrollment : enrollment
+DidacticPlan "0..*" --> "1" Account : student
+DidacticPlan "0..*" --> "1" Course : course
+DidacticPlan "0..*" --> "0..1" Institution : educationalInstitution
+DidacticPlan "0..*" --> "1" Account : author
+DidacticPlan "0..*" --> "0..1" DidacticPlan : sourcePlan
+DidacticPlan "0..*" --> "0..1" Account : recommendedBy
+DidacticPlanWeek "0..*" --> "1" DidacticPlan : plan
+DidacticPlanRevision "0..*" --> "1" DidacticPlan : plan
+DidacticPlanRevision "0..*" --> "1" Account : returnedBy
+PracticeDocumentVersion "0..*" --> "1" Enrollment : enrollment
+PracticeDocumentVersion "0..*" --> "1" Account : actor
+legend bottom
+Clases y atributos declarados en las entidades Java del área.
+Métodos explícitos; getters/setters generados por Lombok se omiten.
+Multiplicidades de asociaciones propietarias según JPA y @JoinColumn.
+Las relaciones inversas mappedBy se representan una sola vez, desde su propietario.
+<<referencia>>: clase de otra área, abreviada a su identificador.
+endlegend
+@enduml

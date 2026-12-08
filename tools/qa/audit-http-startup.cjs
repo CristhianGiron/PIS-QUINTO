@@ -11,7 +11,7 @@
  */
 
 const fs=require('fs'),path=require('path'),{spawn}=require('child_process');
-const project=path.resolve(__dirname,'../..'),out=project+'/../PLE-academico/docs/calidad/ejecuciones/correcciones-2026-11-07';
+const project=path.resolve(__dirname,'../..'),out=project+'/tools/docs/calidad/ejecuciones/correcciones-2026-11-07';
 const options='--server.address=127.0.0.1 --server.port=0 --spring.profiles.active=test --spring.datasource.url=jdbc:h2:mem:sgp_audit_http;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa --spring.datasource.password= --spring.jpa.hibernate.ddl-auto=create-drop --spring.flyway.enabled=false --spring.sql.init.mode=never';
 const child=spawn('./mvnw',['-q','spring-boot:run','-Dspring-boot.run.useTestClasspath=true','-Dspring-boot.run.jvmArguments=-Dspring.devtools.restart.enabled=false','-Dspring-boot.run.arguments='+options],{cwd:project+'/PC01_BackEnd',detached:true,stdio:['ignore','pipe','pipe']});
 const log=fs.createWriteStream('/tmp/sgp-audit-http-server.log');let text='',started=false,finished=false;

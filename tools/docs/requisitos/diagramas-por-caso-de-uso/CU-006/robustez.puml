@@ -1,0 +1,59 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          robustez.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/catalogs/pages/LocationsPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/LocationController.java
+'/
+title CU-006 — Mantener ubicaciones y catálogos\nRobustez
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+left to right direction
+actor "Administrador" as A
+boundary "LocationsPage\n~#/locations · ~#/universities · catálogos de instituciones" as UI
+control "Coordinar mantener ubicaciones y catálogos\nLocationController / catálogos" as C
+control "Aplicar reglas de negocio\nLocationService / servicios de catálogo" as S
+A --> UI : Seleccionar catálogo y crear o editar un registro
+UI --> C : Solicitar operación
+C --> S : Coordinar validación y ejecución
+entity "Ubicación" as E0
+S --> E0 : Consultar / gestionar según operación
+entity "facultad" as E1
+S --> E1 : Consultar / gestionar según operación
+entity "carrera" as E2
+S --> E2 : Consultar / gestionar según operación
+entity "ciclo" as E3
+S --> E3 : Consultar / gestionar según operación
+entity "grado" as E4
+S --> E4 : Consultar / gestionar según operación
+entity "asignatura" as E5
+S --> E5 : Consultar / gestionar según operación
+note bottom of S
+Rol, campos, jerarquía y referencias del catálogo elegido
+end note
+note bottom of UI
+LocationsPage, UniversitiesPage y CatalogWorkflowPage representan catálogos
+distintos; el diagrama resume su patrón común.
+end note
+legend bottom
+Actor: participante externo
+Boundary: interfaz de entrada y salida
+Control: coordinación y reglas
+Entity: concepto persistente del dominio
+Modelo de análisis: no es un diagrama de clases Java.
+endlegend
+@enduml

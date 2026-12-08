@@ -1,0 +1,347 @@
+{
+  "segments": [
+    {
+      "id": "identidad",
+      "title": "Identidad y acceso",
+      "classes": [
+        "Account",
+        "Person",
+        "Role",
+        "AuthSession",
+        "RefreshToken",
+        "Notification"
+      ],
+      "tables": [
+        "account_roles",
+        "accounts",
+        "auth_sessions",
+        "notifications",
+        "persons",
+        "refresh_token",
+        "roles"
+      ],
+      "classCount": 6,
+      "tableCount": 7,
+      "associationCount": 10,
+      "foreignKeyCount": 14,
+      "classDocument": "requisitos/modelos/identidad/clases.puml",
+      "erDocument": "requisitos/modelos/identidad/entidad-relacion.puml"
+    },
+    {
+      "id": "academico",
+      "title": "Estructura académica",
+      "classes": [
+        "Faculty",
+        "Career",
+        "AcademicCycle",
+        "Grade",
+        "GradeParallel",
+        "Subject",
+        "Course"
+      ],
+      "tables": [
+        "academic_cycles",
+        "careers",
+        "courses",
+        "faculties",
+        "grade_parallels",
+        "grades",
+        "subjects"
+      ],
+      "classCount": 7,
+      "tableCount": 7,
+      "associationCount": 15,
+      "foreignKeyCount": 17,
+      "classDocument": "requisitos/modelos/academico/clases.puml",
+      "erDocument": "requisitos/modelos/academico/entidad-relacion.puml"
+    },
+    {
+      "id": "instituciones",
+      "title": "Instituciones y territorio",
+      "classes": [
+        "Institution",
+        "Province",
+        "Canton",
+        "Parish",
+        "InstitutionEducationLevel",
+        "EntityImage",
+        "InterfaceImage"
+      ],
+      "tables": [
+        "cantons",
+        "entity_images",
+        "institution_education_levels",
+        "institutions",
+        "interface_images",
+        "parishes",
+        "provinces"
+      ],
+      "classCount": 7,
+      "tableCount": 7,
+      "associationCount": 8,
+      "foreignKeyCount": 10,
+      "classDocument": "requisitos/modelos/instituciones/clases.puml",
+      "erDocument": "requisitos/modelos/instituciones/entidad-relacion.puml"
+    },
+    {
+      "id": "asignacion",
+      "title": "Asignación de prácticas",
+      "classes": [
+        "PracticeOffering",
+        "CourseGroup",
+        "CourseStudentMembership",
+        "Enrollment",
+        "PracticeAuditLog",
+        "WorkspaceDraft"
+      ],
+      "tables": [
+        "course_groups",
+        "course_student_memberships",
+        "enrollments",
+        "practice_audit_logs",
+        "practice_offerings",
+        "workspace_drafts"
+      ],
+      "classCount": 6,
+      "tableCount": 6,
+      "associationCount": 16,
+      "foreignKeyCount": 19,
+      "classDocument": "requisitos/modelos/asignacion/clases.puml",
+      "erDocument": "requisitos/modelos/asignacion/entidad-relacion.puml"
+    },
+    {
+      "id": "informes",
+      "title": "Informes L.1 y L.3",
+      "classes": [
+        "PracticeReport",
+        "PracticeReportActivityWeek",
+        "FinalReport",
+        "FinalReportActivityWeek"
+      ],
+      "tables": [
+        "final_report_activity_weeks",
+        "final_reports",
+        "practice_report_activity_weeks",
+        "practice_reports"
+      ],
+      "classCount": 4,
+      "tableCount": 4,
+      "associationCount": 16,
+      "foreignKeyCount": 16,
+      "classDocument": "requisitos/modelos/informes/clases.puml",
+      "erDocument": "requisitos/modelos/informes/entidad-relacion.puml"
+    },
+    {
+      "id": "planes",
+      "title": "Plan de actividades L.2",
+      "classes": [
+        "ActivityPlan",
+        "ActivityPlanScheduleWeek",
+        "ActivityPlanActivityWeek"
+      ],
+      "tables": [
+        "activity_plan_activity_weeks",
+        "activity_plan_schedule_weeks",
+        "activity_plans"
+      ],
+      "classCount": 3,
+      "tableCount": 3,
+      "associationCount": 8,
+      "foreignKeyCount": 8,
+      "classDocument": "requisitos/modelos/planes/clases.puml",
+      "erDocument": "requisitos/modelos/planes/entidad-relacion.puml"
+    },
+    {
+      "id": "evaluacion",
+      "title": "Evaluación, seguimiento y registro L.4–L.6",
+      "classes": [
+        "ActivityEvaluation",
+        "ActivityEvaluationAspect",
+        "PracticeFollowUpReport",
+        "PracticeFollowUpSession",
+        "CompletedActivityRecord",
+        "CompletedActivityRecordEntry"
+      ],
+      "tables": [
+        "activity_evaluation_aspects",
+        "activity_evaluations",
+        "completed_activity_record_entries",
+        "completed_activity_records",
+        "practice_follow_up_reports",
+        "practice_follow_up_sessions"
+      ],
+      "classCount": 6,
+      "tableCount": 6,
+      "associationCount": 19,
+      "foreignKeyCount": 19,
+      "classDocument": "requisitos/modelos/evaluacion/clases.puml",
+      "erDocument": "requisitos/modelos/evaluacion/entidad-relacion.puml"
+    },
+    {
+      "id": "revision",
+      "title": "Revisión, planificación y versiones",
+      "classes": [
+        "FeedbackComment",
+        "FeedbackHistoryEntry",
+        "DidacticPlan",
+        "DidacticPlanWeek",
+        "DidacticPlanRevision",
+        "PracticeDocumentVersion"
+      ],
+      "tables": [
+        "didactic_plan_revisions",
+        "didactic_plan_weeks",
+        "didactic_plans",
+        "feedback_comments",
+        "feedback_history_entries",
+        "practice_document_versions"
+      ],
+      "classCount": 6,
+      "tableCount": 6,
+      "associationCount": 14,
+      "foreignKeyCount": 24,
+      "classDocument": "requisitos/modelos/revision/clases.puml",
+      "erDocument": "requisitos/modelos/revision/entidad-relacion.puml"
+    },
+    {
+      "id": "formularios",
+      "title": "Formularios e instrumentos",
+      "classes": [
+        "StudentPracticeForm",
+        "StudentPracticeFormQuestion",
+        "StudentPracticeFormOption",
+        "StudentPracticeFormResponse",
+        "StudentPracticeFormAnswer",
+        "StudentPracticeFormAnswerOption"
+      ],
+      "tables": [
+        "student_practice_form_answer_options",
+        "student_practice_form_answers",
+        "student_practice_form_options",
+        "student_practice_form_questions",
+        "student_practice_form_responses",
+        "student_practice_forms"
+      ],
+      "classCount": 6,
+      "tableCount": 6,
+      "associationCount": 11,
+      "foreignKeyCount": 13,
+      "classDocument": "requisitos/modelos/formularios/clases.puml",
+      "erDocument": "requisitos/modelos/formularios/entidad-relacion.puml"
+    },
+    {
+      "id": "asistencia",
+      "title": "Jornadas y evidencias",
+      "classes": [
+        "PracticeSchedule",
+        "PracticeSchedulePeriod",
+        "PracticeAttendance",
+        "PracticePhoto"
+      ],
+      "tables": [
+        "practice_attendances",
+        "practice_photos",
+        "practice_schedule_periods",
+        "practice_schedules"
+      ],
+      "classCount": 4,
+      "tableCount": 4,
+      "associationCount": 10,
+      "foreignKeyCount": 10,
+      "classDocument": "requisitos/modelos/asistencia/clases.puml",
+      "erDocument": "requisitos/modelos/asistencia/entidad-relacion.puml"
+    },
+    {
+      "id": "incidencias",
+      "title": "Incidencias y plazos",
+      "classes": [
+        "PracticeIncident",
+        "PracticeIncidentEvent",
+        "PracticeDeadline",
+        "PracticeDeadlineNotice"
+      ],
+      "tables": [
+        "practice_deadline_notices",
+        "practice_deadlines",
+        "practice_incident_events",
+        "practice_incidents"
+      ],
+      "classCount": 4,
+      "tableCount": 4,
+      "associationCount": 9,
+      "foreignKeyCount": 9,
+      "classDocument": "requisitos/modelos/incidencias/clases.puml",
+      "erDocument": "requisitos/modelos/incidencias/entidad-relacion.puml"
+    }
+  ],
+  "coverage": {
+    "classes": 59,
+    "tables": 60,
+    "columns": 782,
+    "foreignKeys": 159,
+    "migrationVersions": 32,
+    "mysqlVersion": "8.4.13-0ubuntu0.26.04.2"
+  },
+  "sourceFiles": {
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/AcademicCycle.java": "b76bf6410792bb2cbaca3cf04279aa4f38c90978640bb1164433a6baf739df32",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/Account.java": "c81c835f9385b9ae22ee6d0e1526b8085107ad12de2a99a1bfe17031925c612e",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/ActivityEvaluation.java": "29219701ad4cc20e23633b55ff9b658eb6624f5ea0f85e5adf784d2dafe95931",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/ActivityEvaluationAspect.java": "a822d4e96ac84f35cf49c2008614dbfb72b52dc98c444e792d3358082a25cffa",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/ActivityPlan.java": "7b363786245acc95b2ed8595d1d6547a34710982033760a590ea1115cef6bd34",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/ActivityPlanActivityWeek.java": "846691b5f940d8eeba176526f82cd7a2d0a91f8d030c8c86335d71fa76eb8e77",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/ActivityPlanScheduleWeek.java": "37a933dae7a844f8ae5a98ab2c3a8856f5b01ce4197e8d48cf725f41e02556bc",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/AuthSession.java": "3ec3e68ad2f3dc2630adc74ec9d0fb932c7a9f4242d5c81dbd1b626bf8d26371",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/Canton.java": "cc5264d95090c2103ce859f18a77cb1492d4ccdb7af680645b5b9a74ea3603ae",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/Career.java": "10cc28bef9bdf8e850bee865921b2f28a5af77e21f71b4097edc372822ae8962",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/CompletedActivityRecord.java": "52fc5bedd08f224ae4fe9c11675c6b3a66717ce20f59630a4775d304d56a5c19",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/CompletedActivityRecordEntry.java": "9d86cb939803c42829da28e3942c82461b08da4f6a92567fe850312dbf416709",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/Course.java": "558145214e189f22229bed2602ef5f889db0ee035be7d55ad5268c08ea6be56a",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/CourseGroup.java": "e65cf9c22c294c5b704cad44884f36d498f08651aa8c2f98b9710cffa1dc1651",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/CourseStudentMembership.java": "3688d075030f3db105fbce205a7e07ff5c0f0801429b0e317fbcc0126efbd269",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/DidacticPlan.java": "8490c835bd29274a66cc6f8b77ca2ed32759a529e1897d537cec694e4099d35c",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/DidacticPlanRevision.java": "d1c01e92d023f536d0c36f5d670e5ecdb38b05165a5da56b3858ce7968853bd5",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/DidacticPlanWeek.java": "47751f53ea9124681fe73db94b2687f833a818f01bab57d65563cd9aafc4fd1e",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/Enrollment.java": "a775441519577d44ef9a5b6bfd8ffa67a44ee1c6a8a2fae6d5a863d71103b574",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/EntityImage.java": "9ca892454dc5d561c6e5b7ac92a98e43230a58d3578f01d8588402375cf33cc6",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/Faculty.java": "2d2df63a6e448d29e2e098c71fefc4c16a53504ec63b7e7a2e2d54e24b8a067d",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/FeedbackComment.java": "7534545b9ad8d02b778fba3397a00841d47321ee68935c006695e78c7af42547",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/FeedbackHistoryEntry.java": "1c4973090b3e313600f53e55bd9e3c69dc897700c8df191c2834f28d29573208",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/FinalReport.java": "4f995d20a8a9f627095fc2338f82ec77bf019c6e0406556685005797b7aae98d",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/FinalReportActivityWeek.java": "78067a8d044ce5722fa027049f447fa2df91b450083de026bad61e0b7debc446",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/Grade.java": "57b7f8de46ec6a7866cc7b11bb3ca98aacf53e43d31d041e33a76c7f6b4e1d41",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/GradeParallel.java": "b9c9956c24d4d3488ae2421d73be8a33b18a9f9ea3865977a137fdb341d58cb1",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/Institution.java": "632c3c0fc6ca8e913a9dd566791bebe75389df9b3694e809411ccfaa43afead1",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/InstitutionEducationLevel.java": "4d77869c46405dc24755333b875b361a1d913b1455a4f67b088ac658cad7db9a",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/InterfaceImage.java": "57d7da8cdb82db7ebaa0e2ba4bb7e8e1cecee8c8d5f599deb6a374b98c730d92",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/Notification.java": "648f94f5dcd27935498cfa7b6824aa2431cfad2c8c464e9a56a2eba07c388351",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/Parish.java": "01ba40222d408ab3262f64e8bb3fa34ae988a14d5dc5dfa6a7037ddcb84dfe5c",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/Person.java": "03e908d873ecefc75240ec90a82e2630085a4583e1f4e6fd04e1eb725e099d47",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/PracticeAttendance.java": "b495a3c94366223785f08aa4429d612af0a31b0504769cac2cc62a75aa46886c",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/PracticeAuditLog.java": "afda76950d7f615f9cc6fa4d048ada984cf9458ae8165897f5a3658083107e5f",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/PracticeFollowUpReport.java": "622da39f2929a74c81427c36b3bdbf4dc63c2ee8dbb1cd7d0d20cc128a2aa0cb",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/PracticeFollowUpSession.java": "011f744483b34abcfb353ccab00c3b3f1d52020a83516671a3ca217676c4586a",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/PracticeOffering.java": "d81a9109304236f81f20d5a4ea243512e9eb28951ba1ba9caaedbbafc6a834e0",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/PracticePhoto.java": "1210aaa4c75e88fb43d5887b5bd54b2acc1d32db6d0dd2ae01cf3bdc7d907dc8",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/PracticeReport.java": "58f42a7516d293949168088f312338a885b203ec5970bb38e0928c0ca758b396",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/PracticeReportActivityWeek.java": "08318f3ac63f44ab4b96f339a2766b75d585ffa33eb00667686ef507a1a7c149",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/PracticeSchedule.java": "047bcc6f207cf18890a8e0cbaf6c5645dc65ceffe7fa60518666455ff01fb13b",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/PracticeSchedulePeriod.java": "b0dc8ef5965c83b40d0b8e57e80a19aaf80f967fb6ce1521ff07f6679e74a786",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/Province.java": "f91f7ec8d0138b083130709f1434ff1de8f97634c71f3d1cc388d235c7a96794",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/RefreshToken.java": "084a2740c3307294f3482b8a16dd715f7b58e0e72dba9511e72d807fcc5543e0",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/Role.java": "7ef0b90feceb04250fc9c8caf0bb7672ba92c495eeb0542303369e4de0aac84c",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/StudentPracticeForm.java": "04eec960cde8049e40fb10352d2798cd6742aa3dd0a4a828a1c9637d05bac360",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/StudentPracticeFormAnswer.java": "de41aae407c41f8048031dea1d941a4197a90c68c0cd30322e5ed61c68555296",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/StudentPracticeFormAnswerOption.java": "2a3eeae052ab4f346cf13345174737029cf54d9359c6b466856dc012d96306ac",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/StudentPracticeFormOption.java": "c7b8be710317569740e9a08fe36f9e7a6a673cc40fefc0735d8357007dcd5a8e",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/StudentPracticeFormQuestion.java": "890f71152384592127433d70d872e8a554153e5d36e9b88f6203f4db20d2dbd8",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/StudentPracticeFormResponse.java": "c32d2779361f0472036c61ee0b0c5dd18d2e76d57790a8e272a890c350a723b7",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/Subject.java": "59f8426f82b5e4f99fe716d60945c4dbc4f9962c126f0f5de23581456c52bc52",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/WorkspaceDraft.java": "f8d16de0260c6cd1d4a91e10e3293abb3fefd7cae56ad832c92ae5ee2cb10ad5",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/documentversion/PracticeDocumentVersion.java": "d6a9852a9a6521cda50fbb59475da4bdbd59e8742261c22ad4bb1d627218fdf4",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/practicedeadline/PracticeDeadline.java": "e32f3e155657a759a3bb5c41f9b1de7ede6189443bd8047133cdd5ec43f3b8b2",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/practicedeadline/PracticeDeadlineNotice.java": "4d34ce9b21b92a23da662431ffacc7258884a057632c4813b7043c2455c3e579",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/practiceincident/PracticeIncident.java": "64e374e5308ed49460352fc18a4e8cc8d115b3492471262c4972ddc2bd0605bf",
+    "PC01_BackEnd/src/main/java/com/sgp/systemsgp/model/practiceincident/PracticeIncidentEvent.java": "98e520df1fe7b7c105df556b4bbc1f166ad9e003fd52467ef1e90c8a3c09459e"
+  },
+  "schemaSha256": "6c34db64cc73f48fc532b3f3e5f770392701d52ffdab2b6983053627e800cc41"
+}

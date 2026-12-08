@@ -17,7 +17,7 @@ const puppeteer = require('./runtime.cjs').puppeteer;
 const defaults = require(path.join(project, 'PC01_FrontEnd/src/config/institutionalDefaults.json'));
 const root = require('./runtime.cjs').buildPath;
 const debug = process.argv.includes('--debug');
-const output = debug ? '/tmp/sgp-motion-debug' : path.join(project, '../PLE-academico/docs/calidad/ejecuciones/movimiento-interfaz');
+const output = debug ? '/tmp/sgp-motion-debug' : path.join(project, 'tools/docs/calidad/ejecuciones/movimiento-interfaz');
 fs.mkdirSync(output, { recursive: true });
 const imageFixture = fs.readFileSync(path.join(project, 'PC01_FrontEnd/src/assets/branding/unl-logo.png'));
 (async () => {

@@ -1,0 +1,93 @@
+@startuml
+title SGP — Clases de dominio: Jornadas y evidencias
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+class PracticeSchedule {
+  - id : Long {id}
+  - startDate : LocalDate
+  - endDate : LocalDate
+  - observations : String
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class PracticeSchedulePeriod {
+  - id : Long {id}
+  - dayOfWeek : DayOfWeek
+  - startTime : LocalTime
+  - endTime : LocalTime
+  - totalMinutes : Integer
+  - place : String
+  - notes : String
+}
+class PracticeAttendance {
+  - id : Long {id}
+  - schedulePeriodId : Long
+  - scheduledDayOfWeek : DayOfWeek
+  - scheduledStartTime : LocalTime
+  - scheduledEndTime : LocalTime
+  - attendanceDate : LocalDate
+  - startTime : LocalTime
+  - endTime : LocalTime
+  - totalMinutes : Integer
+  - status : PracticeAttendanceStatus
+  - observations : String
+  - registeredAt : LocalDateTime
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+}
+class PracticePhoto {
+  - id : Long {id}
+  - practiceDate : LocalDate
+  - description : String
+  - originalFilename : String
+  - contentType : String
+  - fileSize : Long
+  - publicToken : String
+  - data : byte[]
+  - uploadedAt : LocalDateTime
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+  + getStudent() : Account
+  + getCourse() : Course
+  + ensurePublicToken() : void
+}
+class Account <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Course <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Enrollment <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Institution <<referencia>> #F0F0F0 {
+  - id : Long
+}
+PracticeSchedule "0..1" --> "1" Enrollment : enrollment
+PracticeSchedule "0..*" --> "1" Account : student
+PracticeSchedule "0..*" --> "1" Course : course
+PracticeSchedule "0..*" --> "1" Institution : educationalInstitution
+PracticeSchedule "0..*" --> "1" Account : scheduledBy
+PracticeSchedulePeriod "0..*" --> "1" PracticeSchedule : schedule
+PracticeAttendance "0..*" --> "1" PracticeSchedule : schedule
+PracticeAttendance "0..*" --> "1" Account : registeredBy
+PracticePhoto "0..*" --> "1" Enrollment : enrollment
+PracticePhoto "0..*" --> "1" Account : uploadedBy
+legend bottom
+Clases y atributos declarados en las entidades Java del área.
+Métodos explícitos; getters/setters generados por Lombok se omiten.
+Multiplicidades de asociaciones propietarias según JPA y @JoinColumn.
+Las relaciones inversas mappedBy se representan una sola vez, desde su propietario.
+<<referencia>>: clase de otra área, abreviada a su identificador.
+endlegend
+@enduml

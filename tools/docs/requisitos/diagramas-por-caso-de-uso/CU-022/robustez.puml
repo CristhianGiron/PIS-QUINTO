@@ -1,0 +1,53 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          robustez.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/notifications/pages/NotificationsPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/NotificationController.java
+'/
+title CU-022 — Enviar anuncio\nRobustez
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+left to right direction
+actor "Administrador" as A
+boundary "NotificationsPage\n~#/notifications · formulario de anuncio" as UI
+control "Coordinar enviar anuncio\nNotificationController" as C
+control "Aplicar reglas de negocio\nNotificationService" as S
+A --> UI : Redactar título, mensaje y destinatarios; confirmar envío
+UI --> C : Solicitar operación
+C --> S : Coordinar validación y ejecución
+entity "Anuncio" as E0
+S --> E0 : Consultar / gestionar según operación
+entity "notificaciones" as E1
+S --> E1 : Consultar / gestionar según operación
+entity "destinatarios" as E2
+S --> E2 : Consultar / gestionar según operación
+note bottom of S
+Rol administrador, contenido y roles destinatarios admitidos
+end note
+note bottom of UI
+El formulario se abre dentro de Notificaciones; requiere confirmación antes de
+enviar.
+end note
+legend bottom
+Actor: participante externo
+Boundary: interfaz de entrada y salida
+Control: coordinación y reglas
+Entity: concepto persistente del dominio
+Modelo de análisis: no es un diagrama de clases Java.
+endlegend
+@enduml

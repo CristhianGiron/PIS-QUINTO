@@ -1,0 +1,132 @@
+@startuml
+title SGP — Clases de dominio: Estructura académica
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+class Faculty {
+  - id : Long {id}
+  - name : String
+  - code : String
+  - description : String
+  - active : boolean
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class Career {
+  - id : Long {id}
+  - name : String
+  - code : String
+  - degreeTitle : String
+  - description : String
+  - durationCycles : Integer
+  - active : boolean
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class AcademicCycle {
+  - id : Long {id}
+  - name : String
+  - orderNumber : Integer
+  - active : boolean
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class Grade {
+  - id : Long {id}
+  - name : String
+  - level : Integer
+  - code : String
+  - active : boolean
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class GradeParallel {
+  - id : Long {id}
+  - letter : String
+  - active : boolean
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+  + getName() : String
+}
+class Subject {
+  - id : Long {id}
+  - name : String
+  - code : String
+  - description : String
+  - credits : Integer
+  - hours : Integer
+  - active : boolean
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class Course {
+  - id : Long {id}
+  - name : String
+  - description : String
+  - curricularOrganizationUnit : String
+  - integrativeKnowledgeProject : String
+  - practiceType : String
+  - generalObjective : String
+  - specificObjective1 : String
+  - specificObjective2 : String
+  - specificObjective3 : String
+  - code : String
+  - capacity : Integer
+  - startDate : LocalDateTime
+  - endDate : LocalDateTime
+  - active : boolean
+  - locked : boolean
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class Account <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class EntityImage <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Institution <<referencia>> #F0F0F0 {
+  - id : Long
+}
+Faculty "0..*" --> "0..1" Institution : institution
+Career "0..*" --> "0..1" Faculty : faculty
+AcademicCycle "0..*" --> "0..1" Career : career
+Grade "0..*" --> "0..1" Institution : institution
+GradeParallel "0..*" --> "1" Grade : grade
+Subject "0..*" --> "0..1" AcademicCycle : academicCycle
+Subject "0..*" --> "0..1" Course : course
+Subject "0..*" --> "0..1" Grade : grade
+Subject "0..*" --> "0..1" GradeParallel : gradeParallel
+Course "0..1" --> "0..1" EntityImage : coverImage
+Course "0..*" --> "0..1" Account : createdBy
+Course "0..*" --> "0..1" Account : institutionalTutor
+Course "0..*" --> "0..1" Account : practiceTutor
+Course "0..*" --> "0..1" AcademicCycle : academicCycle
+Course "0..*" --> "0..1" Subject : subject
+legend bottom
+Clases y atributos declarados en las entidades Java del área.
+Métodos explícitos; getters/setters generados por Lombok se omiten.
+Multiplicidades de asociaciones propietarias según JPA y @JoinColumn.
+Las relaciones inversas mappedBy se representan una sola vez, desde su propietario.
+<<referencia>>: clase de otra área, abreviada a su identificador.
+endlegend
+@enduml

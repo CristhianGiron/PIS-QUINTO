@@ -1,0 +1,182 @@
+@startuml
+title SGP — Entidad–relación: Evaluación, seguimiento y registro L.4–L.6
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+entity "accounts" as accounts <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "activity_evaluation_aspects" as activity_evaluation_aspects {
+  * evaluation_id : bigint <<FK>>
+  * id : bigint <<PK>>
+    item : varchar(1000)
+    aspect_type : enum
+    level : enum
+}
+entity "activity_evaluations" as activity_evaluations {
+    activities_completion_percentage : decimal(5,2)
+  * deleted : bit(1)
+    evaluation_date : date
+    hours_completed : int
+  * course_id : bigint <<FK>>
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+  * educational_institution_id : bigint <<FK>>
+  * enrollment_id : bigint <<FK>>
+  * evaluated_by : bigint <<FK>>
+  * id : bigint <<PK>>
+  * student_id : bigint <<FK>>
+    updated_at : datetime(6)
+    academic_period : varchar(255)
+    educational_institution_address : varchar(255)
+    educational_institution_code : varchar(255)
+    educational_institution_email : varchar(255)
+    educational_institution_name : varchar(255)
+    educational_institution_phone : varchar(255)
+    student_email : varchar(255)
+    student_full_name : varchar(255)
+    student_identification : varchar(255)
+    student_phone : varchar(255)
+    development_mode : enum
+    practice_type : enum
+  * row_version : bigint
+  .. Claves únicas ..
+  UK1 : enrollment_id
+  UK2 : id, enrollment_id
+}
+entity "completed_activity_record_entries" as completed_activity_record_entries {
+    activity_date : date
+    end_time : time
+    start_time : time
+    total_minutes : int
+  * id : bigint <<PK>>
+  * record_id : bigint <<FK>>
+    evidence_link : varchar(2000)
+    developed_activities : longtext
+    feedback : longtext
+    suggestions : longtext
+}
+entity "completed_activity_records" as completed_activity_records {
+  * deleted : bit(1)
+    delivery_date : date
+  * director_approved : bit(1)
+  * practice_tutor_approved : bit(1)
+    review_cycle : int
+    total_minutes : int
+    approved_at : datetime(6)
+  * course_id : bigint <<FK>>
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+    director_reviewed_at : datetime(6)
+    director_reviewed_by : bigint <<FK>>
+  * educational_institution_id : bigint <<FK>>
+  * enrollment_id : bigint <<FK>>
+  * id : bigint <<PK>>
+    reviewed_at : datetime(6)
+    reviewed_by : bigint <<FK>>
+  * student_id : bigint <<FK>>
+    submitted_at : datetime(6)
+    updated_at : datetime(6)
+    academic_period : varchar(255)
+    educational_institution_address : varchar(255)
+    educational_institution_code : varchar(255)
+    educational_institution_email : varchar(255)
+    educational_institution_name : varchar(255)
+    educational_institution_phone : varchar(255)
+    student_email : varchar(255)
+    student_full_name : varchar(255)
+    student_identification : varchar(255)
+    student_phone : varchar(255)
+    accreditation_feedback : longtext
+    activities_feedback : longtext
+    development_mode : enum
+    general_info_feedback : longtext
+    practice_type : enum
+    status : enum
+  * row_version : bigint
+  .. Claves únicas ..
+  UK1 : id, enrollment_id
+  UK2 : enrollment_id
+}
+entity "courses" as courses <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "enrollments" as enrollments <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "institutions" as institutions <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "practice_follow_up_reports" as practice_follow_up_reports {
+  * deleted : bit(1)
+    delivery_date : date
+    total_minutes : int
+  * course_id : bigint <<FK>>
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+  * educational_institution_id : bigint <<FK>>
+  * enrollment_id : bigint <<FK>>
+  * id : bigint <<PK>>
+  * reported_by : bigint <<FK>>
+  * student_id : bigint <<FK>>
+    updated_at : datetime(6)
+    academic_period : varchar(255)
+    educational_institution_address : varchar(255)
+    educational_institution_code : varchar(255)
+    educational_institution_email : varchar(255)
+    educational_institution_name : varchar(255)
+    educational_institution_phone : varchar(255)
+    student_email : varchar(255)
+    student_full_name : varchar(255)
+    student_identification : varchar(255)
+    student_phone : varchar(255)
+    development_mode : enum
+    practice_type : enum
+  * row_version : bigint
+  .. Claves únicas ..
+  UK1 : enrollment_id
+  UK2 : id, enrollment_id
+}
+entity "practice_follow_up_sessions" as practice_follow_up_sessions {
+    end_time : time
+    start_time : time
+    supervision_date : date
+    total_minutes : int
+  * id : bigint <<PK>>
+  * report_id : bigint <<FK>>
+    supervised_activities : longtext
+}
+activity_evaluations ||..o{ activity_evaluation_aspects : evaluation_id ->\nid
+enrollments ||..o| activity_evaluations : enrollment_id ->\nid
+institutions ||..o{ activity_evaluations : educational_institution_id ->\nid
+courses ||..o{ activity_evaluations : course_id ->\nid
+accounts ||..o{ activity_evaluations : student_id ->\nid
+accounts ||..o{ activity_evaluations : evaluated_by ->\nid
+completed_activity_records ||..o{ completed_activity_record_entries : record_id ->\nid
+accounts |o..o{ completed_activity_records : director_reviewed_by ->\nid
+accounts |o..o{ completed_activity_records : reviewed_by ->\nid
+accounts ||..o{ completed_activity_records : student_id ->\nid
+enrollments ||..o| completed_activity_records : enrollment_id ->\nid
+courses ||..o{ completed_activity_records : course_id ->\nid
+institutions ||..o{ completed_activity_records : educational_institution_id ->\nid
+accounts ||..o{ practice_follow_up_reports : reported_by ->\nid
+accounts ||..o{ practice_follow_up_reports : student_id ->\nid
+institutions ||..o{ practice_follow_up_reports : educational_institution_id ->\nid
+enrollments ||..o| practice_follow_up_reports : enrollment_id ->\nid
+courses ||..o{ practice_follow_up_reports : course_id ->\nid
+practice_follow_up_reports ||..o{ practice_follow_up_sessions : report_id ->\nid
+legend bottom
+Fuente: information_schema de MySQL reconstruido con V1–V32, sin datos operativos.
+* : NOT NULL; PK : clave primaria; FK : clave foránea; UK : clave única.
+GENERATED : columna calculada por MySQL, no editable de forma independiente.
+Cardinalidad física: nulabilidad y unicidad de las columnas de cada FK.
+FK compuestas conservan todas sus columnas; los CHECK se identifican por nombre.
+<<referencia>>: tabla de otra área, muestra PK y claves referenciadas.
+Línea continua: FK incluida en la PK; discontinua: relación no identificadora.
+endlegend
+@enduml

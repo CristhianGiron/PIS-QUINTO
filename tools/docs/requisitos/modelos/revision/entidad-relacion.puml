@@ -1,0 +1,203 @@
+@startuml
+title SGP — Entidad–relación: Revisión, planificación y versiones
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+entity "accounts" as accounts <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "activity_evaluations" as activity_evaluations <<referencia>> #F0F0F0 {
+  * enrollment_id : bigint
+  * id : bigint <<PK>>
+}
+entity "activity_plans" as activity_plans <<referencia>> #F0F0F0 {
+  * enrollment_id : bigint
+  * id : bigint <<PK>>
+}
+entity "completed_activity_records" as completed_activity_records <<referencia>> #F0F0F0 {
+  * enrollment_id : bigint
+  * id : bigint <<PK>>
+}
+entity "courses" as courses <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "didactic_plan_revisions" as didactic_plan_revisions {
+  * id : bigint <<PK>>
+  * plan_id : bigint <<FK>>
+  * revision_number : int
+  * returned_by : bigint <<FK>>
+  * returned_at : datetime(6)
+  * reason : varchar(2000)
+  * snapshot_json : longtext
+    uploaded_pdf : longblob
+    uploaded_pdf_filename : varchar(255)
+    uploaded_pdf_content_type : varchar(255)
+  .. Claves únicas ..
+  UK1 : plan_id, revision_number
+}
+entity "didactic_plan_weeks" as didactic_plan_weeks {
+    end_date : date
+    start_date : date
+    week_number : int
+  * id : bigint <<PK>>
+  * plan_id : bigint <<FK>>
+    contents : longtext
+    evaluation_activities : longtext
+    evaluation_indicators : longtext
+    methodology_activities : longtext
+    resources : longtext
+    skill : longtext
+}
+entity "didactic_plans" as didactic_plans {
+  * deleted : bit(1)
+    end_week : date
+    periods : int
+    start_week : date
+    weeks : int
+  * author_id : bigint <<FK>>
+  * course_id : bigint <<FK>>
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+    educational_institution_id : bigint <<FK>>
+  * enrollment_id : bigint <<FK>>
+  * id : bigint <<PK>>
+    recommended_at : datetime(6)
+    recommended_by : bigint <<FK>>
+    source_plan_id : bigint <<FK>>
+  * student_id : bigint <<FK>>
+    submitted_at : datetime(6)
+    updated_at : datetime(6)
+    uploaded_pdf_size : bigint
+    area_subject : varchar(255)
+  * author_type : varchar(255)
+    grade_course : varchar(255)
+    parallel : varchar(50)
+    planning_unit_title : varchar(500)
+    status : varchar(255)
+    teacher_name : varchar(255)
+    title : varchar(255)
+    uploaded_pdf_content_type : varchar(255)
+    uploaded_pdf_filename : varchar(255)
+    curricular_insertions : longtext
+    dua_principles : longtext
+    evaluation_criteria : longtext
+    learning_objectives : longtext
+    recommendations : longtext
+    uploaded_pdf : longblob
+}
+entity "enrollments" as enrollments <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "feedback_comments" as feedback_comments {
+  * review_cycle : int
+    author_id : bigint <<FK>>
+    created_at : datetime(6)
+  * document_id : bigint
+  * entry_id : bigint
+  * id : bigint <<PK>>
+    updated_at : datetime(6)
+    author_role : varchar(120)
+  * section_key : varchar(120)
+  * document_type : enum
+    message : longtext
+    ref_document_1_id : bigint <<FK>> <<GENERATED>>
+    ref_document_2_id : bigint <<FK>> <<GENERATED>>
+    ref_document_3_id : bigint <<FK>> <<GENERATED>>
+    ref_document_4_id : bigint <<FK>> <<GENERATED>>
+  .. Claves únicas ..
+  UK1 : document_type, document_id, section_key, entry_id
+  .. Integridad adicional ..
+  CHECK : ck_feedback_document_type
+}
+entity "feedback_history_entries" as feedback_history_entries {
+  * review_cycle : int
+    author_id : bigint <<FK>>
+    created_at : datetime(6)
+  * document_id : bigint
+  * entry_id : bigint
+  * id : bigint <<PK>>
+    updated_at : datetime(6)
+    author_role : varchar(120)
+  * section_key : varchar(120)
+  * document_type : enum
+    message : longtext
+}
+entity "final_reports" as final_reports <<referencia>> #F0F0F0 {
+  * enrollment_id : bigint
+  * id : bigint <<PK>>
+}
+entity "institutions" as institutions <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "practice_document_versions" as practice_document_versions {
+  * id : bigint <<PK>>
+  * enrollment_id : bigint <<FK>>
+  * document_kind : varchar(4)
+  * document_id : bigint
+  * revision_number : int
+  * actor_id : bigint <<FK>>
+  * created_at : datetime(6)
+  * event : varchar(40)
+  * document_status : varchar(40)
+  * snapshot_json : longtext
+  * snapshot_hash : varchar(64)
+    pdf : longblob
+    pdf_hash : varchar(64)
+    ref_l1_id : bigint <<FK>> <<GENERATED>>
+    ref_l2_id : bigint <<FK>> <<GENERATED>>
+    ref_l3_id : bigint <<FK>> <<GENERATED>>
+    ref_l4_id : bigint <<FK>> <<GENERATED>>
+    ref_l5_id : bigint <<FK>> <<GENERATED>>
+    ref_l6_id : bigint <<FK>> <<GENERATED>>
+  .. Claves únicas ..
+  UK1 : document_kind, document_id, revision_number
+  .. Integridad adicional ..
+  CHECK : ck_version_document_kind
+}
+entity "practice_follow_up_reports" as practice_follow_up_reports <<referencia>> #F0F0F0 {
+  * enrollment_id : bigint
+  * id : bigint <<PK>>
+}
+entity "practice_reports" as practice_reports <<referencia>> #F0F0F0 {
+  * enrollment_id : bigint
+  * id : bigint <<PK>>
+}
+accounts ||..o{ didactic_plan_revisions : returned_by ->\nid
+didactic_plans ||..o{ didactic_plan_revisions : plan_id ->\nid
+didactic_plans ||..o{ didactic_plan_weeks : plan_id ->\nid
+accounts ||..o{ didactic_plans : author_id ->\nid
+courses ||..o{ didactic_plans : course_id ->\nid
+enrollments ||..o{ didactic_plans : enrollment_id ->\nid
+institutions |o..o{ didactic_plans : educational_institution_id ->\nid
+accounts |o..o{ didactic_plans : recommended_by ->\nid
+didactic_plans |o..o{ didactic_plans : source_plan_id ->\nid
+accounts ||..o{ didactic_plans : student_id ->\nid
+accounts |o..o{ feedback_comments : author_id ->\nid
+practice_reports |o..o{ feedback_comments : ref_document_1_id ->\nid
+activity_plans |o..o{ feedback_comments : ref_document_2_id ->\nid
+final_reports |o..o{ feedback_comments : ref_document_3_id ->\nid
+completed_activity_records |o..o{ feedback_comments : ref_document_4_id ->\nid
+accounts |o..o{ feedback_history_entries : author_id ->\nid
+accounts ||..o{ practice_document_versions : actor_id ->\nid
+enrollments ||..o{ practice_document_versions : enrollment_id ->\nid
+practice_reports |o..o{ practice_document_versions : ref_l1_id, enrollment_id ->\nid, enrollment_id
+activity_plans |o..o{ practice_document_versions : ref_l2_id, enrollment_id ->\nid, enrollment_id
+final_reports |o..o{ practice_document_versions : ref_l3_id, enrollment_id ->\nid, enrollment_id
+activity_evaluations |o..o{ practice_document_versions : ref_l4_id, enrollment_id ->\nid, enrollment_id
+practice_follow_up_reports |o..o{ practice_document_versions : ref_l5_id, enrollment_id ->\nid, enrollment_id
+completed_activity_records |o..o{ practice_document_versions : ref_l6_id, enrollment_id ->\nid, enrollment_id
+legend bottom
+Fuente: information_schema de MySQL reconstruido con V1–V32, sin datos operativos.
+* : NOT NULL; PK : clave primaria; FK : clave foránea; UK : clave única.
+GENERATED : columna calculada por MySQL, no editable de forma independiente.
+Cardinalidad física: nulabilidad y unicidad de las columnas de cada FK.
+FK compuestas conservan todas sus columnas; los CHECK se identifican por nombre.
+<<referencia>>: tabla de otra área, muestra PK y claves referenciadas.
+Línea continua: FK incluida en la PK; discontinua: relación no identificadora.
+endlegend
+@enduml

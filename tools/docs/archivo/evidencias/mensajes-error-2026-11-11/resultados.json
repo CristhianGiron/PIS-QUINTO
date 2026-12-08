@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-11",
+  "frontend": {
+    "suites": 60,
+    "passed": 220,
+    "failures": 0
+  },
+  "backend": {
+    "scope": "GlobalExceptionHandlerTest",
+    "passed": 2,
+    "failures": 0
+  },
+  "productionBuild": true,
+  "sourceSha256": {
+    "FrontEnd/src/api/client.js": "d9eb7ef2519c429aba8929d0021071e56b9fb1fed4111e341db42b1795db11f8",
+    "FrontEnd/src/api/userErrorMessage.js": "cf8268ea43c8f446b0fe9eab1ba3b21f812524676446a96c92ca730144a02b8d",
+    "FrontEnd/src/api/client.test.js": "f84f45f90429c376e60337ac9ff003f3e2cd6f3aa1b9acc8eb438697cf7236ae",
+    "FrontEnd/src/api/sessionRenewal.test.js": "5efa84ca32766c0ea48c9488c530b2468fe06bfe00594688a4860d77c49ca198",
+    "FrontEnd/src/features/auth/pages/ForcePasswordChangePage.test.jsx": "7982c3796724ba72886d7828875ddeb282a10197f6d39e103df6829c58222e1f",
+    "BackEnd/src/main/java/com/sgp/systemsgp/exception/GlobalExceptionHandler.java": "30a128d5434bca5ef91984ea9b27b1c5b5c8ec22b608db66630e3f7257702ac9",
+    "BackEnd/src/test/java/com/sgp/systemsgp/exception/GlobalExceptionHandlerTest.java": "5a819c534bb7634c95441de0a56b02515b1ec24bd8bc788186cb708a0361cb2a"
+  }
+}

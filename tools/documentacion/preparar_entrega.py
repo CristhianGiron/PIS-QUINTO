@@ -59,8 +59,8 @@ def main():
         'Completar conexión, secreto JWT persistente y ruta SGP_JAR antes de iniciarlo.\n'
         'Flyway aplica migraciones al arrancar: respaldar, restaurar y ensayar antes de\n'
         'actualizar otra instalación. La base local de desarrollo ya se verificó en V27.\n\n'
-        'Guía completa en el repositorio: ../PLE-academico/docs/operacion/despliegue-y-recuperacion.md\n'
-        'Aceptación pendiente: ../PLE-academico/docs/calidad/aceptacion-version1.md\n'
+        'Guía completa en el repositorio: tools/docs/operacion/despliegue-y-recuperacion.md\n'
+        'Aceptación pendiente: tools/docs/calidad/aceptacion-version1.md\n'
         'HTTPS, CORS, dominio, proxy de API/WebSocket y servicio deben configurarse en destino.\n'
         'Las pruebas técnicas no sustituyen la aceptación institucional.\n')
     files = sorted(p for p in package.rglob('*') if p.is_file())

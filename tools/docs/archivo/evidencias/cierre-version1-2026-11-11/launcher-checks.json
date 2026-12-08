@@ -1,0 +1,19 @@
+[
+  {
+    "case": "missing_configuration",
+    "rejected": true
+  },
+  {
+    "case": "weak_or_development_secret",
+    "rejected": true
+  },
+  {
+    "case": "weak_or_development_secret",
+    "rejected": true
+  },
+  {
+    "case": "production_properties_forced_even_with_development_environment",
+    "passed": true,
+    "databaseContacted": false
+  }
+]

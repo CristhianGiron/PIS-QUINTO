@@ -1,0 +1,48 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          secuencia.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/institutions/pages/PracticeInstitutionsPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/InstitutionController.java
+'/
+title CU-007 — Gestionar instituciones\nSecuencia — curso normal de eventos
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+skinparam maxMessageSize 65
+actor "Director de prácticas / administrador" as A
+boundary "PracticeInstitutionsPage\n~#/institutions" as UI
+control "InstitutionController" as C
+control "InstitutionService" as S
+database "Persistencia del módulo" as DB
+A -> UI : Buscar, consultar o mantener una institución
+UI -> C : GET /api/institutions\nPOST /api/institutions · o PATCH /api/institutions/{id}
+C -> S : Delegar operación del módulo
+S -> DB : Cargar datos necesarios
+DB --> S : Registros del ámbito solicitado
+S -> S : Rol, ámbito institucional y datos de la institución
+S -> DB : Consultar o persistir la institución autorizada
+DB --> S : Resultado de persistencia o consulta
+S --> C : Institución disponible en el listado
+C --> UI : Respuesta de éxito
+UI --> A : Mostrar resultado de la operación
+note over UI, S
+Las funciones de mantenimiento se muestran según permisos; consultar no
+implica poder editar.
+end note
+@enduml

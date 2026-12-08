@@ -12,15 +12,16 @@
 
 # Herramientas del proyecto
 
-Los ejecutables se conservan en la aplicación. Las guías y registros están en `../PLE-academico/docs/`.
+Las herramientas y la documentación están incluidas en este repositorio. Las guías se consultan en [`docs/`](docs/README.md); no requieren una copia externa de la PLE.
 
 | Carpeta | Propósito |
 | --- | --- |
+| [Documentos](docs/README.md) | Guías técnicas, requisitos, API, memoria académica y evidencias conservadas |
 | `documentacion/` | Catálogo, cabeceras, enlaces y exportación de requisitos; respaldo, recuperación y empaquetado |
 | [QA](qa/README.md) | Contratos estáticos y recorridos de navegador con su propio lockfile |
 | `academico/` | Capturador de imágenes para la memoria académica |
 | `demo/` | Carga de datos ficticios en una API de pruebas autorizada |
 
-Los scripts de respaldo y demostración pueden leer o modificar una instalación según sus parámetros. Consulte [operación](../../PLE-academico/docs/operacion/README.md) antes de usarlos. La verificación documental y de contratos es local; no ejecuta modificaciones de base.
+Los scripts de respaldo y demostración pueden leer o modificar una instalación según sus parámetros. Consulte [operación](docs/operacion/README.md) antes de usarlos. La verificación documental y de contratos es local; no ejecuta modificaciones de base.
 
-[Documentación](../../PLE-academico/docs/README.md). [Convenciones](../../PLE-academico/docs/gestion/normas-documentacion.md).
+[Documentación](docs/README.md). [Convenciones](docs/gestion/normas-documentacion.md).

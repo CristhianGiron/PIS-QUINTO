@@ -14,7 +14,7 @@
 const fs=require('fs'),path=require('path'),http=require('http');
 const project=path.resolve(__dirname,'../..'),root=require('./runtime.cjs').buildPath;
 const puppeteer=require('./runtime.cjs').puppeteer;
-const output=path.join(project,'../PLE-academico/docs/calidad/ejecuciones/mejoras-ux');fs.mkdirSync(output,{recursive:true});
+const output=path.join(project,'tools/docs/calidad/ejecuciones/mejoras-ux');fs.mkdirSync(output,{recursive:true});
 const rows=[{id:2,username:'maria',names:'María',lastNames:'Muñoz',roles:['ROLE_ESTUDIANTE'],enabled:true},{id:3,username:'luis',names:'Luis',lastNames:'Peñafiel',roles:['ROLE_ESTUDIANTE'],enabled:false}];
 (async()=>{
  const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+(req.url.split('?')[0]==='/'?'/index.html':req.url.split('?')[0]));if(!file.startsWith(root+'/')||!fs.existsSync(file)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',({'.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.json':'application/json'})[path.extname(file)]||'text/html');fs.createReadStream(file).pipe(res);});

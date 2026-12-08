@@ -14,7 +14,7 @@
 
 API REST de PIS-QUINTO implementada con Spring Boot y Maven. El proyecto requiere
 Java 17 y MySQL; la configuración de perfiles y base de datos está centralizada en la
-[guía de entornos](../../PLE-academico/docs/operacion/configuracion-entornos.md).
+[guía de entornos](../tools/docs/operacion/configuracion-entornos.md).
 
 ## Ejecución y pruebas
 
@@ -37,7 +37,7 @@ python3 tools/qa/check-migrations-isolated.py
 
 ## Documentación
 
-- [Guía Postman de la API](../../PLE-academico/docs/api/guia-postman.md): autenticación, variables
+- [Guía Postman de la API](../tools/docs/api/guia-postman.md): autenticación, variables
   y secuencia de pruebas de endpoints.
-- [Configuración de entornos](../../PLE-academico/docs/operacion/configuracion-entornos.md).
-- [Documentación general](../../PLE-academico/docs/README.md).
+- [Configuración de entornos](../tools/docs/operacion/configuracion-entornos.md).
+- [Documentación general](../tools/docs/README.md).

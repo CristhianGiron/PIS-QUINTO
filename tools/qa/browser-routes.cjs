@@ -53,6 +53,6 @@ const {routes}=require('./check-contracts.cjs').buildConfig();
   console.log(role+': '+results.filter(r=>r.role===role).length+' rutas');await page.close();
  }
  const report={date:'2026-11-01',mode:'Browser with isolated API fixtures; not live API authorization',routes:results.length,interactions,errors,results};
- fs.writeFileSync(path.join(project,'../PLE-academico/docs/calidad/ejecuciones/evidencia-qa-navegacion.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({routes:results.length,interactions,errors},null,2));if(errors.length)process.exitCode=1;
+ fs.writeFileSync(path.join(project,'tools/docs/calidad/ejecuciones/evidencia-qa-navegacion.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({routes:results.length,interactions,errors},null,2));if(errors.length)process.exitCode=1;
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e.message);process.exitCode=1});

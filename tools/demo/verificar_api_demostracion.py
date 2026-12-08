@@ -51,5 +51,5 @@ for link in links:
  response=client.s.get(link,timeout=20)
  assert response.ok and response.headers.get('Content-Type','').startswith('image/'),link
 result=dict(verifiedAt=datetime.now(ZoneInfo('America/Guayaquil')).isoformat(),passed=True,roleChecks=checks,pdfs=pdfs,evidenceLinksVerified=len(links))
-path=root/'../PLE-academico/docs/calidad/ejecuciones/demostracion/verificacion-api.json';path.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+path=root/'tools/docs/calidad/ejecuciones/demostracion/verificacion-api.json';path.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
 print('API: consultas por rol, 6 PDF y enlaces de evidencia comprobados.',flush=True)

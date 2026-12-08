@@ -1,0 +1,130 @@
+@startuml
+title SGP — Entidad–relación: Asignación de prácticas
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+entity "academic_cycles" as academic_cycles <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "accounts" as accounts <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "course_groups" as course_groups {
+  * active : bit(1)
+    capacity : int
+  * deleted : bit(1)
+  * course_id : bigint <<FK>>
+    created_at : datetime(6)
+    created_by : bigint <<FK>>
+    deleted_at : datetime(6)
+  * id : bigint <<PK>>
+    institutional_tutor_id : bigint <<FK>>
+    updated_at : datetime(6)
+    description : varchar(3000)
+  * name : varchar(255)
+  .. Claves únicas ..
+  UK1 : id, course_id
+  UK2 : course_id, name
+}
+entity "course_student_memberships" as course_student_memberships {
+  * id : bigint <<PK>>
+  * course_id : bigint <<FK>>
+  * student_id : bigint <<FK>>
+  * active : bit(1)
+    assigned_by : bigint <<FK>>
+  * assigned_at : datetime(6)
+    updated_at : datetime(6)
+    active_cycle_id : bigint <<FK>>
+  .. Claves únicas ..
+  UK1 : student_id, active_cycle_id
+  UK2 : course_id, student_id
+  .. Integridad adicional ..
+  CHECK : ck_membership_cycle_slot, ck_membership_inactive_cycle
+}
+entity "courses" as courses <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+    academic_cycle_id : bigint
+}
+entity "enrollments" as enrollments {
+  * account_id : bigint <<FK>>
+    course_group_id : bigint <<FK>>
+  * course_id : bigint <<FK>>
+    enrolled_at : datetime(6)
+  * id : bigint <<PK>>
+  * status : enum
+  * archived : tinyint(1)
+    archived_at : datetime
+  * practice_id : bigint <<FK>>
+  * row_version : bigint
+  .. Claves únicas ..
+  UK1 : account_id, practice_id
+}
+entity "practice_audit_logs" as practice_audit_logs {
+  * id : bigint <<PK>>
+    enrollment_id : bigint <<FK>>
+    actor_id : bigint <<FK>>
+  * action : varchar(80)
+    previous_status : varchar(80)
+    new_status : varchar(80)
+    previous_archived : tinyint(1)
+    new_archived : tinyint(1)
+    details : varchar(1000)
+  * created_at : datetime
+}
+entity "practice_offerings" as practice_offerings {
+  * id : bigint <<PK>>
+  * course_id : bigint <<FK>>
+  * name : varchar(160)
+  * capacity : int
+    start_date : datetime(6)
+    end_date : datetime(6)
+  * enrollment_open : bit(1)
+    created_by : bigint <<FK>>
+  * created_at : datetime(6)
+  .. Claves únicas ..
+  UK1 : id, course_id
+}
+entity "workspace_drafts" as workspace_drafts {
+  * id : bigint <<PK>>
+  * owner_id : bigint <<FK>>
+  * scope : varchar(200)
+    content : longtext
+  * revision : bigint
+  * saved_at : datetime(6)
+  .. Claves únicas ..
+  UK1 : owner_id, scope
+}
+courses ||..o{ course_groups : course_id ->\nid
+accounts |o..o{ course_groups : institutional_tutor_id ->\nid
+accounts |o..o{ course_groups : created_by ->\nid
+academic_cycles |o..o{ course_student_memberships : active_cycle_id ->\nid
+accounts |o..o{ course_student_memberships : assigned_by ->\nid
+courses ||..o{ course_student_memberships : course_id ->\nid
+courses |o..o{ course_student_memberships : course_id, active_cycle_id ->\nid, academic_cycle_id
+accounts ||..o{ course_student_memberships : student_id ->\nid
+accounts ||..o{ enrollments : account_id ->\nid
+course_groups |o..o{ enrollments : course_group_id ->\nid
+course_groups |o..o{ enrollments : course_group_id, course_id ->\nid, course_id
+practice_offerings ||..o{ enrollments : practice_id ->\nid
+practice_offerings ||..o{ enrollments : practice_id, course_id ->\nid, course_id
+courses ||..o{ enrollments : course_id ->\nid
+accounts |o..o{ practice_audit_logs : actor_id ->\nid
+enrollments |o..o{ practice_audit_logs : enrollment_id ->\nid
+courses ||..o{ practice_offerings : course_id ->\nid
+accounts |o..o{ practice_offerings : created_by ->\nid
+accounts ||..o{ workspace_drafts : owner_id ->\nid
+legend bottom
+Fuente: information_schema de MySQL reconstruido con V1–V32, sin datos operativos.
+* : NOT NULL; PK : clave primaria; FK : clave foránea; UK : clave única.
+GENERATED : columna calculada por MySQL, no editable de forma independiente.
+Cardinalidad física: nulabilidad y unicidad de las columnas de cada FK.
+FK compuestas conservan todas sus columnas; los CHECK se identifican por nombre.
+<<referencia>>: tabla de otra área, muestra PK y claves referenciadas.
+Línea continua: FK incluida en la PK; discontinua: relación no identificadora.
+endlegend
+@enduml

@@ -1,0 +1,118 @@
+@startuml
+title SGP — Entidad–relación: Instituciones y territorio
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+entity "accounts" as accounts <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "cantons" as cantons {
+  * id : bigint <<PK>>
+    province_id : bigint <<FK>>
+  * code : varchar(255)
+  * name : varchar(255)
+  .. Claves únicas ..
+  UK1 : id, province_id
+  UK2 : code
+}
+entity "entity_images" as entity_images {
+  * id : bigint <<PK>>
+  * content_type : varchar(40)
+  * data : longblob
+}
+entity "institution_education_levels" as institution_education_levels {
+  * id : bigint <<PK>>
+  * institution_id : bigint <<FK>>
+    education_level : enum
+  .. Claves únicas ..
+  UK1 : institution_id, education_level
+}
+entity "institutions" as institutions {
+  * accepts_interns : bit(1)
+  * active : bit(1)
+  * agreement_active : bit(1)
+  * deleted : bit(1)
+    student_count : int
+    teacher_count : int
+    canton_id : bigint <<FK>>
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+  * id : bigint <<PK>>
+    parish_id : bigint <<FK>>
+    province_id : bigint <<FK>>
+    updated_at : datetime(6)
+    address : varchar(255)
+  * code : varchar(255)
+    email : varchar(255)
+  * name : varchar(255)
+    phone : varchar(255)
+    website : varchar(255)
+    institutional_values : longtext
+    mission : longtext
+    modality : enum
+    regime : enum
+    support : enum
+    type : enum
+    vision : longtext
+    logo_image_id : bigint <<FK>>
+  .. Claves únicas ..
+  UK1 : code
+  UK2 : logo_image_id
+}
+entity "interface_images" as interface_images {
+  * active : bit(1)
+  * display_order : int
+  * file_size : bigint
+  * id : bigint <<PK>>
+    created_at : datetime(6)
+    updated_at : datetime(6)
+    uploaded_by_id : bigint <<FK>>
+  * content_type : varchar(120)
+  * original_filename : varchar(255)
+  * placement : varchar(60)
+  * title : varchar(160)
+    description : varchar(500)
+  * data : longblob
+}
+entity "parishes" as parishes {
+    canton_id : bigint <<FK>>
+  * id : bigint <<PK>>
+  * code : varchar(255)
+  * name : varchar(255)
+  .. Claves únicas ..
+  UK1 : id, canton_id
+  UK2 : code
+}
+entity "provinces" as provinces {
+  * id : bigint <<PK>>
+  * code : varchar(255)
+  * name : varchar(255)
+  .. Claves únicas ..
+  UK1 : code
+  UK2 : name
+}
+provinces |o..o{ cantons : province_id ->\nid
+institutions ||..o{ institution_education_levels : institution_id ->\nid
+parishes |o..o{ institutions : parish_id ->\nid
+provinces |o..o{ institutions : province_id ->\nid
+cantons |o..o{ institutions : canton_id, province_id ->\nid, province_id
+entity_images |o..o| institutions : logo_image_id ->\nid
+parishes |o..o{ institutions : parish_id, canton_id ->\nid, canton_id
+cantons |o..o{ institutions : canton_id ->\nid
+accounts |o..o{ interface_images : uploaded_by_id ->\nid
+cantons |o..o{ parishes : canton_id ->\nid
+legend bottom
+Fuente: information_schema de MySQL reconstruido con V1–V32, sin datos operativos.
+* : NOT NULL; PK : clave primaria; FK : clave foránea; UK : clave única.
+GENERATED : columna calculada por MySQL, no editable de forma independiente.
+Cardinalidad física: nulabilidad y unicidad de las columnas de cada FK.
+FK compuestas conservan todas sus columnas; los CHECK se identifican por nombre.
+<<referencia>>: tabla de otra área, muestra PK y claves referenciadas.
+Línea continua: FK incluida en la PK; discontinua: relación no identificadora.
+endlegend
+@enduml

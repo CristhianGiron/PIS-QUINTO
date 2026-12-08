@@ -1,0 +1,94 @@
+@startuml
+title SGP — Clases de dominio: Identidad y acceso
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+class Account {
+  - authVersion : long
+  - id : Long {id}
+  - username : String
+  - password : String
+  - enabled : boolean
+  - locked : boolean
+  - deleted : boolean
+  - passwordChangeRequired : boolean
+  - deletedAt : LocalDateTime
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - profileImage : byte[]
+  - profileImageType : String
+}
+class Person {
+  - id : Long {id}
+  - names : String
+  - lastNames : String
+  - cedula : String
+  - phone : String
+  - address : String
+  - institutionalEmail : String
+}
+class Role {
+  - id : Long {id}
+  - name : String
+}
+class AuthSession {
+  - id : String {id}
+  - refreshHash : String
+  - createdAt : Instant
+  - expiresAt : Instant
+  - revokedAt : Instant
+}
+class RefreshToken {
+  - id : Long {id}
+  - token : String
+  - expiration : Instant
+  - revoked : boolean
+}
+class Notification {
+  - id : Long {id}
+  - title : String
+  - message : String
+  - link : String
+  - type : String
+  - read : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+}
+class AcademicCycle <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Career <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Grade <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class GradeParallel <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Institution <<referencia>> #F0F0F0 {
+  - id : Long
+}
+Account "0..1" --> "0..1" Person : person
+Account "0..*" --> "0..*" Role : roles
+Account "0..*" --> "0..1" Institution : institution
+Account "0..*" --> "0..1" AcademicCycle : academicCycle
+Account "0..*" --> "0..1" Career : career
+Account "0..*" --> "0..1" Grade : grade
+Account "0..*" --> "0..1" GradeParallel : gradeParallel
+AuthSession "0..*" --> "1" Account : account
+RefreshToken "0..*" --> "0..1" Account : account
+Notification "0..*" --> "1" Account : recipient
+legend bottom
+Clases y atributos declarados en las entidades Java del área.
+Métodos explícitos; getters/setters generados por Lombok se omiten.
+Multiplicidades de asociaciones propietarias según JPA y @JoinColumn.
+Las relaciones inversas mappedBy se representan una sola vez, desde su propietario.
+<<referencia>>: clase de otra área, abreviada a su identificador.
+endlegend
+@enduml

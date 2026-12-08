@@ -18,7 +18,7 @@ const {routes}=require('./check-contracts.cjs').buildConfig();
 const source=fs.readFileSync(path.join(project,'PC01_FrontEnd/src/config/endpointModules.js'),'utf8').replace(/export (const|function) /g,'$1 ');
 const modules=new Function(source+';return [...DOCUMENT_MODULES,...SCHEDULE_MODULES];')();
 const contextual=process.argv.includes('--contexts');
-const output=process.env.SGP_QA_OUTPUT || path.join(project,'../PLE-academico/docs/calidad/ejecuciones/auditoria-integral-2026-11-07');
+const output=process.env.SGP_QA_OUTPUT || path.join(project,'tools/docs/calidad/ejecuciones/auditoria-integral-2026-11-07');
 fs.mkdirSync(path.join(output,'pantallas'),{recursive:true});
 const practices=[{id:7,accountId:1,courseId:10,courseName:'Prácticas de informática',studentFullName:'Ana Muñoz',studentUsername:'audit.student',status:'APPROVED',courseActive:true,groupName:'Grupo A',educationalInstitutionName:'Colegio de prácticas',institutionalTutor:'Tutora institucional',institutionDirector:'Directora de institución'}, {id:8,courseId:20,courseName:'Práctica histórica',studentFullName:'Ana Muñoz',studentUsername:'audit.student',status:'COMPLETED',archived:true,courseActive:false}];
 const college={id:2,name:'Colegio de prácticas',type:'COLEGIO',code:'COL',active:true};

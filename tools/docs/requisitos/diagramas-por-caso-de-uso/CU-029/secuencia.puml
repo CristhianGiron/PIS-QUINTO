@@ -1,0 +1,58 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          secuencia.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/practices/pages/PracticeDeadlinesPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/practicedeadline/PracticeDeadlineController.java
+'/
+title CU-029 — Configurar plazos y recordar tareas\nSecuencia — curso normal de eventos
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+skinparam maxMessageSize 65
+actor "Dirección / tutor de prácticas asignado" as A
+boundary "PracticeDeadlinesPage\n~#/practices · plazos" as UI
+control "practicedeadline/PracticeDeadlineController" as C
+control "practicedeadline/PracticeDeadlineService" as S
+database "Persistencia del módulo" as DB
+A -> UI : Elegir documento y etapa; guardar plazo con motivo
+UI -> C : PUT /api/enrollments/{enrollmentId}/deadlines
+C -> S : Delegar operación del módulo
+S -> DB : Cargar datos necesarios
+DB --> S : Registros del ámbito solicitado
+S -> S : Dirección o tutor asignado; práctica operativa; etapa válida por formato
+S -> DB : Guardar plazo y revisión; proceso periódico evalúa recordatorios internos
+DB --> S : Resultado de persistencia o consulta
+S --> C : Plazo visible con estado y responsables
+C --> UI : Respuesta de éxito
+UI --> A : Mostrar resultado de la operación
+... Revisión periódica de recordatorios ...
+control "Proceso periódico" as JOB
+JOB -> S : Evaluar plazos activos
+S -> DB : Consultar fecha, etapa y responsables actuales
+DB --> S : Plazos y tareas pendientes
+S -> S : Identificar tarea pendiente con recordatorio por emitir
+S -> DB : Registrar notificaciones internas y control del aviso
+note over S, DB
+El vencimiento no concluye ni bloquea automáticamente la práctica.
+end note
+note over UI, S
+America/Guayaquil. L.4/L.5 solo entrega; revisión institucional solo L.3. El
+vencimiento avisa y el cierre permanece manual.
+end note
+@enduml

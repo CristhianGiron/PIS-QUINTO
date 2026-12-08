@@ -1,0 +1,94 @@
+@startuml
+title SGP — Clases de dominio: Instituciones y territorio
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+class Institution {
+  - id : Long {id}
+  - code : String
+  - name : String
+  - type : InstitutionType
+  - support : InstitutionSupport
+  - address : String
+  - phone : String
+  - email : String
+  - website : String
+  - agreementActive : boolean
+  - acceptsInterns : boolean
+  - regime : SchoolRegime
+  - modality : EducationModality
+  - teacherCount : Integer
+  - studentCount : Integer
+  - mission : String
+  - vision : String
+  - institutionalValues : String
+  - active : boolean
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+  + getEducationLevels() : Set<EducationLevel>
+  + setEducationLevels(Set<EducationLevel> educationLevels) : void
+}
+class Province {
+  - id : Long {id}
+  - code : String
+  - name : String
+}
+class Canton {
+  - id : Long {id}
+  - code : String
+  - name : String
+}
+class Parish {
+  - id : Long {id}
+  - code : String
+  - name : String
+}
+class InstitutionEducationLevel {
+  - id : Long {id}
+  - educationLevel : EducationLevel
+}
+class EntityImage {
+  - id : Long {id}
+  - contentType : String
+  - data : byte[]
+}
+class InterfaceImage {
+  - id : Long {id}
+  - title : String
+  - description : String
+  - placement : String
+  - displayOrder : Integer
+  - active : boolean
+  - originalFilename : String
+  - contentType : String
+  - fileSize : Long
+  - data : byte[]
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+}
+class Account <<referencia>> #F0F0F0 {
+  - id : Long
+}
+Institution "0..1" --> "0..1" EntityImage : logoImage
+Institution "0..*" --> "0..1" Province : province
+Institution "0..*" --> "0..1" Canton : canton
+Institution "0..*" --> "0..1" Parish : parish
+Canton "0..*" --> "0..1" Province : province
+Parish "0..*" --> "0..1" Canton : canton
+InstitutionEducationLevel "0..*" --> "1" Institution : institution
+InterfaceImage "0..*" --> "0..1" Account : uploadedBy
+legend bottom
+Clases y atributos declarados en las entidades Java del área.
+Métodos explícitos; getters/setters generados por Lombok se omiten.
+Multiplicidades de asociaciones propietarias según JPA y @JoinColumn.
+Las relaciones inversas mappedBy se representan una sola vez, desde su propietario.
+<<referencia>>: clase de otra área, abreviada a su identificador.
+endlegend
+@enduml

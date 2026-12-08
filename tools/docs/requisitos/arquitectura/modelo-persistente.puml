@@ -1,0 +1,350 @@
+@startuml
+title SGP — Entidades y referencias del modelo JPA
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam linetype ortho
+hide methods
+hide empty members
+left to right direction
+entity "AcademicCycle\nacademic_cycles" as AcademicCycle {
+  id : identificador JPA
+}
+entity "Account\naccounts" as Account {
+  id : identificador JPA
+}
+entity "ActivityEvaluation\nactivity_evaluations" as ActivityEvaluation {
+  id : identificador JPA
+}
+entity "ActivityEvaluationAspect\nactivity_evaluation_aspects" as ActivityEvaluationAspect {
+  id : identificador JPA
+}
+entity "ActivityPlan\nactivity_plans" as ActivityPlan {
+  id : identificador JPA
+}
+entity "ActivityPlanActivityWeek\nactivity_plan_activity_weeks" as ActivityPlanActivityWeek {
+  id : identificador JPA
+}
+entity "ActivityPlanScheduleWeek\nactivity_plan_schedule_weeks" as ActivityPlanScheduleWeek {
+  id : identificador JPA
+}
+entity "AuthSession\nauth_sessions" as AuthSession {
+  id : identificador JPA
+}
+entity "Canton\ncantons" as Canton {
+  id : identificador JPA
+}
+entity "Career\ncareers" as Career {
+  id : identificador JPA
+}
+entity "CompletedActivityRecord\ncompleted_activity_records" as CompletedActivityRecord {
+  id : identificador JPA
+}
+entity "CompletedActivityRecordEntry\ncompleted_activity_record_entries" as CompletedActivityRecordEntry {
+  id : identificador JPA
+}
+entity "Course\ncourses" as Course {
+  id : identificador JPA
+}
+entity "CourseGroup\ncourse_groups" as CourseGroup {
+  id : identificador JPA
+}
+entity "CourseStudentMembership\ncourse_student_memberships" as CourseStudentMembership {
+  id : identificador JPA
+}
+entity "DidacticPlan\ndidactic_plans" as DidacticPlan {
+  id : identificador JPA
+}
+entity "DidacticPlanRevision\ndidactic_plan_revisions" as DidacticPlanRevision {
+  id : identificador JPA
+}
+entity "DidacticPlanWeek\ndidactic_plan_weeks" as DidacticPlanWeek {
+  id : identificador JPA
+}
+entity "Enrollment\nenrollments" as Enrollment {
+  id : identificador JPA
+}
+entity "EntityImage\nentity_images" as EntityImage {
+  id : identificador JPA
+}
+entity "Faculty\nfaculties" as Faculty {
+  id : identificador JPA
+}
+entity "FeedbackComment\nfeedback_comments" as FeedbackComment {
+  id : identificador JPA
+}
+entity "FeedbackHistoryEntry\nfeedback_history_entries" as FeedbackHistoryEntry {
+  id : identificador JPA
+}
+entity "FinalReport\nfinal_reports" as FinalReport {
+  id : identificador JPA
+}
+entity "FinalReportActivityWeek\nfinal_report_activity_weeks" as FinalReportActivityWeek {
+  id : identificador JPA
+}
+entity "Grade\ngrades" as Grade {
+  id : identificador JPA
+}
+entity "GradeParallel\ngrade_parallels" as GradeParallel {
+  id : identificador JPA
+}
+entity "Institution\ninstitutions" as Institution {
+  id : identificador JPA
+}
+entity "InstitutionEducationLevel\ninstitution_education_levels" as InstitutionEducationLevel {
+  id : identificador JPA
+}
+entity "InterfaceImage\ninterface_images" as InterfaceImage {
+  id : identificador JPA
+}
+entity "Notification\nnotifications" as Notification {
+  id : identificador JPA
+}
+entity "Parish\nparishes" as Parish {
+  id : identificador JPA
+}
+entity "Person\npersons" as Person {
+  id : identificador JPA
+}
+entity "PracticeAttendance\npractice_attendances" as PracticeAttendance {
+  id : identificador JPA
+}
+entity "PracticeAuditLog\npractice_audit_logs" as PracticeAuditLog {
+  id : identificador JPA
+}
+entity "PracticeFollowUpReport\npractice_follow_up_reports" as PracticeFollowUpReport {
+  id : identificador JPA
+}
+entity "PracticeFollowUpSession\npractice_follow_up_sessions" as PracticeFollowUpSession {
+  id : identificador JPA
+}
+entity "PracticeOffering\npractice_offerings" as PracticeOffering {
+  id : identificador JPA
+}
+entity "PracticePhoto\npractice_photos" as PracticePhoto {
+  id : identificador JPA
+}
+entity "PracticeReport\npractice_reports" as PracticeReport {
+  id : identificador JPA
+}
+entity "PracticeReportActivityWeek\npractice_report_activity_weeks" as PracticeReportActivityWeek {
+  id : identificador JPA
+}
+entity "PracticeSchedule\npractice_schedules" as PracticeSchedule {
+  id : identificador JPA
+}
+entity "PracticeSchedulePeriod\npractice_schedule_periods" as PracticeSchedulePeriod {
+  id : identificador JPA
+}
+entity "Province\nprovinces" as Province {
+  id : identificador JPA
+}
+entity "RefreshToken\nRefreshToken" as RefreshToken {
+  id : identificador JPA
+}
+entity "Role\nroles" as Role {
+  id : identificador JPA
+}
+entity "StudentPracticeForm\nstudent_practice_forms" as StudentPracticeForm {
+  id : identificador JPA
+}
+entity "StudentPracticeFormAnswer\nstudent_practice_form_answers" as StudentPracticeFormAnswer {
+  id : identificador JPA
+}
+entity "StudentPracticeFormAnswerOption\nstudent_practice_form_answer_options" as StudentPracticeFormAnswerOption {
+  id : identificador JPA
+}
+entity "StudentPracticeFormOption\nstudent_practice_form_options" as StudentPracticeFormOption {
+  id : identificador JPA
+}
+entity "StudentPracticeFormQuestion\nstudent_practice_form_questions" as StudentPracticeFormQuestion {
+  id : identificador JPA
+}
+entity "StudentPracticeFormResponse\nstudent_practice_form_responses" as StudentPracticeFormResponse {
+  id : identificador JPA
+}
+entity "Subject\nsubjects" as Subject {
+  id : identificador JPA
+}
+entity "WorkspaceDraft\nworkspace_drafts" as WorkspaceDraft {
+  id : identificador JPA
+}
+entity "PracticeDocumentVersion\npractice_document_versions" as PracticeDocumentVersion {
+  id : identificador JPA
+}
+entity "PracticeDeadline\npractice_deadlines" as PracticeDeadline {
+  id : identificador JPA
+}
+entity "PracticeDeadlineNotice\npractice_deadline_notices" as PracticeDeadlineNotice {
+  id : identificador JPA
+}
+entity "PracticeIncident\npractice_incidents" as PracticeIncident {
+  id : identificador JPA
+}
+entity "PracticeIncidentEvent\npractice_incident_events" as PracticeIncidentEvent {
+  id : identificador JPA
+}
+AcademicCycle --> Career : career
+AcademicCycle --> Subject : subjects
+Account --> Person : person
+Account --> Role : roles
+Account --> Institution : institution
+Account --> AcademicCycle : academicCycle
+Account --> Career : career
+Account --> Grade : grade
+Account --> GradeParallel : gradeParallel
+ActivityEvaluation --> Enrollment : enrollment
+ActivityEvaluation --> Account : student
+ActivityEvaluation --> Course : course
+ActivityEvaluation --> Institution : educationalInstitution
+ActivityEvaluation --> Account : evaluatedBy
+ActivityEvaluation --> ActivityEvaluationAspect : aspects
+ActivityEvaluationAspect --> ActivityEvaluation : evaluation
+ActivityPlan --> Enrollment : enrollment
+ActivityPlan --> Account : student
+ActivityPlan --> Course : course
+ActivityPlan --> Institution : educationalInstitution
+ActivityPlan --> ActivityPlanActivityWeek : activityWeeks
+ActivityPlan --> ActivityPlanScheduleWeek : scheduleWeeks
+ActivityPlan --> Account : reviewedBy
+ActivityPlan --> Account : directorReviewedBy
+ActivityPlanActivityWeek --> ActivityPlan : plan
+ActivityPlanScheduleWeek --> ActivityPlan : plan
+AuthSession --> Account : account
+Canton --> Province : province
+Career --> Faculty : faculty
+Career --> AcademicCycle : academicCycles
+CompletedActivityRecord --> Enrollment : enrollment
+CompletedActivityRecord --> Account : student
+CompletedActivityRecord --> Course : course
+CompletedActivityRecord --> Institution : educationalInstitution
+CompletedActivityRecord --> CompletedActivityRecordEntry : entries
+CompletedActivityRecord --> Account : reviewedBy
+CompletedActivityRecord --> Account : directorReviewedBy
+CompletedActivityRecordEntry --> CompletedActivityRecord : record
+Course --> EntityImage : coverImage
+Course --> Account : createdBy
+Course --> Account : institutionalTutor
+Course --> Account : practiceTutor
+Course --> AcademicCycle : academicCycle
+Course --> Subject : subject
+CourseGroup --> Course : course
+CourseGroup --> Account : institutionalTutor
+CourseGroup --> Account : createdBy
+CourseStudentMembership --> Course : course
+CourseStudentMembership --> Account : student
+CourseStudentMembership --> AcademicCycle : activeCycle
+CourseStudentMembership --> Account : assignedBy
+DidacticPlan --> Enrollment : enrollment
+DidacticPlan --> Account : student
+DidacticPlan --> Course : course
+DidacticPlan --> Institution : educationalInstitution
+DidacticPlan --> Account : author
+DidacticPlan --> DidacticPlan : sourcePlan
+DidacticPlan --> DidacticPlanWeek : weekPlans
+DidacticPlan --> Account : recommendedBy
+DidacticPlanRevision --> DidacticPlan : plan
+DidacticPlanRevision --> Account : returnedBy
+DidacticPlanWeek --> DidacticPlan : plan
+Enrollment --> Account : account
+Enrollment --> Course : course
+Enrollment --> PracticeOffering : practice
+Enrollment --> CourseGroup : group
+Faculty --> Institution : institution
+Faculty --> Career : careers
+FeedbackComment --> Account : author
+FeedbackHistoryEntry --> Account : author
+FinalReport --> Enrollment : enrollment
+FinalReport --> Account : student
+FinalReport --> Course : course
+FinalReport --> Institution : educationalInstitution
+FinalReport --> EntityImage : letterheadImage
+FinalReport --> FinalReportActivityWeek : activityWeeks
+FinalReport --> Account : practiceReviewedBy
+FinalReport --> Account : institutionalReviewedBy
+FinalReport --> Account : directorReviewedBy
+FinalReportActivityWeek --> FinalReport : report
+Grade --> Institution : institution
+Grade --> Subject : subjects
+Grade --> GradeParallel : parallels
+GradeParallel --> Grade : grade
+Institution --> EntityImage : logoImage
+Institution --> Province : province
+Institution --> Canton : canton
+Institution --> Parish : parish
+Institution --> InstitutionEducationLevel : educationLevelEntries
+Institution --> Faculty : faculties
+Institution --> Grade : grades
+InstitutionEducationLevel --> Institution : institution
+InterfaceImage --> Account : uploadedBy
+Notification --> Account : recipient
+Parish --> Canton : canton
+PracticeAttendance --> PracticeSchedule : schedule
+PracticeAttendance --> Account : registeredBy
+PracticeAuditLog --> Enrollment : enrollment
+PracticeAuditLog --> Account : actor
+PracticeFollowUpReport --> Enrollment : enrollment
+PracticeFollowUpReport --> Account : student
+PracticeFollowUpReport --> Course : course
+PracticeFollowUpReport --> Institution : educationalInstitution
+PracticeFollowUpReport --> Account : reportedBy
+PracticeFollowUpReport --> PracticeFollowUpSession : sessions
+PracticeFollowUpSession --> PracticeFollowUpReport : report
+PracticeOffering --> Course : course
+PracticeOffering --> Account : createdBy
+PracticePhoto --> Enrollment : enrollment
+PracticePhoto --> Account : uploadedBy
+PracticeReport --> Enrollment : enrollment
+PracticeReport --> Account : student
+PracticeReport --> Course : course
+PracticeReport --> Institution : educationalInstitution
+PracticeReport --> PracticeReportActivityWeek : activityWeeks
+PracticeReport --> Account : reviewedBy
+PracticeReport --> Account : directorReviewedBy
+PracticeReportActivityWeek --> PracticeReport : report
+PracticeSchedule --> Enrollment : enrollment
+PracticeSchedule --> Account : student
+PracticeSchedule --> Course : course
+PracticeSchedule --> Institution : educationalInstitution
+PracticeSchedule --> Account : scheduledBy
+PracticeSchedule --> PracticeSchedulePeriod : periods
+PracticeSchedule --> PracticeAttendance : attendances
+PracticeSchedulePeriod --> PracticeSchedule : schedule
+RefreshToken --> Account : account
+StudentPracticeForm --> Enrollment : enrollment
+StudentPracticeForm --> Account : student
+StudentPracticeForm --> Account : targetAccount
+StudentPracticeForm --> Institution : educationalInstitution
+StudentPracticeForm --> StudentPracticeFormQuestion : questions
+StudentPracticeForm --> StudentPracticeFormResponse : response
+StudentPracticeFormAnswer --> StudentPracticeFormResponse : response
+StudentPracticeFormAnswer --> StudentPracticeFormQuestion : question
+StudentPracticeFormAnswer --> StudentPracticeFormAnswerOption : selectedOptionEntries
+StudentPracticeFormAnswerOption --> StudentPracticeFormAnswer : answer
+StudentPracticeFormOption --> StudentPracticeFormQuestion : question
+StudentPracticeFormQuestion --> StudentPracticeForm : form
+StudentPracticeFormQuestion --> StudentPracticeFormOption : options
+StudentPracticeFormResponse --> StudentPracticeForm : form
+StudentPracticeFormResponse --> Account : respondent
+StudentPracticeFormResponse --> StudentPracticeFormAnswer : answers
+Subject --> AcademicCycle : academicCycle
+Subject --> Course : course
+Subject --> Grade : grade
+Subject --> GradeParallel : gradeParallel
+WorkspaceDraft --> Account : owner
+PracticeDocumentVersion --> Enrollment : enrollment
+PracticeDocumentVersion --> Account : actor
+PracticeDeadline --> Enrollment : enrollment
+PracticeDeadline --> Account : updatedBy
+PracticeDeadlineNotice --> PracticeDeadline : deadline
+PracticeDeadlineNotice --> Account : recipient
+PracticeIncident --> Enrollment : enrollment
+PracticeIncident --> Account : createdBy
+PracticeIncident --> Account : responsible
+PracticeIncidentEvent --> PracticeIncident : incident
+PracticeIncidentEvent --> Account : actor
+legend bottom
+Extracción de @Entity y campos de referencia desde PC01_BackEnd/src/main/java/.../model.
+Las flechas muestran referencias Java; no infieren cardinalidad ni restricciones SQL.
+Las colecciones de valores y las tablas intermedias requieren consultar JPA/Flyway.
+endlegend
+@enduml

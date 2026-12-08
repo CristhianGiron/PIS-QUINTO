@@ -1,0 +1,152 @@
+@startuml
+title SGP — Clases de dominio: Evaluación, seguimiento y registro L.4–L.6
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+class ActivityEvaluation {
+  - rowVersion : long
+  - id : Long {id}
+  - educationalInstitutionName : String
+  - educationalInstitutionCode : String
+  - educationalInstitutionAddress : String
+  - educationalInstitutionPhone : String
+  - educationalInstitutionEmail : String
+  - practiceType : ActivityEvaluationPracticeType
+  - studentFullName : String
+  - studentIdentification : String
+  - studentEmail : String
+  - studentPhone : String
+  - academicPeriod : String
+  - developmentMode : ActivityDevelopmentMode
+  - hoursCompleted : Integer
+  - activitiesCompletionPercentage : BigDecimal
+  - evaluationDate : LocalDate
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class ActivityEvaluationAspect {
+  - id : Long {id}
+  - aspectType : ActivityEvaluationAspectType
+  - item : String
+  - level : ActivityEvaluationLevel
+}
+class PracticeFollowUpReport {
+  - rowVersion : long
+  - id : Long {id}
+  - educationalInstitutionName : String
+  - educationalInstitutionCode : String
+  - educationalInstitutionAddress : String
+  - educationalInstitutionPhone : String
+  - educationalInstitutionEmail : String
+  - practiceType : ActivityEvaluationPracticeType
+  - studentFullName : String
+  - studentIdentification : String
+  - studentEmail : String
+  - studentPhone : String
+  - academicPeriod : String
+  - developmentMode : ActivityDevelopmentMode
+  - totalMinutes : Integer
+  - deliveryDate : LocalDate
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class PracticeFollowUpSession {
+  - id : Long {id}
+  - supervisionDate : LocalDate
+  - startTime : LocalTime
+  - endTime : LocalTime
+  - totalMinutes : Integer
+  - supervisedActivities : String
+}
+class CompletedActivityRecord {
+  - rowVersion : long
+  - id : Long {id}
+  - educationalInstitutionName : String
+  - educationalInstitutionCode : String
+  - educationalInstitutionAddress : String
+  - educationalInstitutionPhone : String
+  - educationalInstitutionEmail : String
+  - practiceType : ActivityEvaluationPracticeType
+  - studentFullName : String
+  - studentIdentification : String
+  - studentEmail : String
+  - studentPhone : String
+  - academicPeriod : String
+  - developmentMode : ActivityDevelopmentMode
+  - totalMinutes : Integer
+  - deliveryDate : LocalDate
+  - generalInfoFeedback : String
+  - activitiesFeedback : String
+  - accreditationFeedback : String
+  - status : CompletedActivityRecordStatus
+  - reviewCycle : Integer
+  - practiceTutorApproved : boolean
+  - directorApproved : boolean
+  - submittedAt : LocalDateTime
+  - reviewedAt : LocalDateTime
+  - directorReviewedAt : LocalDateTime
+  - approvedAt : LocalDateTime
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class CompletedActivityRecordEntry {
+  - id : Long {id}
+  - activityDate : LocalDate
+  - startTime : LocalTime
+  - endTime : LocalTime
+  - totalMinutes : Integer
+  - developedActivities : String
+  - evidenceLink : String
+  - feedback : String
+  - suggestions : String
+}
+class Account <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Course <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Enrollment <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Institution <<referencia>> #F0F0F0 {
+  - id : Long
+}
+ActivityEvaluation "0..1" --> "1" Enrollment : enrollment
+ActivityEvaluation "0..*" --> "1" Account : student
+ActivityEvaluation "0..*" --> "1" Course : course
+ActivityEvaluation "0..*" --> "1" Institution : educationalInstitution
+ActivityEvaluation "0..*" --> "1" Account : evaluatedBy
+ActivityEvaluationAspect "0..*" --> "1" ActivityEvaluation : evaluation
+PracticeFollowUpReport "0..1" --> "1" Enrollment : enrollment
+PracticeFollowUpReport "0..*" --> "1" Account : student
+PracticeFollowUpReport "0..*" --> "1" Course : course
+PracticeFollowUpReport "0..*" --> "1" Institution : educationalInstitution
+PracticeFollowUpReport "0..*" --> "1" Account : reportedBy
+PracticeFollowUpSession "0..*" --> "1" PracticeFollowUpReport : report
+CompletedActivityRecord "0..1" --> "1" Enrollment : enrollment
+CompletedActivityRecord "0..*" --> "1" Account : student
+CompletedActivityRecord "0..*" --> "1" Course : course
+CompletedActivityRecord "0..*" --> "1" Institution : educationalInstitution
+CompletedActivityRecord "0..*" --> "0..1" Account : reviewedBy
+CompletedActivityRecord "0..*" --> "0..1" Account : directorReviewedBy
+CompletedActivityRecordEntry "0..*" --> "1" CompletedActivityRecord : record
+legend bottom
+Clases y atributos declarados en las entidades Java del área.
+Métodos explícitos; getters/setters generados por Lombok se omiten.
+Multiplicidades de asociaciones propietarias según JPA y @JoinColumn.
+Las relaciones inversas mappedBy se representan una sola vez, desde su propietario.
+<<referencia>>: clase de otra área, abreviada a su identificador.
+endlegend
+@enduml

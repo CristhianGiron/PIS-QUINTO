@@ -1,0 +1,49 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          secuencia.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/documents/pages/PracticeDocumentVersionsPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/documentversion/PracticeDocumentVersionController.java
+'/
+title CU-028 — Conservar versiones documentales\nSecuencia — curso normal de eventos
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+skinparam maxMessageSize 65
+actor "Participante autorizado" as A
+boundary "PracticeDocumentVersionsPage\n~#/practices · versiones documentales" as UI
+control "documentversion/PracticeDocumentVersionController" as C
+control "documentversion/PracticeDocumentVersionService" as S
+database "Persistencia del módulo" as DB
+A -> UI : Seleccionar versión documental y consultar contenido o PDF conservado
+UI -> C : GET /api/enrollments/{enrollmentId}/document-versions\nGET de versión /{id} · o PDF /{id}/pdf
+C -> S : Delegar operación del módulo
+S -> DB : Cargar datos necesarios
+DB --> S : Registros del ámbito solicitado
+S -> S : Visibilidad por formato y borrador; pertenencia e integridad de la versión
+S -> DB : Recuperar instantánea o PDF y verificar su hash
+DB --> S : Resultado de persistencia o consulta
+S -> S : Verificar hash del contenido solicitado
+S --> C : Versión histórica consultable
+C --> UI : Respuesta de éxito
+UI --> A : Mostrar resultado de la operación
+note over UI, S
+Las versiones se capturan desde las operaciones documentales; baseline
+conserva documentos anteriores y no reconstruye revisiones pasadas.
+end note
+@enduml

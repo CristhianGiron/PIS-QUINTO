@@ -28,7 +28,7 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
 const project=path.resolve(__dirname,'../..');
 const puppeteer=require('../qa/runtime.cjs').puppeteer;
 const root=require('../qa/runtime.cjs').buildPath;
-const output=process.env.SGP_QA_OUTPUT||path.join(project,'../PLE-academico/docs/academico/capturas-verificacion.json');
+const output=process.env.SGP_QA_OUTPUT||path.join(project,'tools/docs/academico/capturas-verificacion.json');
 const origin='http://sgp-memberships.test';
 const courses=[{id:10,name:'Materia en paralelo A',active:true,locked:false,capacity:30,practiceTutor:'qa.tutor'},{id:20,name:'Materia en paralelo B',active:true,locked:false,capacity:30,practiceTutor:'qa.tutor'}];
 const person={id:7,username:'qa.student',names:'Ana',lastNames:'Prueba',active:true};
@@ -93,7 +93,7 @@ const person={id:7,username:'qa.student',names:'Ana',lastNames:'Prueba',active:t
    await director.click('button[title="Contraer menu"]');
    await director.evaluate(()=>document.querySelector('[aria-label="Inscrito qa.student"]').scrollIntoView({block:'center'}));
    await new Promise(r=>setTimeout(r,350));
-   await director.screenshot({path:path.resolve(project,'../PLE-academico/docs/academico/imagenes/interfaz-asignacion.png'),fullPage:false});
+   await director.screenshot({path:path.resolve(project,'tools/docs/academico/imagenes/interfaz-asignacion.png'),fullPage:false});
    assert.equal(enrollments[0].status,'APPROVED');checks.push({width,staffAssignmentApproved:true});
    await director.evaluate(()=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Cerrar inscripciones de la práctica').click());
    await director.waitForFunction(()=>document.body.textContent.includes('Inscripciones cerradas en esta práctica.'));
@@ -105,7 +105,7 @@ const person={id:7,username:'qa.student',names:'Ana',lastNames:'Prueba',active:t
    await student.waitForSelector('.sgp-practice-card');
    await student.click('button[title="Contraer menu"]');
    await new Promise(r=>setTimeout(r,350));
-   await student.screenshot({path:path.resolve(project,'../PLE-academico/docs/academico/imagenes/interfaz-mis-practicas.png'),fullPage:false});
+   await student.screenshot({path:path.resolve(project,'tools/docs/academico/imagenes/interfaz-mis-practicas.png'),fullPage:false});
    assert(await student.evaluate(()=>document.querySelector('main').textContent.includes('Observación docente')));
    assert(!await student.evaluate(()=>/Solicitar nueva práctica|Inscribirme|Cancelar inscripción/.test(document.querySelector('main').textContent)));
    checks.push({width,studentReceivesReadyPractice:true});
@@ -114,7 +114,7 @@ const person={id:7,username:'qa.student',names:'Ana',lastNames:'Prueba',active:t
    assert(await student.evaluate(()=>document.querySelector('main').textContent.includes('Documentos y evaluación')));
    await student.evaluate(()=>scrollTo(0,0));
    await new Promise(r=>setTimeout(r,350));
-   await student.screenshot({path:path.resolve(project,'../PLE-academico/docs/academico/imagenes/interfaz-resumen-practica.png'),fullPage:false});
+   await student.screenshot({path:path.resolve(project,'tools/docs/academico/imagenes/interfaz-resumen-practica.png'),fullPage:false});
    checks.push({width,workContinuesAfterEnrollmentClosure:true});
    assert(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));checks.push({width,studentNoHorizontalOverflow:true});
    await student.goto(origin+'/?qa='+Date.now()+'#/courses',{waitUntil:'networkidle0'});

@@ -12,7 +12,7 @@
 
 const path = require('node:path');
 const fs = require('node:fs');
-fs.mkdirSync(path.join(__dirname, '../../../PLE-academico/docs/calidad/ejecuciones'), { recursive: true });
+fs.mkdirSync(path.join(__dirname, '../docs/calidad/ejecuciones'), { recursive: true });
 
 // QA owns its browser dependency; the application does not need Puppeteer.
 module.exports = {

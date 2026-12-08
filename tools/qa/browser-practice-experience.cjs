@@ -70,5 +70,5 @@ const schedule = {id:11,enrollmentId:7,courseName:practice.courseName,studentFul
   if(!requests.some(request=>request.role===role&&request.path==='/api/practice-schedules/institution-review'))throw new Error('Institution director agenda did not use its authorized endpoint');
   if(requests.some(request=>request.role===role&&request.path==='/api/practice-schedules/review'))throw new Error('Institution director requested another role endpoint');checks.push('Institution director agenda uses authorized source');
  } finally {await browser.close();await new Promise(resolve=>server.close(resolve));}
- fs.writeFileSync(path.join(project,'../PLE-academico/docs/calidad/ejecuciones/evidencia-experiencia-practicas.json'),JSON.stringify({mode:'Isolated API fixtures',checks,errors},null,2)+'\n');console.log(JSON.stringify({checks,errors},null,2));if(errors.length)process.exitCode=1;
+ fs.writeFileSync(path.join(project,'tools/docs/calidad/ejecuciones/evidencia-experiencia-practicas.json'),JSON.stringify({mode:'Isolated API fixtures',checks,errors},null,2)+'\n');console.log(JSON.stringify({checks,errors},null,2));if(errors.length)process.exitCode=1;
 })().catch(error=>{console.error(error.stack);process.exitCode=1;});

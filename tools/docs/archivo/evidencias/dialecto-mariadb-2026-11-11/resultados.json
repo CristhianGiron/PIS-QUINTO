@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-11",
+  "tests": 2,
+  "failures": 0,
+  "errors": 0,
+  "profiles": [
+    "dev,test",
+    "prod,test"
+  ],
+  "dialectOverride": false,
+  "securityPasswordChangeVerified": true,
+  "database": "disposable MariaDB",
+  "realAdminPasswordChanged": false,
+  "sourceSha256": {
+    "BackEnd/src/main/resources/application.properties": "0df1c102932a20f866e43449cbabde7d07968a7bfb5672ffdc066b10b133bf38",
+    "BackEnd/src/main/resources/application-dev.properties": "6852cda8b7f950a07553aede5ffdbab67f183eefa745192552bfc44d9118b287",
+    "BackEnd/src/main/resources/application-prod.properties": "25e46aa004523b8f2a95a98c2114a00c45aa1fbfc14a4fa8533ff523b111eb4a",
+    "BackEnd/src/test/java/com/sgp/systemsgp/service/MigrationChainMariaDbTest.java": "eeb736bca39f2bc8621ae9272eaeb2e2c7465dd3989b98f66032192fbae29d15"
+  }
+}

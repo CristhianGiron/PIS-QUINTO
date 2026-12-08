@@ -53,6 +53,6 @@ Los recorridos de interfaz emplean datos ficticios y una API simulada. Las prueb
 
 Las sondas en `probes/` preservan diagnósticos históricos. No se incorporan automáticamente a la suite de aceptación. Consulte el informe que las creó antes de reproducirlas.
 
-[Pruebas, informes y evidencias](../../../PLE-academico/docs/calidad/README.md).
+[Pruebas, informes y evidencias](../docs/calidad/README.md).
 
 Las salidas predeterminadas que antes se escribían sobre evidencias publicadas ahora usan `docs/calidad/ejecuciones/`. Esta carpeta ignorada se crea al ejecutar el runtime o el verificador de contratos. Para incorporar una ejecución al archivo, seleccione sus resultados y acompáñelos de fecha, alcance e informe; no sobrescriba un paquete anterior.

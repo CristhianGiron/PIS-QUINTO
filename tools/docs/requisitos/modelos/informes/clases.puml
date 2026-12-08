@@ -1,0 +1,166 @@
+@startuml
+title SGP — Clases de dominio: Informes L.1 y L.3
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+class PracticeReport {
+  - rowVersion : long
+  - id : Long {id}
+  - studentFullName : String
+  - studentIdentification : String
+  - studentEmail : String
+  - studentPhone : String
+  - educationalInstitutionName : String
+  - educationalInstitutionCode : String
+  - educationalInstitutionAddress : String
+  - educationalInstitutionPhone : String
+  - educationalInstitutionEmail : String
+  - presentation : String
+  - generalObjective : String
+  - specificObjective1 : String
+  - specificObjective2 : String
+  - specificObjective3 : String
+  - methodology : String
+  - conclusion1 : String
+  - conclusion2 : String
+  - conclusion3 : String
+  - recommendation1 : String
+  - recommendation2 : String
+  - recommendation3 : String
+  - generalInfoFeedback : String
+  - presentationFeedback : String
+  - objectivesFeedback : String
+  - methodologyFeedback : String
+  - activitiesFeedback : String
+  - conclusionsFeedback : String
+  - recommendationsFeedback : String
+  - approvalFeedback : String
+  - status : PracticeReportStatus
+  - reviewCycle : Integer
+  - practiceTutorApproved : boolean
+  - directorApproved : boolean
+  - submittedAt : LocalDateTime
+  - reviewedAt : LocalDateTime
+  - directorReviewedAt : LocalDateTime
+  - approvedAt : LocalDateTime
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class PracticeReportActivityWeek {
+  - id : Long {id}
+  - weekNumber : Integer
+  - startDate : LocalDate
+  - endDate : LocalDate
+  - activities : String
+}
+class FinalReport {
+  - rowVersion : long
+  - id : Long {id}
+  - completedPracticeMinutes : Integer
+  - reportDate : LocalDate
+  - educationalInstitutionName : String
+  - educationalInstitutionCode : String
+  - educationalInstitutionAddress : String
+  - educationalInstitutionPhone : String
+  - educationalInstitutionEmail : String
+  - studentFullName : String
+  - studentIdentification : String
+  - studentEmail : String
+  - studentPhone : String
+  - antecedents : String
+  - objective : String
+  - conclusion1 : String
+  - conclusion2 : String
+  - conclusion3 : String
+  - recommendation1 : String
+  - recommendation2 : String
+  - recommendation3 : String
+  - practiceGeneralInfoFeedback : String
+  - practiceAntecedentsFeedback : String
+  - practiceObjectiveFeedback : String
+  - practiceActivitiesFeedback : String
+  - practiceConclusionsFeedback : String
+  - practiceRecommendationsFeedback : String
+  - practiceApprovalFeedback : String
+  - institutionalGeneralInfoFeedback : String
+  - institutionalAntecedentsFeedback : String
+  - institutionalObjectiveFeedback : String
+  - institutionalActivitiesFeedback : String
+  - institutionalConclusionsFeedback : String
+  - institutionalRecommendationsFeedback : String
+  - institutionalApprovalFeedback : String
+  - directorGeneralInfoFeedback : String
+  - directorAntecedentsFeedback : String
+  - directorObjectiveFeedback : String
+  - directorActivitiesFeedback : String
+  - directorConclusionsFeedback : String
+  - directorRecommendationsFeedback : String
+  - directorApprovalFeedback : String
+  - status : FinalReportStatus
+  - reviewCycle : Integer
+  - practiceTutorApproved : boolean
+  - institutionalTutorApproved : boolean
+  - directorApproved : boolean
+  - submittedAt : LocalDateTime
+  - practiceReviewedAt : LocalDateTime
+  - institutionalReviewedAt : LocalDateTime
+  - directorReviewedAt : LocalDateTime
+  - approvedAt : LocalDateTime
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class FinalReportActivityWeek {
+  - id : Long {id}
+  - weekNumber : Integer
+  - startDate : LocalDate
+  - endDate : LocalDate
+  - activities : String
+}
+class Account <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Course <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Enrollment <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class EntityImage <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Institution <<referencia>> #F0F0F0 {
+  - id : Long
+}
+PracticeReport "0..1" --> "1" Enrollment : enrollment
+PracticeReport "0..*" --> "1" Account : student
+PracticeReport "0..*" --> "1" Course : course
+PracticeReport "0..*" --> "1" Institution : educationalInstitution
+PracticeReport "0..*" --> "0..1" Account : reviewedBy
+PracticeReport "0..*" --> "0..1" Account : directorReviewedBy
+PracticeReportActivityWeek "0..*" --> "1" PracticeReport : report
+FinalReport "0..1" --> "1" Enrollment : enrollment
+FinalReport "0..*" --> "1" Account : student
+FinalReport "0..*" --> "1" Course : course
+FinalReport "0..*" --> "1" Institution : educationalInstitution
+FinalReport "0..1" --> "0..1" EntityImage : letterheadImage
+FinalReport "0..*" --> "0..1" Account : practiceReviewedBy
+FinalReport "0..*" --> "0..1" Account : institutionalReviewedBy
+FinalReport "0..*" --> "0..1" Account : directorReviewedBy
+FinalReportActivityWeek "0..*" --> "1" FinalReport : report
+legend bottom
+Clases y atributos declarados en las entidades Java del área.
+Métodos explícitos; getters/setters generados por Lombok se omiten.
+Multiplicidades de asociaciones propietarias según JPA y @JoinColumn.
+Las relaciones inversas mappedBy se representan una sola vez, desde su propietario.
+<<referencia>>: clase de otra área, abreviada a su identificador.
+endlegend
+@enduml

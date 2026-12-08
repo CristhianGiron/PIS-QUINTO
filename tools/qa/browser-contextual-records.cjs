@@ -14,7 +14,7 @@
 const fs=require('fs'),path=require('path'),http=require('http');
 const project=path.resolve(__dirname,'../..'),root=require('./runtime.cjs').buildPath;
 const puppeteer=require('./runtime.cjs').puppeteer;
-const output=path.join(project,'../PLE-academico/docs/calidad/ejecuciones/contexto-y-tablas');fs.mkdirSync(output,{recursive:true});
+const output=path.join(project,'tools/docs/calidad/ejecuciones/contexto-y-tablas');fs.mkdirSync(output,{recursive:true});
 const practices=[
  {id:7,courseId:10,courseName:'Práctica de informática A',studentFullName:'Ana Muñoz',status:'APPROVED',courseActive:true,educationalInstitutionName:'Colegio de prácticas',institutionalTutor:'Tutora asignada',institutionDirector:'Directora asignada'},
  {id:8,courseId:20,courseName:'Práctica de informática B',studentFullName:'Luis Peñafiel',status:'APPROVED',courseActive:true,educationalInstitutionName:'Otra institución',institutionalTutor:'Otra tutora'},

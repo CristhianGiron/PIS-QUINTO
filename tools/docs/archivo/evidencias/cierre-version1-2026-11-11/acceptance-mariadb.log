@@ -1,0 +1,447 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------------< com.sgp:systemsgp >--------------------------
+[INFO] Building SGP Backend 1.0.0-rc.1
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ systemsgp ---
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] Copying 32 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ systemsgp ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ systemsgp ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ systemsgp ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.5:test (default-test) @ systemsgp ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.sgp.systemsgp.service.RoleSeparationIntegrationTest
+10:54:49.039 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.sgp.systemsgp.service.RoleSeparationIntegrationTest]: RoleSeparationIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:54:49.413 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.sgp.systemsgp.SystemsgpApplication for test class com.sgp.systemsgp.service.RoleSeparationIntegrationTest
+10:54:49.625 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.sgp.systemsgp.service.RoleSeparationIntegrationTest]: RoleSeparationIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:54:49.631 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.sgp.systemsgp.SystemsgpApplication for test class com.sgp.systemsgp.service.RoleSeparationIntegrationTest
+10:54:52.340 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.6)
+
+2026-11-11T10:54:54.067-05:00  INFO 58816 --- [           main] c.s.s.s.RoleSeparationIntegrationTest    : Starting RoleSeparationIntegrationTest using Java 21.0.13.0.3 with PID 58816 (started by cristhian in /tmp/sgp-closeout/backend)
+2026-11-11T10:54:54.071-05:00  INFO 58816 --- [           main] c.s.s.s.RoleSeparationIntegrationTest    : The following 1 profile is active: "test"
+2026-11-11T10:54:56.573-05:00  INFO 58816 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-11T10:54:56.789-05:00  INFO 58816 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 204 ms. Found 42 JPA repository interfaces.
+2026-11-11T10:54:58.651-05:00  INFO 58816 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-11T10:54:58.921-05:00  INFO 58816 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.mariadb.jdbc.Connection@50b38342
+2026-11-11T10:54:58.924-05:00  INFO 58816 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-11T10:54:58.999-05:00  INFO 58816 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mariadb://127.0.0.1:48047/sgp_closeout_acceptance?user=root&password=******** (MariaDB 11.8)
+2026-11-11T10:54:59.030-05:00  WARN 58816 --- [           main] o.f.c.internal.database.base.Database    : Using MariaDB 11.8 which is newer than the version Flyway has been verified with. The latest verified version of MariaDB is 11.7.
+2026-11-11T10:54:59.142-05:00  INFO 58816 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `sgp_closeout_acceptance`.`flyway_schema_history` does not exist yet
+2026-11-11T10:54:59.151-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 27 migrations (execution time 00:00.085s)
+2026-11-11T10:54:59.168-05:00  INFO 58816 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `sgp_closeout_acceptance`.`flyway_schema_history` ...
+2026-11-11T10:54:59.248-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `sgp_closeout_acceptance`: << Empty Schema >>
+2026-11-11T10:54:59.368-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "1 - baseline schema"
+2026-11-11T10:54:59.682-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "2 - feedback review cycle"
+2026-11-11T10:54:59.687-05:00  WARN 58816 --- [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Table 'feedback_history_entries' already exists (SQL State:  - Error Code: 1050)
+2026-11-11T10:54:59.690-05:00  INFO 58816 --- [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : +---+
+| 1 |
++---+
+| 1 |
++---+
+
+2026-11-11T10:54:59.692-05:00  INFO 58816 --- [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : +---+
+| 1 |
++---+
+| 1 |
++---+
+
+2026-11-11T10:54:59.694-05:00  INFO 58816 --- [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : +---+
+| 1 |
++---+
+| 1 |
++---+
+
+2026-11-11T10:54:59.696-05:00  INFO 58816 --- [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : +---+
+| 1 |
++---+
+| 1 |
++---+
+
+2026-11-11T10:54:59.698-05:00  INFO 58816 --- [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : +---+
+| 1 |
++---+
+| 1 |
++---+
+
+2026-11-11T10:54:59.714-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "3 - student practice forms"
+2026-11-11T10:54:59.734-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "4 - drop document approval columns"
+2026-11-11T10:54:59.736-05:00  INFO 58816 --- [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : +---+
+| 1 |
++---+
+| 1 |
++---+
+
+2026-11-11T10:54:59.738-05:00  INFO 58816 --- [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : +---+
+| 1 |
++---+
+| 1 |
++---+
+
+2026-11-11T10:54:59.739-05:00  INFO 58816 --- [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : +---+
+| 1 |
++---+
+| 1 |
++---+
+
+2026-11-11T10:54:59.752-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "5 - account career scope"
+2026-11-11T10:54:59.773-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "6 - grade parallel scope"
+2026-11-11T10:54:59.806-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "7 - university parallel subject hierarchy"
+2026-11-11T10:54:59.829-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "8 - practice photo public links"
+2026-11-11T10:54:59.848-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "9 - practice form kind"
+2026-11-11T10:54:59.861-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "10 - practice form drafts"
+2026-11-11T10:54:59.884-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "11 - didactic plans"
+2026-11-11T10:54:59.928-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "12 - enrollment practice archive"
+2026-11-11T10:54:59.942-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "13 - practice audit logs"
+2026-11-11T10:54:59.961-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "14 - entity cover and logo images"
+2026-11-11T10:54:59.996-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "15 - final report letterhead"
+2026-11-11T10:55:00.012-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "16 - workspace drafts"
+2026-11-11T10:55:00.032-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "17 - interface images"
+2026-11-11T10:55:00.054-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "18 - institution education levels primary key"
+2026-11-11T10:55:00.079-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "19 - practice answer options primary key"
+2026-11-11T10:55:00.101-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "20 - unique intermediate values"
+2026-11-11T10:55:00.128-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "21 - academic course student memberships"
+2026-11-11T10:55:00.147-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "22 - staff assigned practice offerings"
+2026-11-11T10:55:00.183-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "23 - one active parallel per cycle"
+2026-11-11T10:55:00.212-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "24 - sessions and institutional plan revisions"
+2026-11-11T10:55:00.235-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "25 - practice incidents"
+2026-11-11T10:55:00.266-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "26 - practice document versions"
+2026-11-11T10:55:00.300-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `sgp_closeout_acceptance` to version "27 - practice deadlines"
+2026-11-11T10:55:00.318-05:00  INFO 58816 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 27 migrations to schema `sgp_closeout_acceptance`, now at version v27 (execution time 00:00.554s)
+2026-11-11T10:55:00.478-05:00  INFO 58816 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-11T10:55:00.596-05:00  INFO 58816 --- [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.12.Final
+2026-11-11T10:55:01.408-05:00  INFO 58816 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-11T10:55:01.492-05:00  WARN 58816 --- [           main] org.hibernate.orm.deprecation            : HHH90000025: MariaDBDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-11T10:55:01.505-05:00  INFO 58816 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mariadb://127.0.0.1:48047/sgp_closeout_acceptance?user=root&password=***]
+	Database driver: MariaDB Connector/J
+	Database dialect: MariaDBDialect
+	Database version: 11.8.6
+	Default catalog/schema: sgp_closeout_acceptance/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-11T10:55:04.126-05:00  INFO 58816 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-11T10:55:04.176-05:00  INFO 58816 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-11T10:55:04.359-05:00  INFO 58816 --- [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-11-11T10:55:07.683-05:00  INFO 58816 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name customUserDetailsService
+2026-11-11T10:55:09.539-05:00  INFO 58816 --- [           main] c.s.s.w.NotificationWebSocketConfig      : Registering WebSocket handler at /ws/notifications
+2026-11-11T10:55:10.299-05:00  INFO 58816 --- [           main] c.s.s.s.RoleSeparationIntegrationTest    : Started RoleSeparationIntegrationTest in 17.992 seconds (process running for 23.29)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-11-11T10:55:10.775-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:10.775-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:10.777-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:11.093-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:11.093-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:11.095-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:11.400-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:11.400-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:11.402-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:11.490-05:00  WARN 58816 --- [           main] ration$PageModule$WarningLoggingModifier : Serializing PageImpl instances as-is is not supported, meaning that there is no guarantee about the stability of the resulting JSON structure!
+	For a stable JSON structure, please use Spring Data's PagedModel (globally via @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO))
+	or Spring HATEOAS and Spring Data's PagedResourcesAssembler as documented in https://docs.spring.io/spring-data/commons/reference/repositories/core-extensions.html#core.web.pageables.
+
+2026-11-11T10:55:11.568-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:11.569-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:11.571-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:11.761-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:11.761-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:11.764-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-11-11T10:55:11.877-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:11.877-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:11.879-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:11.937-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:11.937-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:11.939-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.29 s -- in com.sgp.systemsgp.service.RoleSeparationIntegrationTest
+[INFO] Running com.sgp.systemsgp.service.PracticeLifecycleIntegrityTest
+2026-11-11T10:55:11.972-05:00  INFO 58816 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.sgp.systemsgp.service.PracticeLifecycleIntegrityTest]: PracticeLifecycleIntegrityTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-11T10:55:11.974-05:00  INFO 58816 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.sgp.systemsgp.SystemsgpApplication for test class com.sgp.systemsgp.service.PracticeLifecycleIntegrityTest
+2026-11-11T10:55:11.976-05:00  INFO 58816 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.sgp.systemsgp.service.PracticeLifecycleIntegrityTest]: PracticeLifecycleIntegrityTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-11T10:55:11.977-05:00  INFO 58816 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.sgp.systemsgp.SystemsgpApplication for test class com.sgp.systemsgp.service.PracticeLifecycleIntegrityTest
+2026-11-11T10:55:12.066-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:12.066-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:12.068-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:12.147-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:12.148-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:12.150-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:12.331-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:12.331-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:12.333-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:12.410-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:12.410-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:12.412-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:12.526-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:12.526-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:12.527-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:12.607-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:12.607-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:12.609-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:12.758-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:12.759-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:12.761-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:12.851-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:12.851-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:12.853-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:12.905-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:12.905-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:12.907-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:12.972-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:12.972-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:12.974-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:13.048-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:13.048-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:13.050-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:13.096-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:13.096-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:13.097-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:13.158-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:13.158-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:13.160-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:13.217-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:13.217-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:13.218-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:13.265-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:13.265-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:13.267-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:13.397-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:13.397-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:13.398-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:13.459-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:13.459-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:13.461-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:13.524-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:13.524-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:13.526-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:13.588-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:13.589-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:13.590-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:13.632-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:13.632-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:13.634-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:13.703-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:13.703-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:13.705-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.782 s -- in com.sgp.systemsgp.service.PracticeLifecycleIntegrityTest
+[INFO] Running com.sgp.systemsgp.service.PracticeGovernanceWorkflowTest
+2026-11-11T10:55:13.755-05:00  INFO 58816 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.sgp.systemsgp.service.PracticeGovernanceWorkflowTest]: PracticeGovernanceWorkflowTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-11T10:55:13.757-05:00  INFO 58816 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.sgp.systemsgp.SystemsgpApplication for test class com.sgp.systemsgp.service.PracticeGovernanceWorkflowTest
+2026-11-11T10:55:13.758-05:00  INFO 58816 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.sgp.systemsgp.service.PracticeGovernanceWorkflowTest]: PracticeGovernanceWorkflowTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-11T10:55:13.759-05:00  INFO 58816 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.sgp.systemsgp.SystemsgpApplication for test class com.sgp.systemsgp.service.PracticeGovernanceWorkflowTest
+2026-11-11T10:55:13.811-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:13.811-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:13.813-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:13.912-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:13.912-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:13.914-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:14.008-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:14.008-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:14.010-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:14.710-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:14.710-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:14.712-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:14.849-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:14.850-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:14.851-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:14.926-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:14.926-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:14.928-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:15.554-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:15.554-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:15.557-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-11-11T10:55:15.910-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:15.910-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:15.912-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:15.996-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:15.997-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:15.998-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:16.055-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:16.055-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:16.057-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:16.176-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:16.176-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:16.180-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-11-11T10:55:16.356-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:16.356-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:16.360-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-11-11T10:55:16.414-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:16.414-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:16.417-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-11-11T10:55:16.706-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:16.706-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:16.708-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:16.954-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:16.955-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:16.957-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:17.099-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:17.099-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:17.102-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-11-11T10:55:17.231-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:17.231-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:17.234-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-11-11T10:55:17.311-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:17.311-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:17.314-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-11-11T10:55:17.440-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:17.440-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:17.442-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:17.500-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:17.500-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:17.501-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:17.566-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:17.566-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:17.568-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:17.691-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:17.691-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:17.693-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:17.813-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:17.813-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:17.815-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:17.919-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:17.919-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:17.920-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:18.009-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:18.009-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:18.010-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:18.047-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:18.048-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:18.049-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.448 s -- in com.sgp.systemsgp.service.PracticeGovernanceWorkflowTest
+[INFO] Running com.sgp.systemsgp.service.CourseMembershipWorkflowTest
+2026-11-11T10:55:18.205-05:00  INFO 58816 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.sgp.systemsgp.service.CourseMembershipWorkflowTest]: CourseMembershipWorkflowTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-11T10:55:18.206-05:00  INFO 58816 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.sgp.systemsgp.SystemsgpApplication for test class com.sgp.systemsgp.service.CourseMembershipWorkflowTest
+2026-11-11T10:55:18.207-05:00  INFO 58816 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.sgp.systemsgp.service.CourseMembershipWorkflowTest]: CourseMembershipWorkflowTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-11T10:55:18.209-05:00  INFO 58816 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.sgp.systemsgp.SystemsgpApplication for test class com.sgp.systemsgp.service.CourseMembershipWorkflowTest
+2026-11-11T10:55:18.243-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:18.243-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:18.245-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:18.327-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:18.327-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:18.329-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:18.374-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:18.375-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:18.376-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:18.426-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:18.426-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:18.428-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:18.508-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:18.508-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:18.509-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:18.556-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:18.557-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:18.558-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:18.614-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:18.615-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:18.618-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:18.694-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:18.694-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:18.695-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:18.756-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:18.756-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:18.757-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:18.863-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:18.863-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:18.867-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 4 ms
+2026-11-11T10:55:18.996-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:18.996-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:18.998-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:19.186-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:19.186-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:19.188-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:19.273-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:19.273-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:19.276-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-11-11T10:55:19.330-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:19.330-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:19.333-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-11-11T10:55:19.373-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:19.373-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:19.375-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:19.402-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:19.402-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:19.403-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:19.469-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:19.469-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:19.471-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:19.526-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:19.526-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:19.528-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:19.590-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:19.590-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:19.592-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.440 s -- in com.sgp.systemsgp.service.CourseMembershipWorkflowTest
+[INFO] Running com.sgp.systemsgp.service.ContinuityWorkflowTest
+2026-11-11T10:55:19.647-05:00  INFO 58816 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.sgp.systemsgp.service.ContinuityWorkflowTest]: ContinuityWorkflowTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-11T10:55:19.650-05:00  INFO 58816 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.sgp.systemsgp.SystemsgpApplication for test class com.sgp.systemsgp.service.ContinuityWorkflowTest
+2026-11-11T10:55:19.651-05:00  INFO 58816 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.sgp.systemsgp.service.ContinuityWorkflowTest]: ContinuityWorkflowTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-11T10:55:19.653-05:00  INFO 58816 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.sgp.systemsgp.SystemsgpApplication for test class com.sgp.systemsgp.service.ContinuityWorkflowTest
+2026-11-11T10:55:19.692-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:19.692-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:19.693-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:19.744-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:19.744-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:19.746-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:20.016-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:20.017-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:20.019-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:20.219-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:20.219-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:20.222-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-11-11T10:55:20.631-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:20.631-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:20.633-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:20.725-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:20.725-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:20.726-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:20.797-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:20.797-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:20.798-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:20.856-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:20.856-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:20.858-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:20.907-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:20.907-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:20.909-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-11T10:55:21.456-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:21.456-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:21.457-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-11T10:55:21.542-05:00  INFO 58816 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-11T10:55:21.543-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-11T10:55:21.544-05:00  INFO 58816 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.937 s -- in com.sgp.systemsgp.service.ContinuityWorkflowTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 84, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  38.140 s
+[INFO] Finished at: 2026-11-11T10:55:21-05:00
+[INFO] ------------------------------------------------------------------------

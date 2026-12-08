@@ -1,0 +1,50 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          robustez.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/auth/pages/RegisterStudentPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/AuthController.java
+'/
+title CU-002 — Registrar estudiante\nRobustez
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+left to right direction
+actor "Visitante" as A
+boundary "RegisterStudentPage\n~#/register" as UI
+control "Coordinar registrar estudiante\nAuthController" as C
+control "Aplicar reglas de negocio\nAuthService" as S
+A --> UI : Completar registro y adjuntar imagen si corresponde
+UI --> C : Solicitar operación
+C --> S : Coordinar validación y ejecución
+entity "Cuenta estudiante" as E0
+S --> E0 : Consultar / gestionar según operación
+entity "datos académicos" as E1
+S --> E1 : Consultar / gestionar según operación
+note bottom of S
+Campos, identidad, unicidad y referencias académicas
+end note
+note bottom of UI
+El registro usa multipart/form-data. Crear cuenta no asigna una práctica.
+end note
+legend bottom
+Actor: participante externo
+Boundary: interfaz de entrada y salida
+Control: coordinación y reglas
+Entity: concepto persistente del dominio
+Modelo de análisis: no es un diagrama de clases Java.
+endlegend
+@enduml

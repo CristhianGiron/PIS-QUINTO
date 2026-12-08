@@ -69,6 +69,6 @@ const defaults=require(path.join(project,'PC01_FrontEnd/src/config/institutional
   foreign=true;await visit();if(!await page.evaluate(()=>document.body.innerText.includes('Universidad de Demostración')&&!document.body.innerText.includes('Universidad Nacional de Loja')))throw new Error('Institutional defaults were hard-coded');checks.push({interaction:'Configurable university identity'});
   if(external.length)errors.push({message:'Unexpected external requests',origins:external});
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
- fs.writeFileSync(path.join(project,'../PLE-academico/docs/calidad/ejecuciones/evidencia-login-institucional.json'),JSON.stringify({mode:'Isolated API fixtures',views:checks.filter(check=>check.width).length,checks,errors},null,2)+'\n');
+ fs.writeFileSync(path.join(project,'tools/docs/calidad/ejecuciones/evidencia-login-institucional.json'),JSON.stringify({mode:'Isolated API fixtures',views:checks.filter(check=>check.width).length,checks,errors},null,2)+'\n');
  console.log(JSON.stringify({checks:checks.length,errors},null,2));if(errors.length)process.exitCode=1;
 })().catch(error=>{console.error(error.stack);process.exitCode=1;});

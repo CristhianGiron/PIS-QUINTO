@@ -1,0 +1,51 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          robustez.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/institutions/pages/PracticeInstitutionsPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/InstitutionController.java
+'/
+title CU-007 — Gestionar instituciones\nRobustez
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+left to right direction
+actor "Director de prácticas / administrador" as A
+boundary "PracticeInstitutionsPage\n~#/institutions" as UI
+control "Coordinar gestionar instituciones\nInstitutionController" as C
+control "Aplicar reglas de negocio\nInstitutionService" as S
+A --> UI : Buscar, consultar o mantener una institución
+UI --> C : Solicitar operación
+C --> S : Coordinar validación y ejecución
+entity "Institución" as E0
+S --> E0 : Consultar / gestionar según operación
+entity "ubicación" as E1
+S --> E1 : Consultar / gestionar según operación
+note bottom of S
+Rol, ámbito institucional y datos de la institución
+end note
+note bottom of UI
+Las funciones de mantenimiento se muestran según permisos; consultar no
+implica poder editar.
+end note
+legend bottom
+Actor: participante externo
+Boundary: interfaz de entrada y salida
+Control: coordinación y reglas
+Entity: concepto persistente del dominio
+Modelo de análisis: no es un diagrama de clases Java.
+endlegend
+@enduml

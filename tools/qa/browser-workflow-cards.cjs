@@ -47,6 +47,6 @@ const puppeteer = require('./runtime.cjs').puppeteer;
   const transform = await page.$eval('.sgp-workflow-card', card => getComputedStyle(card).transform);
   if (transform !== 'none') errors.push({ message: 'Reduced-motion preference ignored', transform });
  } finally { await browser.close();await new Promise(resolve => server.close(resolve)); }
- fs.writeFileSync(path.join(project, '../PLE-academico/docs/calidad/ejecuciones/evidencia-tarjetas.json'), JSON.stringify({ results, errors }, null, 2));
+ fs.writeFileSync(path.join(project, 'tools/docs/calidad/ejecuciones/evidencia-tarjetas.json'), JSON.stringify({ results, errors }, null, 2));
  console.log(JSON.stringify({ views: results.length, errors }, null, 2));if (errors.length) process.exitCode = 1;
 })().catch(error => { console.error(error.message);process.exitCode = 1; });

@@ -302,11 +302,11 @@ class Demo:
         print(f'Carga completada: {len(report)} cuentas, 12 prácticas y ocho semanas por documento.',flush=True)
 
     def save_report(self, report):
-        output=Path(__file__).resolve().parents[2]/'../PLE-academico/docs/calidad/ejecuciones/demostracion/usuarios-demostracion.json'
+        output=Path(__file__).resolve().parents[2]/'tools/docs/calidad/ejecuciones/demostracion/usuarios-demostracion.json'
         output.parent.mkdir(parents=True,exist_ok=True)
         content=json.dumps(dict(created=len(self.created),accounts=report),ensure_ascii=False,indent=2)+'\n'
         output.write_text(content,encoding='utf-8')
-        (Path(__file__).resolve().parents[2]/'../PLE-academico/docs/calidad/datos/usuarios-demostracion.json').write_text(content,encoding='utf-8')
+        (Path(__file__).resolve().parents[2]/'tools/docs/calidad/datos/usuarios-demostracion.json').write_text(content,encoding='utf-8')
 
 if __name__=='__main__':
     Demo().run()

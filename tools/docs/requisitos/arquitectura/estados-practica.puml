@@ -1,0 +1,33 @@
+@startuml
+title SGP — Estados y archivo de una práctica
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+state "Activa\nAPPROVED" as A
+state "Suspendida\nSUSPENDED" as S
+state "Retirada\nWITHDRAWN" as W
+state "Concluida\nCOMPLETED" as C
+state "Pendiente heredada\nPENDING" as P
+state "Rechazada\nREJECTED" as R
+[*] --> A : asignación por personal autorizado
+P --> A : resolver pendiente
+P --> R : rechazar pendiente
+A --> S : incidencia de suspensión
+S --> A : reanudar
+A --> W : incidencia de retiro
+S --> W : incidencia de retiro
+A --> C : concluir con requisitos satisfechos
+C --> A : reapertura autorizada
+note right of C
+El archivo es el atributo archived;
+no es otro valor de EnrollmentStatus.
+Archivar / recuperar conserva COMPLETED.
+end note
+note bottom of P
+El flujo actual es asignación por personal.
+PENDING se conserva para registros heredados.
+end note
+legend bottom
+Fuente: EnrollmentStatus, Enrollment, EnrollmentService.
+Cada transición requiere los permisos y validaciones del servicio.
+endlegend
+@enduml

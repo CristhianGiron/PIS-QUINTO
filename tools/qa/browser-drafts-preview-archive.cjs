@@ -20,7 +20,7 @@ const sample = modules.find(m=>m.id==='activity-plans').sample;
 const practice = {id:7,courseId:10,courseName:'Prácticas de informática',studentFullName:'María Muñoz',status:'APPROVED',courseActive:true};
 let document = {...sample,id:21,enrollmentId:7,courseName:practice.courseName,studentFullName:practice.studentFullName,status:'DRAFT',presentation:'Presentación inicial'};
 const drafts = new Map(), requests = [], errors = [], checks = [];
-const output = process.env.SGP_QA_OUTPUT_DIR || path.join(project,'../PLE-academico/docs/calidad/ejecuciones/borradores-pdf-expediente'); fs.mkdirSync(output,{recursive:true});
+const output = process.env.SGP_QA_OUTPUT_DIR || path.join(project,'tools/docs/calidad/ejecuciones/borradores-pdf-expediente'); fs.mkdirSync(output,{recursive:true});
 (async()=>{
  const root=require('./runtime.cjs').buildPath;
  const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+(req.url.split('?')[0]==='/'?'/index.html':req.url.split('?')[0]));if(!file.startsWith(root+'/')||!fs.existsSync(file)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',({'.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.json':'application/json'})[path.extname(file)]||'text/html');fs.createReadStream(file).pipe(res);});

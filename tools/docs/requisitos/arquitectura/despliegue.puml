@@ -1,0 +1,29 @@
+@startuml
+title SGP — Despliegue previsto para producción
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+actor "Usuario" as U
+node "Equipo del usuario" {
+ component "Navegador" as B
+}
+node "Servidor web" {
+ component "HTTPS y proxy inverso\nconfiguración de la instalación" as PROXY
+ artifact "PC01_FrontEnd/build\nrecursos estáticos" as STATIC
+}
+node "Servicio de aplicación" {
+ artifact "JAR Spring Boot\nperfil prod" as APP
+}
+database "MySQL\nsgp + flyway_schema_history" as DB
+folder "Almacenamiento privado\nde respaldos" as BACKUP
+U --> B
+B --> PROXY : HTTPS
+PROXY --> STATIC : interfaz web
+PROXY --> APP : /api/ y /ws/notifications
+APP --> DB : JDBC
+DB ..> BACKUP : procedimiento de respaldo
+note bottom of PROXY
+Modelo previsto según la guía de operación.
+No acredita DNS, certificados, servicio ni
+monitorización ya configurados.
+end note
+@enduml

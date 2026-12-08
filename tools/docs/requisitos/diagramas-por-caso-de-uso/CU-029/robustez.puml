@@ -1,0 +1,57 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          robustez.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/practices/pages/PracticeDeadlinesPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/practicedeadline/PracticeDeadlineController.java
+'/
+title CU-029 — Configurar plazos y recordar tareas\nRobustez
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+left to right direction
+actor "Dirección / tutor de prácticas asignado" as A
+boundary "PracticeDeadlinesPage\n~#/practices · plazos" as UI
+control "Coordinar configurar plazos y recordar tareas\npracticedeadline/PracticeDeadlineController" as C
+control "Aplicar reglas de negocio\npracticedeadline/PracticeDeadlineService" as S
+A --> UI : Elegir documento y etapa; guardar plazo con motivo
+UI --> C : Solicitar operación
+C --> S : Coordinar validación y ejecución
+entity "Plazo" as E0
+S --> E0 : Consultar / gestionar según operación
+entity "etapa" as E1
+S --> E1 : Consultar / gestionar según operación
+entity "responsables" as E2
+S --> E2 : Consultar / gestionar según operación
+entity "recordatorio" as E3
+S --> E3 : Consultar / gestionar según operación
+entity "historial" as E4
+S --> E4 : Consultar / gestionar según operación
+note bottom of S
+Dirección o tutor asignado; práctica operativa; etapa válida por formato
+end note
+note bottom of UI
+America/Guayaquil. L.4/L.5 solo entrega; revisión institucional solo L.3. El
+vencimiento avisa y el cierre permanece manual.
+end note
+legend bottom
+Actor: participante externo
+Boundary: interfaz de entrada y salida
+Control: coordinación y reglas
+Entity: concepto persistente del dominio
+Modelo de análisis: no es un diagrama de clases Java.
+endlegend
+@enduml

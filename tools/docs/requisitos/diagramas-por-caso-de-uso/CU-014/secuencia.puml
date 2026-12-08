@@ -1,0 +1,52 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          secuencia.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/documents/pages/DocumentsPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/ActivityPlanController.java
+'/
+title CU-014 — Revisar documento\nSecuencia — curso normal de eventos
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+skinparam maxMessageSize 65
+actor "Tutor de prácticas asignado" as A
+boundary "DocumentsPage\n~#/documents · bandeja por revisar" as UI
+control "ActivityPlanController" as C
+control "ActivityPlanService" as S
+database "Persistencia del módulo" as DB
+A -> UI : Abrir documento enviado y registrar decisión con observaciones
+UI -> C : GET /api/activity-plans/{id}\nPATCH /api/activity-plans/{id}/review
+C -> S : Delegar operación del módulo
+S -> DB : Cargar datos necesarios
+DB --> S : Registros del ámbito solicitado
+S -> S : Revisor asignado, etapa y estado admitido
+S -> DB : Registrar aprobación o solicitud de corrección y conservar revisión
+DB --> S : Resultado de persistencia o consulta
+note right of S
+La decisión produce aprobación o corrección
+y conserva la versión de revisión.
+end note
+S --> C : Documento con decisión y retroalimentación
+C --> UI : Respuesta de éxito
+UI --> A : Mostrar resultado de la operación
+note over UI, S
+L.2 ejemplifica la revisión. El tutor institucional interviene en L.3 mediante
+su etapa institucional; no revisa todos los formatos.
+end note
+@enduml

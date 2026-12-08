@@ -1,0 +1,31 @@
+{
+  "version": "1.0.0-rc.1",
+  "status": "release-candidate",
+  "sourceCommit": "50354aee5786e4172420fe0731567fc581d7b4f8",
+  "includesUncommittedPreparation": true,
+  "files": {
+    ".env.prod.example": "19954ea8fb82bafbac32a512a7a7b7455691e4410311fd6b8cede9526e30f326",
+    "README.txt": "ec48283605d10aa128cc74ceb6e0bc8c32449f5364ee5730f4d04aeed10afd0d",
+    "VERSION": "8e3ccfbe492191dbb919be7b4ef3d93bd88f92b1d99532b25ba19c5ad9f1f722",
+    "backend/systemsgp-1.0.0-rc.1.jar": "55bbf38dbf9a8cf845e1f169d930424e0e9cc9d3c74a15ba70f4860c519967a5",
+    "frontend/apple-touch-icon.png": "09e42e156e677aed24ea7e1277c4ddf91bcb2d226467683a01cdd52f45e03697",
+    "frontend/asset-manifest.json": "de4af95dcef556f302a91a4d45c18bff2863aa2be4cdc7f9161a58f7f9ebfcb9",
+    "frontend/favicon.ico": "cf388b8568b9603b1a02fa01765b3e75b18210ea0bc255986b962568d86fd1cb",
+    "frontend/index.html": "53f343118c9b623508ab3618f4b1c19f68da7652a87045a926287f743c7ec5af",
+    "frontend/logo192.png": "0d75f9d531c1ec97f1e950e0e71af5e642eea3ffca3eb5df376fc5b2a34cb058",
+    "frontend/logo512.png": "fa8e8f143d26446a652223bc08342f6ca5ab175e92c6e0e0fe2a5a74783894ba",
+    "frontend/manifest.json": "cf1029c8da2c545405acd2266650b0cb686eee76d32ec5fdf138606a88a2e86f",
+    "frontend/robots.txt": "bcbedcdc1609c0bffb7c40a1882ce1c9d13febaf6faa03fa0de78659a0f66494",
+    "frontend/sgp-icon.svg": "8202d2b18b8baf46fa40e9249dfca6af7d4ccd985e38b60a1d4c6a2e524374dd",
+    "frontend/static/css/main.6e8260b8.css": "3e568686639042faacb87f9aa31a7dc2492961e8a746f0a91942ce8e905d0954",
+    "frontend/static/css/main.6e8260b8.css.map": "5ae93a33fe21a19acbddea95a997d0044ab554ec3a05d7f541cdae841729996f",
+    "frontend/static/js/main.091df725.js": "3e64abddd375e4a28ec572b1a133289d7a093c46710bfaabe94df33dbb8eac93",
+    "frontend/static/js/main.091df725.js.LICENSE.txt": "77349a43acf44ac9ee50ec6d38ce0337620e8d77097491afc0c42464e31dc931",
+    "frontend/static/js/main.091df725.js.map": "87c50cc190a92bf28ae6697d2f216cee5de8544b68b99416c492c66f78e9e725",
+    "frontend/static/media/unl-campus.e06dab84d0b6b8a3a799.jpg": "11714c394d12344553abdab31dae91b9728fe4575456303fa61ae0d59279e58a",
+    "frontend/static/media/unl-logo.cf17d923c205e4319191.png": "8d8c24fae5f725ebf98799dcbb87beea25a8c0e3ddcb3610b346a50494efc245",
+    "herramientas/iniciar_produccion.sh": "903beb41e7ea1717c852b832cd302e1adffaa35f7657c74d64f974553a86c681",
+    "herramientas/respaldar_base.py": "f669f00050b5f96ba54ed744dd35ae9a13293391f49676d7d7ba5298292e8f1a",
+    "herramientas/verificar_respaldo.py": "9030cfb9a0f28ef9acb45d1e055153d21ca40c012933f8a09eddf682e0dc93d3"
+  }
+}

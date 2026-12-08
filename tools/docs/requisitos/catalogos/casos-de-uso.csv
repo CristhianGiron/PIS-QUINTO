@@ -1,0 +1,30 @@
+Código,Nombre,Descripción
+CU-001,Iniciar sesión,ACT-001 o cualquier actor con cuenta presenta credenciales y accede a las funciones autorizadas.
+CU-002,Registrar estudiante,ACT-001 crea una cuenta estudiantil mediante el registro público.
+CU-003,Consultar información pública de registro,ACT-001 consulta catálogos públicos para completar el registro.
+CU-004,Gestionar perfil,ACT-002–ACT-007 consultan o actualizan los datos de su cuenta y las acciones personales habilitadas.
+CU-005,Administrar cuentas,"ACT-007 crea cuentas, busca usuarios y cambia el estado de cuentas existentes."
+CU-006,Mantener ubicaciones y catálogos,ACT-007 administra ubicaciones y catálogos académicos.
+CU-007,Gestionar instituciones,ACT-006 o ACT-007 consulta y mantiene instituciones dentro del alcance autorizado.
+CU-008,Gestionar cursos y grupos,"ACT-005, ACT-006 o ACT-007 consulta o mantiene cursos, grupos y asignaciones permitidas."
+CU-009,Asignar y consultar prácticas,"ACT-005, ACT-006 o ACT-007 asigna estudiantes elegibles según su alcance; ACT-002 consulta sus prácticas ya asignadas. No existe autoinscripción ni cancelación directa del estudiante."
+CU-010,Asignar estudiante a grupo,ACT-005 o ACT-007 asigna una inscripción a un grupo cuando el servicio lo autoriza.
+CU-011,Concluir o reabrir práctica,ACT-006 concluye o reabre una práctica conforme a su estado.
+CU-012,Archivar o recuperar práctica,"ACT-007 archiva o desarchiva prácticas concluidas, individualmente o por lote."
+CU-013,Gestionar documentos de práctica,"ACT-002 crea, actualiza, envía y consulta documentos propios; ACT-003, ACT-005, ACT-006 o ACT-007 consulta los documentos disponibles en su ámbito."
+CU-014,Revisar documento,ACT-003 o ACT-005 revisa un documento asignado y registra su decisión y retroalimentación.
+CU-015,Consultar evaluación o seguimiento,ACT-002 consulta sus registros; ACT-005 gestiona evaluaciones y reportes de seguimiento asignados.
+CU-016,Gestionar registro de actividades,ACT-002 crea y envía su registro; ACT-005 revisa y registra retroalimentación.
+CU-017,Gestionar evidencias fotográficas,ACT-002 carga y consulta evidencias propias; los actores supervisores autorizados consultan evidencias de su ámbito.
+CU-018,Gestionar entrevistas y fichas,"ACT-002 o los tutores y responsables institucionales autorizados crean, responden o consultan formularios dentro de su ámbito."
+CU-019,Gestionar jornadas y asistencias,"ACT-003 registra jornadas y asistencias; ACT-002, ACT-004, ACT-005, ACT-006 o ACT-007 consulta registros según sus permisos."
+CU-020,Gestionar planificación didáctica,ACT-002 o ACT-003 gestiona una planificación; los roles supervisores autorizados registran recomendaciones.
+CU-021,Consultar panel y notificaciones,"ACT-002–ACT-007 consulta el panel y sus notificaciones, y actualiza su estado de lectura."
+CU-022,Enviar anuncio,ACT-007 envía un anuncio a los destinatarios admitidos por el servicio.
+CU-023,Consultar reporte de coordinación,ACT-006 o ACT-007 consulta los indicadores implementados para coordinación.
+CU-024,Administrar imágenes de interfaz,ACT-007 mantiene imágenes de interfaz y ACT-001 consulta las publicadas.
+CU-025,Descargar documento PDF,ACT-002–ACT-007 descarga un documento cuando el módulo y su autorización ofrecen esa operación.
+CU-026,Recuperar contraseña administrativa,ACT-001 cambia una contraseña administradora mediante el endpoint temporal únicamente cuando la función está habilitada y proporciona la clave de recuperación válida.
+CU-027,Gestionar incidencias,"Los participantes reportan situaciones; se asigna responsable y dirección resuelve con motivo, historial y efectos académicos autorizados."
+CU-028,Conservar versiones documentales,"Las entregas y revisiones de L.1–L.6 conservan contenido, actor, fecha e integridad; las versiones y PDF respetan permisos por formato y borrador."
+CU-029,Configurar plazos y recordar tareas,Dirección y tutoría asignada configura plazos; responsables autorizados reciben avisos internos sin cierre automático.

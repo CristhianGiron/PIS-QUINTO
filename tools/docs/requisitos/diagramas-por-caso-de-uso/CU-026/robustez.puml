@@ -1,0 +1,51 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          robustez.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/app/App.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/AdminRecoveryController.java
+'/
+title CU-026 — Recuperar contraseña administrativa\nRobustez
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+left to right direction
+actor "Visitante con clave administrativa de recuperación" as A
+boundary "Cliente HTTP externo\nSin pantalla React implementada · cliente HTTP externo" as UI
+control "Coordinar recuperar contraseña administrativa\nAdminRecoveryController" as C
+control "Aplicar reglas de negocio\nAccountService" as S
+A --> UI : Enviar solicitud de recuperación por cliente HTTP
+UI --> C : Solicitar operación
+C --> S : Coordinar validación y ejecución
+entity "Cuenta administradora" as E0
+S --> E0 : Consultar / gestionar según operación
+entity "contraseña" as E1
+S --> E1 : Consultar / gestionar según operación
+note bottom of S
+Función habilitada, clave válida, cuenta administradora y contraseñas válidas
+end note
+note bottom of UI
+No existe pantalla de recuperación en App.jsx.
+La operación se realiza mediante un cliente HTTP externo.
+end note
+legend bottom
+Actor: participante externo
+Boundary: interfaz de entrada y salida
+Control: coordinación y reglas
+Entity: concepto persistente del dominio
+Modelo de análisis: no es un diagrama de clases Java.
+endlegend
+@enduml

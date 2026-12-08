@@ -1,0 +1,66 @@
+@startuml
+title SGP — Clases de dominio: Incidencias y plazos
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+class PracticeIncident {
+  - id : Long {id}
+  - type : PracticeIncidentType
+  - status : PracticeIncidentStatus
+  - title : String
+  - description : String
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+}
+class PracticeIncidentEvent {
+  - id : Long {id}
+  - previousStatus : String
+  - newStatus : String
+  - reason : String
+  - createdAt : LocalDateTime
+  - effects : String
+}
+class PracticeDeadline {
+  - id : Long {id}
+  - kind : PracticeDocumentKind
+  - stage : PracticeDeadlineStage
+  - dueAt : LocalDateTime
+  - reminderHours : int
+  - reason : String
+  - updatedAt : LocalDateTime
+  - revision : long
+}
+class PracticeDeadlineNotice {
+  - id : Long {id}
+  - deadlineRevision : long
+  - phase : String
+  - sentAt : LocalDateTime
+}
+class Account <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Enrollment <<referencia>> #F0F0F0 {
+  - id : Long
+}
+PracticeIncident "0..*" --> "1" Enrollment : enrollment
+PracticeIncident "0..*" --> "1" Account : createdBy
+PracticeIncident "0..*" --> "0..1" Account : responsible
+PracticeIncidentEvent "0..*" --> "1" PracticeIncident : incident
+PracticeIncidentEvent "0..*" --> "1" Account : actor
+PracticeDeadline "0..*" --> "1" Enrollment : enrollment
+PracticeDeadline "0..*" --> "1" Account : updatedBy
+PracticeDeadlineNotice "0..*" --> "1" PracticeDeadline : deadline
+PracticeDeadlineNotice "0..*" --> "1" Account : recipient
+legend bottom
+Clases y atributos declarados en las entidades Java del área.
+Métodos explícitos; getters/setters generados por Lombok se omiten.
+Multiplicidades de asociaciones propietarias según JPA y @JoinColumn.
+Las relaciones inversas mappedBy se representan una sola vez, desde su propietario.
+<<referencia>>: clase de otra área, abreviada a su identificador.
+endlegend
+@enduml

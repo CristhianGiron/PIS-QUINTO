@@ -1,0 +1,106 @@
+@startuml
+title SGP — Entidad–relación: Jornadas y evidencias
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+entity "accounts" as accounts <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "courses" as courses <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "enrollments" as enrollments <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "institutions" as institutions <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "practice_attendances" as practice_attendances {
+    attendance_date : date
+    end_time : time
+    scheduled_end_time : time
+    scheduled_start_time : time
+    start_time : time
+    total_minutes : int
+    created_at : datetime(6)
+  * id : bigint <<PK>>
+    registered_at : datetime(6)
+  * registered_by : bigint <<FK>>
+  * schedule_id : bigint <<FK>>
+    schedule_period_id : bigint
+    updated_at : datetime(6)
+    observations : longtext
+    scheduled_day_of_week : enum
+    status : enum
+}
+entity "practice_photos" as practice_photos {
+  * deleted : bit(1)
+    practice_date : date
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+  * enrollment_id : bigint <<FK>>
+  * file_size : bigint
+  * id : bigint <<PK>>
+    updated_at : datetime(6)
+    uploaded_at : datetime(6)
+  * uploaded_by : bigint <<FK>>
+  * content_type : varchar(255)
+  * original_filename : varchar(255)
+  * data : longblob
+    description : longtext
+    public_token : varchar(36)
+  .. Claves únicas ..
+  UK1 : public_token
+}
+entity "practice_schedule_periods" as practice_schedule_periods {
+    end_time : time
+    start_time : time
+    total_minutes : int
+  * id : bigint <<PK>>
+  * schedule_id : bigint <<FK>>
+    place : varchar(255)
+    day_of_week : enum
+    notes : longtext
+}
+entity "practice_schedules" as practice_schedules {
+  * deleted : bit(1)
+    end_date : date
+    start_date : date
+  * course_id : bigint <<FK>>
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+  * educational_institution_id : bigint <<FK>>
+  * enrollment_id : bigint <<FK>>
+  * id : bigint <<PK>>
+  * scheduled_by : bigint <<FK>>
+  * student_id : bigint <<FK>>
+    updated_at : datetime(6)
+    observations : longtext
+  .. Claves únicas ..
+  UK1 : enrollment_id
+}
+practice_schedules ||..o{ practice_attendances : schedule_id ->\nid
+accounts ||..o{ practice_attendances : registered_by ->\nid
+enrollments ||..o{ practice_photos : enrollment_id ->\nid
+accounts ||..o{ practice_photos : uploaded_by ->\nid
+practice_schedules ||..o{ practice_schedule_periods : schedule_id ->\nid
+enrollments ||..o| practice_schedules : enrollment_id ->\nid
+accounts ||..o{ practice_schedules : scheduled_by ->\nid
+institutions ||..o{ practice_schedules : educational_institution_id ->\nid
+accounts ||..o{ practice_schedules : student_id ->\nid
+courses ||..o{ practice_schedules : course_id ->\nid
+legend bottom
+Fuente: information_schema de MySQL reconstruido con V1–V32, sin datos operativos.
+* : NOT NULL; PK : clave primaria; FK : clave foránea; UK : clave única.
+GENERATED : columna calculada por MySQL, no editable de forma independiente.
+Cardinalidad física: nulabilidad y unicidad de las columnas de cada FK.
+FK compuestas conservan todas sus columnas; los CHECK se identifican por nombre.
+<<referencia>>: tabla de otra área, muestra PK y claves referenciadas.
+Línea continua: FK incluida en la PK; discontinua: relación no identificadora.
+endlegend
+@enduml

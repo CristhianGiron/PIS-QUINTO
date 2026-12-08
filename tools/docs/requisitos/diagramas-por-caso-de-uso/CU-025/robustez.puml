@@ -1,0 +1,53 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          robustez.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/documents/pages/DocumentsPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/ActivityPlanController.java
+'/
+title CU-025 — Descargar documento PDF\nRobustez
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+left to right direction
+actor "Usuario autorizado sobre el documento" as A
+boundary "DocumentsPage\n~#/documents · acción PDF del módulo" as UI
+control "Coordinar descargar documento pdf\nActivityPlanController" as C
+control "Aplicar reglas de negocio\nActivityPlanService / PdfExportService" as S
+A --> UI : Seleccionar documento y solicitar descarga PDF
+UI --> C : Solicitar operación
+C --> S : Coordinar validación y ejecución
+entity "Documento" as E0
+S --> E0 : Consultar / gestionar según operación
+entity "inscripción" as E1
+S --> E1 : Consultar / gestionar según operación
+entity "contenido PDF" as E2
+S --> E2 : Consultar / gestionar según operación
+note bottom of S
+Autorización, estado y disponibilidad de PDF en el formato
+end note
+note bottom of UI
+L.2 representa la descarga; otros módulos exponen sus propias rutas PDF. La
+vista previa es una operación separada.
+end note
+legend bottom
+Actor: participante externo
+Boundary: interfaz de entrada y salida
+Control: coordinación y reglas
+Entity: concepto persistente del dominio
+Modelo de análisis: no es un diagrama de clases Java.
+endlegend
+@enduml

@@ -1,0 +1,171 @@
+@startuml
+title SGP — Entidad–relación: Estructura académica
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+entity "academic_cycles" as academic_cycles {
+  * active : bit(1)
+  * deleted : bit(1)
+    order_number : int
+    career_id : bigint <<FK>>
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+  * id : bigint <<PK>>
+    updated_at : datetime(6)
+  * name : varchar(255)
+  .. Claves únicas ..
+  UK1 : career_id, name
+  UK2 : id, career_id
+}
+entity "accounts" as accounts <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "careers" as careers {
+  * active : bit(1)
+  * deleted : bit(1)
+    duration_cycles : int
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+    faculty_id : bigint <<FK>>
+  * id : bigint <<PK>>
+    updated_at : datetime(6)
+  * code : varchar(255)
+    description : varchar(500)
+  * name : varchar(255)
+    degree_title : varchar(180)
+  .. Claves únicas ..
+  UK1 : code
+}
+entity "courses" as courses {
+  * active : bit(1)
+    capacity : int
+  * deleted : bit(1)
+  * locked : bit(1)
+    created_at : datetime(6)
+    created_by : bigint <<FK>>
+    deleted_at : datetime(6)
+    end_date : datetime(6)
+  * id : bigint <<PK>>
+    institutional_tutor_id : bigint <<FK>>
+    practice_tutor_id : bigint <<FK>>
+    start_date : datetime(6)
+    subject_id : bigint <<FK>>
+    updated_at : datetime(6)
+    description : varchar(3000)
+    code : varchar(255)
+    curricular_organization_unit : varchar(255)
+    integrative_knowledge_project : varchar(255)
+  * name : varchar(255)
+    practice_type : varchar(255)
+    general_objective : longtext
+    specific_objective1 : longtext
+    specific_objective2 : longtext
+    specific_objective3 : longtext
+    academic_cycle_id : bigint <<FK>>
+    cover_image_id : bigint <<FK>>
+  .. Claves únicas ..
+  UK1 : code
+  UK2 : cover_image_id
+  UK3 : id, academic_cycle_id
+}
+entity "entity_images" as entity_images <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "faculties" as faculties {
+  * active : bit(1)
+  * deleted : bit(1)
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+  * id : bigint <<PK>>
+    institution_id : bigint <<FK>>
+    updated_at : datetime(6)
+  * code : varchar(255)
+    description : varchar(500)
+  * name : varchar(255)
+  .. Claves únicas ..
+  UK1 : code
+}
+entity "grade_parallels" as grade_parallels {
+  * id : bigint <<PK>>
+  * letter : varchar(1)
+  * grade_id : bigint <<FK>>
+  * active : bit(1)
+  * deleted : bit(1)
+    created_at : datetime(6)
+    updated_at : datetime(6)
+    deleted_at : datetime(6)
+  .. Claves únicas ..
+  UK1 : grade_id, letter
+  UK2 : id, grade_id
+}
+entity "grades" as grades {
+  * active : bit(1)
+  * deleted : bit(1)
+    level : int
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+  * id : bigint <<PK>>
+    institution_id : bigint <<FK>>
+    updated_at : datetime(6)
+    code : varchar(255)
+  * name : varchar(255)
+  .. Claves únicas ..
+  UK1 : code
+  UK2 : id, institution_id
+}
+entity "institutions" as institutions <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "subjects" as subjects {
+  * active : bit(1)
+    credits : int
+  * deleted : bit(1)
+    hours : int
+    academic_cycle_id : bigint <<FK>>
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+    grade_id : bigint <<FK>>
+  * id : bigint <<PK>>
+    updated_at : datetime(6)
+  * code : varchar(255)
+    description : varchar(800)
+  * name : varchar(255)
+    grade_parallel_id : bigint <<FK>>
+    course_id : bigint <<FK>>
+  .. Claves únicas ..
+  UK1 : code
+  .. Integridad adicional ..
+  CHECK : ck_subject_exclusive_scope
+}
+careers |o..o{ academic_cycles : career_id ->\nid
+faculties |o..o{ careers : faculty_id ->\nid
+subjects |o..o{ courses : subject_id ->\nid
+accounts |o..o{ courses : created_by ->\nid
+entity_images |o..o| courses : cover_image_id ->\nid
+academic_cycles |o..o{ courses : academic_cycle_id ->\nid
+accounts |o..o{ courses : institutional_tutor_id ->\nid
+accounts |o..o{ courses : practice_tutor_id ->\nid
+institutions |o..o{ faculties : institution_id ->\nid
+grades ||..o{ grade_parallels : grade_id ->\nid
+institutions |o..o{ grades : institution_id ->\nid
+academic_cycles |o..o{ subjects : academic_cycle_id ->\nid
+courses |o..o{ subjects : course_id, academic_cycle_id ->\nid, academic_cycle_id
+grade_parallels |o..o{ subjects : grade_parallel_id, grade_id ->\nid, grade_id
+courses |o..o{ subjects : course_id ->\nid
+grade_parallels |o..o{ subjects : grade_parallel_id ->\nid
+grades |o..o{ subjects : grade_id ->\nid
+legend bottom
+Fuente: information_schema de MySQL reconstruido con V1–V32, sin datos operativos.
+* : NOT NULL; PK : clave primaria; FK : clave foránea; UK : clave única.
+GENERATED : columna calculada por MySQL, no editable de forma independiente.
+Cardinalidad física: nulabilidad y unicidad de las columnas de cada FK.
+FK compuestas conservan todas sus columnas; los CHECK se identifican por nombre.
+<<referencia>>: tabla de otra área, muestra PK y claves referenciadas.
+Línea continua: FK incluida en la PK; discontinua: relación no identificadora.
+endlegend
+@enduml

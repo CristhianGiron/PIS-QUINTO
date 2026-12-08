@@ -18,13 +18,13 @@ import re
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-ROOT = Path(__file__).resolve().parents[3]
-CATALOGUE = ROOT / 'PLE-academico/docs/gestion/catalogo-documentos.json'
+ROOT = Path(__file__).resolve().parents[2]
+CATALOGUE = ROOT / 'tools/docs/gestion/catalogo-documentos.json'
 CONTROL = re.compile(r'(?m)^> \*\*Control documental:\*\*[^\n]*\n(?:\n)?')
 
 
 def description(path):
-    area = path.relative_to(ROOT / 'PLE-academico/docs').parts[0]
+    area = path.relative_to(ROOT / 'tools/docs').parts[0]
     if area == 'academico':
         return 'Documento académico', 'Referencia', 'Comunidad académica'
     if path.name == 'aceptacion-version1.md':
@@ -48,12 +48,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--aplicar', action='store_true')
     args = parser.parse_args()
-    version = (ROOT / 'PIS-QUINTO/VERSION').read_text().strip()
+    version = (ROOT / 'VERSION').read_text().strip()
     today = datetime.now(ZoneInfo('America/Guayaquil')).date().isoformat()
     old = json.loads(CATALOGUE.read_text()) if CATALOGUE.exists() else {'documentos': []}
     previous = {row['ruta']: row for row in old['documentos']}
     documents, errors = [], []
-    for path in sorted((ROOT / 'PLE-academico/docs').rglob('*.md')):
+    for path in sorted((ROOT / 'tools/docs').rglob('*.md')):
         relative = path.relative_to(ROOT).as_posix()
         if any(p in path.parts for p in ['archivo', 'ejecuciones', 'node_modules', '__pycache__']):
             continue
@@ -83,7 +83,7 @@ def main():
                           'estado': state, 'audiencia': audience, 'versionReferencia': version,
                           'revisionDocumental': revised, 'contenidoSha256': digest})
     result = {'versionReferencia': version,
-              'alcance': 'Documentos activos y de referencia; los resultados históricos se consultan en PLE-academico/docs/archivo/.',
+              'alcance': 'Documentos activos y de referencia; los resultados históricos se consultan en tools/docs/archivo/.',
               'documentos': documents}
     rendered = json.dumps(result, ensure_ascii=False, indent=2) + '\n'
     if args.aplicar:

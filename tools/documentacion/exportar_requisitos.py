@@ -16,8 +16,8 @@ import csv
 import io
 import re
 
-ROOT = Path(__file__).resolve().parents[3]
-SOURCE = ROOT / 'PLE-academico/docs/requisitos/especificacion.md'
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / 'tools/docs/requisitos/especificacion.md'
 TABLES = {'Requisitos': 'requisitos', 'Actores': 'actores', 'Casos de uso': 'casos-de-uso',
           'REQ_ACT': 'requisitos-actores', 'CU_ACT': 'casos-actores', 'REQ_CU': 'requisitos-casos'}
 
@@ -57,7 +57,7 @@ def artifacts():
         output = io.StringIO(newline='')
         writer = csv.writer(output, lineterminator='\n')
         writer.writerows(tables[name])
-        result[ROOT / 'PLE-academico/docs/requisitos/catalogos' / (filename + '.csv')] = output.getvalue()
+        result[ROOT / 'tools/docs/requisitos/catalogos' / (filename + '.csv')] = output.getvalue()
     lines = ['@startuml', 'title SGP — Casos de uso y actores', 'left to right direction',
              'skinparam shadowing false', 'skinparam packageStyle rectangle']
     for code, name, _ in tables['Actores'][1:]:
@@ -72,9 +72,9 @@ def artifacts():
         for actor, mark in zip(header[1:], row[1:]):
             if mark and actor != 'ACT-008':
                 lines.append(actor.replace('-', '') + ' --> ' + row[0].replace('-', ''))
-    lines += ['legend bottom', '  Fuente: PLE-academico/docs/requisitos/especificacion.md',
+    lines += ['legend bottom', '  Fuente: tools/docs/requisitos/especificacion.md',
               '  Las asociaciones representan participación; los permisos se precisan en las guías de producto.', 'endlegend', '@enduml', '']
-    result[ROOT / 'PLE-academico/docs/requisitos/artefactos/diagrama-casos-de-uso.puml'] = '\n'.join(lines)
+    result[ROOT / 'tools/docs/requisitos/artefactos/diagrama-casos-de-uso.puml'] = '\n'.join(lines)
     return result
 
 

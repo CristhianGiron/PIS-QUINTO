@@ -1,0 +1,9 @@
+{
+  "result": "passed",
+  "scope": "local",
+  "runtime": "Java 25",
+  "database": "H2 temporal en memoria",
+  "backend": "JAR de publicaci\u00f3n",
+  "path": "/_2627_PC01",
+  "remote_deployment_verified": false
+}

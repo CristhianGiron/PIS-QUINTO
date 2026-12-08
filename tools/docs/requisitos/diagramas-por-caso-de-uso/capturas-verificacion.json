@@ -1,0 +1,519 @@
+{
+  "capturas": [
+    {
+      "caso": "CU-001",
+      "archivo": "CU-001/interfaz.png",
+      "fecha": "2026-11-12T21:57:45.292Z",
+      "url": "http://localhost:3000/#/login",
+      "rol": "public",
+      "descripcion": "Acceso institucional",
+      "titulos": [
+        "Iniciar sesión"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "3967ecfea55c6157292f5fcf478caf6f71965ed435a0de2cf4291b68c8dcd10d"
+    },
+    {
+      "caso": "CU-002",
+      "archivo": "CU-002/interfaz.png",
+      "fecha": "2026-11-12T21:57:47.993Z",
+      "url": "http://localhost:3000/#/register",
+      "rol": "public",
+      "descripcion": "Registro de estudiante: datos personales",
+      "titulos": [
+        "Crear cuenta de estudiante",
+        "DATOS PERSONALES",
+        "Cuenta académica",
+        "Información académica"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "3681e2080b79a431d3f01547e9d7499448c48c92e0d20a96acdd5eca1f231c9a"
+    },
+    {
+      "caso": "CU-003",
+      "archivo": "CU-003/interfaz.png",
+      "fecha": "2026-11-12T22:02:37.626Z",
+      "url": "http://localhost:3000/#/register",
+      "rol": "public",
+      "descripcion": "Registro de estudiante: catálogos académicos",
+      "titulos": [
+        "Crear cuenta de estudiante",
+        "Datos personales",
+        "Cuenta académica",
+        "INFORMACIÓN ACADÉMICA"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "31a83294dc6e5b1d6abf6713686c696b1e996597779054df785d6544f56f5286"
+    },
+    {
+      "caso": "CU-004",
+      "archivo": "CU-004/interfaz.png",
+      "fecha": "2026-11-12T21:57:53.393Z",
+      "url": "http://localhost:3000/#/profile",
+      "rol": "student",
+      "descripcion": "Perfil del estudiante",
+      "titulos": [
+        "Daniela Belén Villavicencio Ruiz",
+        "Mi pertenencia académica y de práctica",
+        "Seguridad de la sesión"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "591c1135b752e84afffcab65fe0f0c60ad4d1a5ed0578d9f5a7d4e7cd569f190"
+    },
+    {
+      "caso": "CU-005",
+      "archivo": "CU-005/interfaz.png",
+      "fecha": "2026-11-12T22:02:53.176Z",
+      "url": "http://localhost:3000/#/accounts",
+      "rol": "admin",
+      "descripcion": "Gestión de usuarios",
+      "titulos": [
+        "Gestionar usuarios"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "0e83cc6a7326b27dace1ce7ac48f3e9a3e6229b35ae41b31e39cf95ce8d2084c"
+    },
+    {
+      "caso": "CU-006",
+      "archivo": "CU-006/interfaz.png",
+      "fecha": "2026-11-12T22:02:57.109Z",
+      "url": "http://localhost:3000/#/locations",
+      "rol": "admin",
+      "descripcion": "Catálogos territoriales",
+      "titulos": [
+        "Territorio",
+        "Provincias"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "25d3b4f77f251a74cd646c20f5cb2e688920730488faa536e4d1bad15630ca02"
+    },
+    {
+      "caso": "CU-007",
+      "archivo": "CU-007/interfaz.png",
+      "fecha": "2026-11-12T21:57:57.236Z",
+      "url": "http://localhost:3000/#/institutions/institutions",
+      "rol": "director",
+      "descripcion": "Instituciones de práctica",
+      "titulos": [
+        "Centros de prácticas",
+        "Instituciones de práctica"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "8b4ec70406321c82fe4dcf9ffd5d575d1c7fc1335d02ecfb0c833aa6603a3778"
+    },
+    {
+      "caso": "CU-008",
+      "archivo": "CU-008/interfaz.png",
+      "fecha": "2026-11-12T21:58:00.935Z",
+      "url": "http://localhost:3000/#/courses?courseId=2&view=manage",
+      "rol": "director",
+      "descripcion": "Administración del paralelo",
+      "titulos": [
+        "Paralelos y prácticas",
+        "Gestión del paralelo",
+        "Prácticas del paralelo",
+        "Estudiantes que pertenecen al paralelo"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "26af753eac3fb8198e8c535e07e298f9b719774b6e5b88aae5cebc0a58bdb64f"
+    },
+    {
+      "caso": "CU-009",
+      "archivo": "CU-009/interfaz.png",
+      "fecha": "2026-11-12T22:03:24.481Z",
+      "url": "http://localhost:3000/#/courses?courseId=2&view=manage",
+      "rol": "director",
+      "descripcion": "Oferta y asignación de prácticas",
+      "titulos": [
+        "Paralelos y prácticas",
+        "Gestión del paralelo",
+        "Prácticas del paralelo",
+        "Estudiantes que pertenecen al paralelo"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "990689977e62e39a2e58c794d1790575df5683413a8e1b67857928d9ed0a9904"
+    },
+    {
+      "caso": "CU-010",
+      "archivo": "CU-010/interfaz.png",
+      "fecha": "2026-11-12T21:58:08.478Z",
+      "url": "http://localhost:3000/#/courses?courseId=2&view=enrollments",
+      "rol": "tutor",
+      "descripcion": "Estudiantes y asignación a grupos",
+      "titulos": [
+        "Paralelos y prácticas",
+        "Inscripciones de Informática — Demo 2026 — Paralelo A"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "ad2193321f5d63b1a1f5e59ac91bece482e5bcc2fabf7efdebdb999f8614290b"
+    },
+    {
+      "caso": "CU-011",
+      "archivo": "CU-011/interfaz.png",
+      "fecha": "2026-11-12T21:58:12.263Z",
+      "url": "http://localhost:3000/#/practices/8",
+      "rol": "director",
+      "descripcion": "Resumen y acciones de cierre de la práctica",
+      "titulos": [
+        "Isabela Fernanda Samaniego León",
+        "Tienes documentos por revisar",
+        "Documentos de la práctica",
+        "Próximas jornadas",
+        "Historial de actividad"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "45a4c86b53759e305db679595cb6af3866aa63f023bdbb25c9897654cd860596"
+    },
+    {
+      "caso": "CU-012",
+      "archivo": "CU-012/interfaz.png",
+      "fecha": "2026-11-12T22:03:00.845Z",
+      "url": "http://localhost:3000/#/practice-archive",
+      "rol": "admin",
+      "descripcion": "Archivo y recuperación de prácticas",
+      "titulos": [
+        "Archivo de prácticas",
+        "Cohortes de práctica"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "27522e8605bf6b905c33655719513a9337448bbfc7c68196e7c87eb227005141"
+    },
+    {
+      "caso": "CU-013",
+      "archivo": "CU-013/interfaz.png",
+      "fecha": "2026-11-12T21:58:15.215Z",
+      "url": "http://localhost:3000/#/practices/6/documents/activity-plans",
+      "rol": "student",
+      "descripcion": "L.2: documento propio",
+      "titulos": [
+        "Informática — Demo 2026 — Paralelo A",
+        "L.2. Plan de Actividades",
+        "Detalle del documento"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "ebb0b30e0061ed76d7d2c5cfd7b5c8fd7e2fc45358b0bfbd9e50086e85ca6fb2"
+    },
+    {
+      "caso": "CU-014",
+      "archivo": "CU-014/interfaz.png",
+      "fecha": "2026-11-12T22:03:29.814Z",
+      "url": "http://localhost:3000/#/practices/8/documents/activity-plans",
+      "rol": "tutor",
+      "descripcion": "L.2: revisión del tutor",
+      "titulos": [
+        "Isabela Fernanda Samaniego León",
+        "L.2. Plan de Actividades",
+        "Revisión del documento",
+        "Documento a revisar"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "86319e6dc3730dfd13e8cdcd317c276b1f62cef270d6254993469c721c52c327"
+    },
+    {
+      "caso": "CU-015",
+      "archivo": "CU-015/interfaz.png",
+      "fecha": "2026-11-12T22:02:44.864Z",
+      "url": "http://localhost:3000/#/practices/8/documents/activity-evaluations",
+      "rol": "tutor",
+      "descripcion": "L.4: evaluación de actividades",
+      "titulos": [
+        "Isabela Fernanda Samaniego León",
+        "L.4. Evaluación de Actividades",
+        "L.4. Evaluación de Actividades"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "dfcf2621edb6559003d33b4176c8c1b859219cbb5bb8a40741ae56ec1c797e88"
+    },
+    {
+      "caso": "CU-016",
+      "archivo": "CU-016/interfaz.png",
+      "fecha": "2026-11-12T21:58:24.665Z",
+      "url": "http://localhost:3000/#/practices/6/documents/completed-records",
+      "rol": "student",
+      "descripcion": "L.6: registro de actividades",
+      "titulos": [
+        "Informática — Demo 2026 — Paralelo A",
+        "L.6. Registro de Actividades Cumplidas"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "00347c9a47fb2fa7af3a1e25d7710dd769142ea5ca3327474640dfccd8ebdff1"
+    },
+    {
+      "caso": "CU-017",
+      "archivo": "CU-017/interfaz.png",
+      "fecha": "2026-11-12T21:58:27.240Z",
+      "url": "http://localhost:3000/#/practices/6/photos",
+      "rol": "student",
+      "descripcion": "Evidencias fotográficas",
+      "titulos": [
+        "Informática — Demo 2026 — Paralelo A",
+        "Evidencias fotograficas",
+        "Mis evidencias"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "6d8494f00382913b4a89e65b64c68cc5ed21f5559e7b202dc0fa40138664387c"
+    },
+    {
+      "caso": "CU-018",
+      "archivo": "CU-018/interfaz.png",
+      "fecha": "2026-11-12T21:58:30.193Z",
+      "url": "http://localhost:3000/#/practices/6/forms",
+      "rol": "student",
+      "descripcion": "Entrevistas y formularios",
+      "titulos": [
+        "Informática — Demo 2026 — Paralelo A",
+        "Entrevistas",
+        "Entrevistas creadas",
+        "Detalle"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "b4189564fa820e151f2f7651536c5c617c62e65b7da87faedb5dfc5d3144f56a"
+    },
+    {
+      "caso": "CU-019",
+      "archivo": "CU-019/interfaz.png",
+      "fecha": "2026-11-12T21:58:33.664Z",
+      "url": "http://localhost:3000/#/practices/8/schedules",
+      "rol": "institutional",
+      "descripcion": "Jornadas y asistencias",
+      "titulos": [
+        "Isabela Fernanda Samaniego León",
+        "Jornadas y asistencias",
+        "Jornadas y asistencias"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "ff01221fd1cc98170fdca0bda3664c8db0598c864d1bb5b8c0c5ae238520fceb"
+    },
+    {
+      "caso": "CU-020",
+      "archivo": "CU-020/interfaz.png",
+      "fecha": "2026-11-12T21:58:36.252Z",
+      "url": "http://localhost:3000/#/practices/6/didactic-plans",
+      "rol": "student",
+      "descripcion": "Planificación didáctica",
+      "titulos": [
+        "Informática — Demo 2026 — Paralelo A",
+        "Planificaciones didácticas",
+        "Planificaciones"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "4f0079e2b58b4641da5fe8fe6da85f5725b6dd37d3e56e3a330ef3fee96ad14e"
+    },
+    {
+      "caso": "CU-021",
+      "archivo": "CU-021/interfaz.png",
+      "fecha": "2026-11-12T21:58:38.845Z",
+      "url": "http://localhost:3000/#/notifications",
+      "rol": "student",
+      "descripcion": "Bandeja de notificaciones",
+      "titulos": [
+        "Tus notificaciones",
+        "Tienes novedades por revisar"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "2b0b2ab1fccc6c126db56af431c0f7925f386565a14bee4578ad6a7eefab8cb2"
+    },
+    {
+      "caso": "CU-022",
+      "archivo": "CU-022/interfaz.png",
+      "fecha": "2026-11-12T22:03:05.367Z",
+      "url": "http://localhost:3000/#/notifications",
+      "rol": "admin",
+      "descripcion": "Formulario de anuncio, sin envío",
+      "titulos": [
+        "Tus notificaciones",
+        "Tienes novedades por revisar"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "af90cd870d8fe75eab7852795a342f3daada722dd35aa5b4f03bb34d5bb44ea3"
+    },
+    {
+      "caso": "CU-023",
+      "archivo": "CU-023/interfaz.png",
+      "fecha": "2026-11-12T21:58:41.535Z",
+      "url": "http://localhost:3000/#/reports",
+      "rol": "director",
+      "descripcion": "Reporte de coordinación",
+      "titulos": [
+        "Seguimiento general",
+        "Estado de documentos",
+        "Revisión por paralelo",
+        "Tiempo de revisión"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "b28562eac09b1847be826ac164f84c67a9c5fd8570f2955bf1463b489efa5921"
+    },
+    {
+      "caso": "CU-024",
+      "archivo": "CU-024/interfaz.png",
+      "fecha": "2026-11-12T22:03:09.864Z",
+      "url": "http://localhost:3000/#/overview",
+      "rol": "admin",
+      "descripcion": "Administración de imágenes del inicio",
+      "titulos": [
+        "Hola, Admin",
+        "Seguimiento de envíos",
+        "Personalización visual del inicio"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "6a7e455434c2c1bba1bbf6367cd4cb7534d0f14647a77462c14e229c76ae1854"
+    },
+    {
+      "caso": "CU-025",
+      "archivo": "CU-025/interfaz.png",
+      "fecha": "2026-11-12T22:03:35.084Z",
+      "url": "http://localhost:3000/#/practices/10/documents/activity-plans",
+      "rol": "tutor",
+      "descripcion": "L.2: documento aprobado y acción PDF",
+      "titulos": [
+        "Sofía Gabriela Quezada Moreno",
+        "L.2. Plan de Actividades",
+        "Detalle del documento"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "d79004c73ae8ee6dc58c8bed7b1bab849b6b03bd4cece4011615d990de0bc40c"
+    },
+    {
+      "caso": "CU-027",
+      "archivo": "CU-027/interfaz.png",
+      "fecha": "2026-11-12T21:58:47.282Z",
+      "url": "http://localhost:3000/#/practices/8/incidents",
+      "rol": "director",
+      "descripcion": "Incidencias de la práctica",
+      "titulos": [
+        "Isabela Fernanda Samaniego León",
+        "Incidencias y cambios de la práctica"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "9b0ea893e90c0dc926ed33f42e64e7d59dc1663165350788205c0f1c05f16cf1"
+    },
+    {
+      "caso": "CU-028",
+      "archivo": "CU-028/interfaz.png",
+      "fecha": "2026-11-12T21:58:49.960Z",
+      "url": "http://localhost:3000/#/practices/10/document-versions",
+      "rol": "tutor",
+      "descripcion": "Versiones documentales",
+      "titulos": [
+        "Sofía Gabriela Quezada Moreno",
+        "Versiones de documentos"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "4e89158a7386d72607e88aa845398d29ae3d568a72a56cfd55927deca8e2eb00"
+    },
+    {
+      "caso": "CU-029",
+      "archivo": "CU-029/interfaz.png",
+      "fecha": "2026-11-12T21:58:52.661Z",
+      "url": "http://localhost:3000/#/practices/8/deadlines",
+      "rol": "tutor",
+      "descripcion": "Plazos y responsables",
+      "titulos": [
+        "Isabela Fernanda Samaniego León",
+        "Plazos y responsables"
+      ],
+      "alertas": [],
+      "desbordamientoHorizontal": false,
+      "erroresJavaScript": [],
+      "solicitudesFallidas": [],
+      "sha256": "7f3dfbf20a081f5b45ab6cc9c932d3c51244c833ed501e9373ef3818f404f9cd"
+    }
+  ],
+  "origen": "Frontend y backend locales del SGP; base MariaDB existente; sin API simulada",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "sinPantalla": [
+    {
+      "caso": "CU-026",
+      "motivo": "Recuperación administrativa disponible solo mediante API; no existe pantalla React."
+    }
+  ],
+  "ultimoIntento": {
+    "fecha": "2026-11-12T22:03:35.265Z",
+    "modo": "demostracion",
+    "fallos": []
+  }
+}

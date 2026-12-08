@@ -16,7 +16,7 @@ const project=path.resolve(__dirname,'../..'),root=require('./runtime.cjs').buil
 const puppeteer=require('./runtime.cjs').puppeteer;
 const source=fs.readFileSync(path.join(project,'PC01_FrontEnd/src/config/endpointModules.js'),'utf8').replace(/export (const|function) /g,'$1 ');
 const modules=new Function(source+';return DOCUMENT_MODULES;')();
-const output=path.join(project,'../PLE-academico/docs/calidad/ejecuciones/accesibilidad');fs.mkdirSync(output,{recursive:true});
+const output=path.join(project,'tools/docs/calidad/ejecuciones/accesibilidad');fs.mkdirSync(output,{recursive:true});
 (async()=>{
  const server=http.createServer((req,res)=>{const f=path.resolve(root,'.'+(req.url.split('?')[0]==='/'?'/index.html':req.url.split('?')[0]));if(!f.startsWith(root+'/')||!fs.existsSync(f)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',({'.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.json':'application/json'})[path.extname(f)]||'text/html');fs.createReadStream(f).pipe(res);});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;

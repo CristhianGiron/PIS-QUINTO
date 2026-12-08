@@ -1,0 +1,419 @@
+{
+  "created": 11,
+  "accounts": [
+    {
+      "username": "demo2026.valentina.jaramillo",
+      "name": "Valentina Isabel Jaramillo Cueva",
+      "role": "ROLE_ESTUDIANTE",
+      "stage": "Borrador",
+      "enrollmentId": 1,
+      "status": "APPROVED",
+      "archived": false,
+      "documents": {
+        "L1": "DRAFT",
+        "L2": "DRAFT",
+        "L3": "DRAFT",
+        "L6": "DRAFT"
+      },
+      "forms": [
+        {
+          "id": 1,
+          "title": "Entrevista al tutor institucional — seguimiento de ocho semanas",
+          "status": "DRAFT"
+        },
+        {
+          "id": 2,
+          "title": "Entrevista a la dirección institucional — seguimiento de ocho semanas",
+          "status": "DRAFT"
+        },
+        {
+          "id": 3,
+          "title": "Ficha de observación de aula — seguimiento de ocho semanas",
+          "status": "DRAFT"
+        }
+      ]
+    },
+    {
+      "username": "demo2026.mateo.ortega",
+      "name": "Mateo Andrés Ortega Salazar",
+      "role": "ROLE_ESTUDIANTE",
+      "stage": "Borrador",
+      "enrollmentId": 2,
+      "status": "APPROVED",
+      "archived": false,
+      "documents": {
+        "L1": "DRAFT",
+        "L2": "DRAFT",
+        "L3": "DRAFT",
+        "L6": "DRAFT"
+      },
+      "forms": [
+        {
+          "id": 4,
+          "title": "Entrevista al tutor institucional — seguimiento de ocho semanas",
+          "status": "SENT"
+        },
+        {
+          "id": 5,
+          "title": "Entrevista a la dirección institucional — seguimiento de ocho semanas",
+          "status": "SENT"
+        },
+        {
+          "id": 6,
+          "title": "Ficha de observación de aula — seguimiento de ocho semanas",
+          "status": "SENT"
+        }
+      ]
+    },
+    {
+      "username": "demo2026.camila.espinosa",
+      "name": "Camila Alejandra Espinosa Rojas",
+      "role": "ROLE_ESTUDIANTE",
+      "stage": "Enviado",
+      "enrollmentId": 3,
+      "status": "APPROVED",
+      "archived": false,
+      "documents": {
+        "L1": "SUBMITTED",
+        "L2": "SUBMITTED",
+        "L3": "SUBMITTED",
+        "L6": "SUBMITTED"
+      },
+      "forms": [
+        {
+          "id": 7,
+          "title": "Entrevista al tutor institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 8,
+          "title": "Entrevista a la dirección institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 9,
+          "title": "Ficha de observación de aula — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        }
+      ]
+    },
+    {
+      "username": "demo2026.nicolas.pineda",
+      "name": "Nicolás Sebastián Pineda Torres",
+      "role": "ROLE_ESTUDIANTE",
+      "stage": "Enviado",
+      "enrollmentId": 4,
+      "status": "APPROVED",
+      "archived": false,
+      "documents": {
+        "L1": "SUBMITTED",
+        "L2": "SUBMITTED",
+        "L3": "SUBMITTED",
+        "L6": "SUBMITTED"
+      },
+      "forms": [
+        {
+          "id": 10,
+          "title": "Entrevista al tutor institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 11,
+          "title": "Entrevista a la dirección institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 12,
+          "title": "Ficha de observación de aula — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        }
+      ]
+    },
+    {
+      "username": "demo2026.daniela.villavicencio",
+      "name": "Daniela Belén Villavicencio Ruiz",
+      "role": "ROLE_ESTUDIANTE",
+      "stage": "Con observaciones",
+      "enrollmentId": 5,
+      "status": "APPROVED",
+      "archived": false,
+      "documents": {
+        "L1": "NEEDS_CORRECTION",
+        "L2": "NEEDS_CORRECTION",
+        "L3": "NEEDS_CORRECTION",
+        "L6": "NEEDS_CORRECTION"
+      },
+      "forms": [
+        {
+          "id": 13,
+          "title": "Entrevista al tutor institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 14,
+          "title": "Entrevista a la dirección institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 15,
+          "title": "Ficha de observación de aula — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        }
+      ]
+    },
+    {
+      "username": "demo2026.sebastian.maldonado",
+      "name": "Sebastián David Maldonado Vélez",
+      "role": "ROLE_ESTUDIANTE",
+      "stage": "Con observaciones",
+      "enrollmentId": 6,
+      "status": "APPROVED",
+      "archived": false,
+      "documents": {
+        "L1": "NEEDS_CORRECTION",
+        "L2": "NEEDS_CORRECTION",
+        "L3": "NEEDS_CORRECTION",
+        "L6": "NEEDS_CORRECTION"
+      },
+      "forms": [
+        {
+          "id": 16,
+          "title": "Entrevista al tutor institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 17,
+          "title": "Entrevista a la dirección institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 18,
+          "title": "Ficha de observación de aula — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        }
+      ]
+    },
+    {
+      "username": "demo2026.isabela.samaniego",
+      "name": "Isabela Fernanda Samaniego León",
+      "role": "ROLE_ESTUDIANTE",
+      "stage": "Pendiente de dirección",
+      "enrollmentId": 7,
+      "status": "APPROVED",
+      "archived": false,
+      "documents": {
+        "L1": "SUBMITTED",
+        "L2": "SUBMITTED",
+        "L3": "SUBMITTED",
+        "L6": "SUBMITTED"
+      },
+      "forms": [
+        {
+          "id": 19,
+          "title": "Entrevista al tutor institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 20,
+          "title": "Entrevista a la dirección institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 21,
+          "title": "Ficha de observación de aula — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        }
+      ]
+    },
+    {
+      "username": "demo2026.emilio.aguirre",
+      "name": "Emilio Alejandro Aguirre Castillo",
+      "role": "ROLE_ESTUDIANTE",
+      "stage": "Pendiente de dirección",
+      "enrollmentId": 8,
+      "status": "APPROVED",
+      "archived": false,
+      "documents": {
+        "L1": "SUBMITTED",
+        "L2": "SUBMITTED",
+        "L3": "SUBMITTED",
+        "L6": "SUBMITTED"
+      },
+      "forms": [
+        {
+          "id": 22,
+          "title": "Entrevista al tutor institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 23,
+          "title": "Entrevista a la dirección institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 24,
+          "title": "Ficha de observación de aula — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        }
+      ]
+    },
+    {
+      "username": "demo2026.sofia.quezada",
+      "name": "Sofía Gabriela Quezada Moreno",
+      "role": "ROLE_ESTUDIANTE",
+      "stage": "Aprobado",
+      "enrollmentId": 9,
+      "status": "APPROVED",
+      "archived": false,
+      "documents": {
+        "L1": "APPROVED",
+        "L2": "APPROVED",
+        "L3": "APPROVED",
+        "L6": "APPROVED"
+      },
+      "forms": [
+        {
+          "id": 25,
+          "title": "Entrevista al tutor institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 26,
+          "title": "Entrevista a la dirección institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 27,
+          "title": "Ficha de observación de aula — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        }
+      ]
+    },
+    {
+      "username": "demo2026.gabriel.romero",
+      "name": "Gabriel Esteban Romero Pardo",
+      "role": "ROLE_ESTUDIANTE",
+      "stage": "Aprobado",
+      "enrollmentId": 10,
+      "status": "APPROVED",
+      "archived": false,
+      "documents": {
+        "L1": "APPROVED",
+        "L2": "APPROVED",
+        "L3": "APPROVED",
+        "L6": "APPROVED"
+      },
+      "forms": [
+        {
+          "id": 28,
+          "title": "Entrevista al tutor institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 29,
+          "title": "Entrevista a la dirección institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 30,
+          "title": "Ficha de observación de aula — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        }
+      ]
+    },
+    {
+      "username": "demo2026.antonella.carrion",
+      "name": "Antonella María Carrión Delgado",
+      "role": "ROLE_ESTUDIANTE",
+      "stage": "Concluida",
+      "enrollmentId": 11,
+      "status": "COMPLETED",
+      "archived": false,
+      "documents": {
+        "L1": "APPROVED",
+        "L2": "APPROVED",
+        "L3": "APPROVED",
+        "L6": "APPROVED"
+      },
+      "forms": [
+        {
+          "id": 31,
+          "title": "Entrevista al tutor institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 32,
+          "title": "Entrevista a la dirección institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 33,
+          "title": "Ficha de observación de aula — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        }
+      ]
+    },
+    {
+      "username": "demo2026.david.alvarado",
+      "name": "David Francisco Alvarado Zambrano",
+      "role": "ROLE_ESTUDIANTE",
+      "stage": "Archivada",
+      "enrollmentId": 12,
+      "status": "COMPLETED",
+      "archived": true,
+      "documents": {
+        "L1": "APPROVED",
+        "L2": "APPROVED",
+        "L3": "APPROVED",
+        "L6": "APPROVED"
+      },
+      "forms": [
+        {
+          "id": 34,
+          "title": "Entrevista al tutor institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 35,
+          "title": "Entrevista a la dirección institucional — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        },
+        {
+          "id": 36,
+          "title": "Ficha de observación de aula — seguimiento de ocho semanas",
+          "status": "ANSWERED"
+        }
+      ]
+    },
+    {
+      "username": "demo2026.marcela.velez",
+      "name": "Marcela Patricia Vélez Samaniego",
+      "role": "ROLE_DIRECTOR_PRACTICAS"
+    },
+    {
+      "username": "demo2026.teresa.cabrera",
+      "name": "Teresa Elizabeth Cabrera Ríos",
+      "role": "ROLE_DIRECTORA_INSTITUCION"
+    },
+    {
+      "username": "demo2026.andres.cordova",
+      "name": "Andrés Mauricio Córdova Molina",
+      "role": "ROLE_TUTOR_PRACTICAS"
+    },
+    {
+      "username": "demo2026.elena.benitez",
+      "name": "Elena Rocío Benítez Palacios",
+      "role": "ROLE_TUTOR_INSTITUCIONAL"
+    },
+    {
+      "username": "demo2026.javier.rios",
+      "name": "Javier Eduardo Ríos Valdivieso",
+      "role": "ROLE_TUTOR_INSTITUCIONAL"
+    },
+    {
+      "username": "admin",
+      "name": "Administración de pruebas",
+      "role": "ROLE_ADMIN"
+    }
+  ]
+}

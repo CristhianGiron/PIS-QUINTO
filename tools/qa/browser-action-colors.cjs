@@ -51,7 +51,7 @@ const puppeteer = require('./runtime.cjs').puppeteer;
   // Neutral surfaces follow each theme; semantic foreground colors retain their meaning.
   if (result.foreground !== reference.foreground) errors.push({ ...result, reason: 'Semantic action colors changed with palette' });
  }
- fs.writeFileSync(path.join(project, '../PLE-academico/docs/calidad/ejecuciones/evidencia-colores-acciones.json'), JSON.stringify({ checks: results.length, minimumContrast: Math.min(...results.map(r => r.contrast)), errors, results }, null, 2));
+ fs.writeFileSync(path.join(project, 'tools/docs/calidad/ejecuciones/evidencia-colores-acciones.json'), JSON.stringify({ checks: results.length, minimumContrast: Math.min(...results.map(r => r.contrast)), errors, results }, null, 2));
  console.log(JSON.stringify({ checks: results.length, minimumContrast: Math.min(...results.map(r => r.contrast)), errors }, null, 2));
  if (errors.length) process.exitCode = 1;
 })().catch(error => { console.error(error.message);process.exitCode = 1; });

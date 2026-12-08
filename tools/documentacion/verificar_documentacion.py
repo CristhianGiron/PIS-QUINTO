@@ -17,13 +17,15 @@ import re
 import sys
 from urllib.parse import unquote
 
-ROOT = Path(__file__).resolve().parents[3]
-FILES = sorted(path for path in set([ROOT / 'PIS-QUINTO/README.md', ROOT / 'PIS-QUINTO/PC01_BackEnd/README.md', *ROOT.joinpath('PLE-academico/docs').rglob('*.md'), *ROOT.joinpath('PIS-QUINTO/tools').rglob('*.md')]) if not {'node_modules', 'target', 'build', '.git'}.intersection(path.relative_to(ROOT).parts))
+ROOT = Path(__file__).resolve().parents[2]
+FILES = sorted(path for path in set([ROOT / 'README.md', ROOT / 'PC01_BackEnd/README.md', *ROOT.joinpath('tools/docs').rglob('*.md'), *ROOT.joinpath('tools').rglob('*.md')]) if not {'node_modules', 'target', 'build', '.git'}.intersection(path.relative_to(ROOT).parts))
 errors = []
+if not (ROOT / 'tools/docs/README.md').is_file():
+    errors.append('Falta el índice de documentación tools/docs/README.md')
 links = 0
 routes = 0
 mappings = []
-for controller in ROOT.joinpath('PIS-QUINTO/PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller').rglob('*.java'):
+for controller in ROOT.joinpath('PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller').rglob('*.java'):
     source = controller.read_text()
     header = source.split('public class')[0]
     base = re.search(r'@RequestMapping\("([^"]+)"\)', header)
@@ -65,9 +67,12 @@ for path in FILES:
         if not file_target:
             continue
         links += 1
-        if not (path.parent / file_target).exists():
+        resolved = (path.parent / file_target).resolve()
+        if not resolved.is_relative_to(ROOT):
+            errors.append(f'{name}: enlace fuera del repositorio: {target}')
+        elif not resolved.exists():
             errors.append(f'{name}: enlace inexistente: {target}')
-    if ROOT.joinpath('PLE-academico/docs/api/postman') in path.parents:
+    if ROOT.joinpath('tools/docs/api/postman') in path.parents:
         for method, url in re.findall(r'^\| `(GET|POST|PUT|PATCH|DELETE)` \| `([^`]+)`', prose, re.M):
             endpoint = url.replace('{{baseUrl}}', '').split('?', 1)[0]
             endpoint = re.sub(r'\{\{[^}]+\}\}', '123', endpoint)
@@ -76,7 +81,7 @@ for path in FILES:
                 errors.append(f'{name}: ruta sin controlador: {method} {url}')
 
 # Version identifiers must remain unique; historical scripts are never renamed here.
-versions = Counter(path.name.split('__')[0] for path in ROOT.joinpath('PIS-QUINTO/PC01_BackEnd/src/main/resources/db/migration').glob('V*__*.sql'))
+versions = Counter(path.name.split('__')[0] for path in ROOT.joinpath('PC01_BackEnd/src/main/resources/db/migration').glob('V*__*.sql'))
 report = {'markdown': len(FILES), 'enlaces_locales': links, 'rutas_api_documentadas': routes,
           'versiones_migracion_duplicadas': sorted(version for version,count in versions.items() if count > 1), 'errores': errors}
 print(json.dumps(report, ensure_ascii=False, indent=2))

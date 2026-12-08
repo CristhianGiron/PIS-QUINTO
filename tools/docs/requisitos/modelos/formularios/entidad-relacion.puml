@@ -1,0 +1,105 @@
+@startuml
+title SGP — Entidad–relación: Formularios e instrumentos
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+entity "accounts" as accounts <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "enrollments" as enrollments <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "institutions" as institutions <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "student_practice_form_answer_options" as student_practice_form_answer_options {
+  * id : bigint <<PK>>
+  * answer_id : bigint <<FK>>
+    selected_option : varchar(300)
+  .. Claves únicas ..
+  UK1 : answer_id, selected_option
+}
+entity "student_practice_form_answers" as student_practice_form_answers {
+    boolean_answer : bit(1)
+    number_answer : decimal(19,4)
+  * id : bigint <<PK>>
+  * question_id : bigint <<FK>>
+  * response_id : bigint <<FK>>
+    text_answer : longtext
+  * form_id : bigint <<FK>>
+  .. Claves únicas ..
+  UK1 : response_id, question_id
+}
+entity "student_practice_form_options" as student_practice_form_options {
+  * option_order : int
+  * id : bigint <<PK>>
+  * question_id : bigint <<FK>>
+  * label : varchar(300)
+}
+entity "student_practice_form_questions" as student_practice_form_questions {
+  * required : bit(1)
+  * question_order : int
+    scale_max : int
+    scale_min : int
+  * form_id : bigint <<FK>>
+  * id : bigint <<PK>>
+  * prompt : varchar(1000)
+    student_interpretation : longtext
+  * type : enum
+  .. Claves únicas ..
+  UK1 : id, form_id
+}
+entity "student_practice_form_responses" as student_practice_form_responses {
+  * form_id : bigint <<FK>>
+  * id : bigint <<PK>>
+  * respondent_id : bigint <<FK>>
+    submitted_at : datetime(6)
+  .. Claves únicas ..
+  UK1 : id, form_id
+  UK2 : form_id
+}
+entity "student_practice_forms" as student_practice_forms {
+  * deleted : bit(1)
+    answered_at : datetime(6)
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+    educational_institution_id : bigint <<FK>>
+  * enrollment_id : bigint <<FK>>
+  * id : bigint <<PK>>
+  * student_id : bigint <<FK>>
+  * target_account_id : bigint <<FK>>
+    updated_at : datetime(6)
+  * title : varchar(255)
+    description : longtext
+  * status : enum
+  * target_role : enum
+  * form_kind : enum
+}
+student_practice_form_answers ||..o{ student_practice_form_answer_options : answer_id ->\nid
+student_practice_form_questions ||..o{ student_practice_form_answers : question_id, form_id ->\nid, form_id
+student_practice_form_responses ||..o{ student_practice_form_answers : response_id, form_id ->\nid, form_id
+student_practice_form_questions ||..o{ student_practice_form_answers : question_id ->\nid
+student_practice_form_responses ||..o{ student_practice_form_answers : response_id ->\nid
+student_practice_form_questions ||..o{ student_practice_form_options : question_id ->\nid
+student_practice_forms ||..o{ student_practice_form_questions : form_id ->\nid
+student_practice_forms ||..o| student_practice_form_responses : form_id ->\nid
+accounts ||..o{ student_practice_form_responses : respondent_id ->\nid
+enrollments ||..o{ student_practice_forms : enrollment_id ->\nid
+institutions |o..o{ student_practice_forms : educational_institution_id ->\nid
+accounts ||..o{ student_practice_forms : student_id ->\nid
+accounts ||..o{ student_practice_forms : target_account_id ->\nid
+legend bottom
+Fuente: information_schema de MySQL reconstruido con V1–V32, sin datos operativos.
+* : NOT NULL; PK : clave primaria; FK : clave foránea; UK : clave única.
+GENERATED : columna calculada por MySQL, no editable de forma independiente.
+Cardinalidad física: nulabilidad y unicidad de las columnas de cada FK.
+FK compuestas conservan todas sus columnas; los CHECK se identifican por nombre.
+<<referencia>>: tabla de otra área, muestra PK y claves referenciadas.
+Línea continua: FK incluida en la PK; discontinua: relación no identificadora.
+endlegend
+@enduml

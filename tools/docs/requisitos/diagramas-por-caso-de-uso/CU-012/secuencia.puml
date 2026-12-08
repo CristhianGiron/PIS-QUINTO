@@ -1,0 +1,47 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          secuencia.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/practices/pages/PracticeArchivePage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/EnrollmentController.java
+'/
+title CU-012 — Archivar o recuperar práctica\nSecuencia — curso normal de eventos
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+skinparam maxMessageSize 65
+actor "Administrador" as A
+boundary "PracticeArchivePage\n~#/practice-archive" as UI
+control "EnrollmentController" as C
+control "EnrollmentService" as S
+database "Persistencia del módulo" as DB
+A -> UI : Seleccionar práctica concluida o lote y confirmar archivo o recuperación
+UI -> C : PATCH /api/enrollments/{id}/archive · o /unarchive\nLotes: /api/enrollments/archive-batch
+C -> S : Delegar operación del módulo
+S -> DB : Cargar datos necesarios
+DB --> S : Registros del ámbito solicitado
+S -> S : Rol administrador y estado requerido para archivar o desarchivar
+S -> DB : Actualizar marca de archivo e historial por operación
+DB --> S : Resultado de persistencia o consulta
+S --> C : Archivo de prácticas actualizado
+C --> UI : Respuesta de éxito
+UI --> A : Mostrar resultado de la operación
+note over UI, S
+Recuperar significa desarchivar; no reabre el estado académico de la práctica.
+end note
+@enduml

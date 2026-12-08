@@ -54,5 +54,5 @@ const puppeteer=require('./runtime.cjs').puppeteer;
   if(!await page.evaluate(()=>document.querySelector('[aria-label="Presentación de la agenda"]').parentElement.parentElement.innerText.includes('Luis Vega')&&!document.querySelector('[aria-label="Presentación de la agenda"]').parentElement.parentElement.innerText.includes('Ana Torres')))throw new Error('Agenda search leaked another matching entry');
   await page.setViewport({width:390,height:1000});await capture('agenda-lista-390');await page.evaluate(()=>document.documentElement.classList.add('dark'));await capture('agenda-lista-oscuro-390');
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
- fs.writeFileSync(path.join(project,'../PLE-academico/docs/calidad/ejecuciones/evidencia-bandeja-agenda.json'),JSON.stringify({mode:'Isolated API and WebSocket fixtures',checks,errors},null,2)+'\n');console.log(JSON.stringify({checks,errors},null,2));if(errors.length)process.exitCode=1;
+ fs.writeFileSync(path.join(project,'tools/docs/calidad/ejecuciones/evidencia-bandeja-agenda.json'),JSON.stringify({mode:'Isolated API and WebSocket fixtures',checks,errors},null,2)+'\n');console.log(JSON.stringify({checks,errors},null,2));if(errors.length)process.exitCode=1;
 })().catch(error=>{console.error(error.stack);process.exitCode=1;});

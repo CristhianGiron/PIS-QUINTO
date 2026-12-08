@@ -20,7 +20,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
-INDEX = ROOT / '../PLE-academico/docs/gestion/metadatos/cabeceras-archivos.json'
+INDEX = ROOT / 'tools/docs/gestion/metadatos/cabeceras-archivos.json'
 COMMON = [
     ('institucion', 'Universidad Nacional de Loja'),
     ('carrera', 'Pedagogía de las Ciencias Experimentales - Informática'),
@@ -241,8 +241,8 @@ def header(path, notes, style, date, newline):
 def inventory():
     raw = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=ROOT)
     paths = {Path(item.decode('utf-8')) for item in raw.split(b'\0') if item}
-    paths.add(Path('../PLE-academico/docs/gestion/metadatos/cabeceras-archivos.json'))
-    return sorted((path for path in paths if (ROOT / path).is_file() or path == Path('../PLE-academico/docs/gestion/metadatos/cabeceras-archivos.json')), key=lambda p: p.as_posix())
+    paths.add(Path('tools/docs/gestion/metadatos/cabeceras-archivos.json'))
+    return sorted((path for path in paths if (ROOT / path).is_file() or path == Path('tools/docs/gestion/metadatos/cabeceras-archivos.json')), key=lambda p: p.as_posix())
 
 
 def main():
@@ -290,7 +290,7 @@ def main():
             entry['contenidoSinCabeceraSha256'] = hashlib.sha256((prefix + body).encode('utf-8')).hexdigest()
         else:
             entry['motivo'] = reason
-            if path != Path('../PLE-academico/docs/gestion/metadatos/cabeceras-archivos.json'):
+            if path != Path('tools/docs/gestion/metadatos/cabeceras-archivos.json'):
                 entry['sha256'] = hashlib.sha256(data).hexdigest()
         entries.append(entry)
     document = {'institucion': COMMON[0][1], 'carrera': COMMON[1][1], 'asignatura': COMMON[2][1], 'docente': COMMON[3][1], 'proyecto': COMMON[4][1], 'estudiantes': [value for key, value in COMMON if key == 'estudiante'], 'zonaHoraria': 'America/Guayaquil', 'fechaSignificado': 'Fecha de incorporación de la cabecera o del registro de metadatos; no implica fecha original de creación del archivo.', 'archivos': entries}

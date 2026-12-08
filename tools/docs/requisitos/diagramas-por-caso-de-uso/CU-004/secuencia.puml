@@ -1,0 +1,48 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          secuencia.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/accounts/pages/ProfilePage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/AccountController.java
+'/
+title CU-004 — Gestionar perfil\nSecuencia — curso normal de eventos
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+skinparam maxMessageSize 65
+actor "Usuario autenticado" as A
+boundary "ProfilePage\n~#/profile" as UI
+control "AccountController" as C
+control "AccountService" as S
+database "Persistencia del módulo" as DB
+A -> UI : Consultar o actualizar los datos personales
+UI -> C : GET /api/account/me\nPUT /api/account/me · o PATCH /api/account/me/password
+C -> S : Delegar operación del módulo
+S -> DB : Cargar datos necesarios
+DB --> S : Registros del ámbito solicitado
+S -> S : Identidad propia, campos y contraseña actual para cambio de clave
+S -> DB : Actualizar los datos autorizados de la cuenta propia
+DB --> S : Resultado de persistencia o consulta
+S --> C : Perfil actualizado
+C --> UI : Respuesta de éxito
+UI --> A : Mostrar resultado de la operación
+note over UI, S
+La actualización de perfil y el cambio de contraseña son operaciones
+distintas; no permiten modificar roles.
+end note
+@enduml

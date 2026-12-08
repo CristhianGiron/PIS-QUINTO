@@ -1,0 +1,34 @@
+@startuml
+title SGP — Componentes principales
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+left to right direction
+actor "Usuarios del SGP\nsegún sus roles" as U
+package "Navegador" {
+ component "React\napp / features / components" as UI
+ component "Cliente HTTP\napi/client.js" as HTTP
+ UI --> HTTP
+}
+package "API Spring Boot" {
+ component "Seguridad\nSecurityConfig / JWT" as SEC
+ component "Controladores REST" as CTRL
+ component "Servicios de aplicación\nreglas, permisos y transacciones" as SERV
+ component "Repositorios JPA" as REPO
+ component "Generación de PDF" as PDF
+ component "Notificaciones\nWebSocket" as WS
+ SEC --> CTRL
+ CTRL --> SERV
+ SERV --> REPO
+ SERV --> PDF
+ SERV --> WS
+}
+database "MySQL\nesquema e historial Flyway" as DB
+U --> UI
+HTTP --> SEC : HTTP / JSON
+REPO --> DB : JDBC
+WS --> UI : avisos
+note bottom of UI
+Fuente: PC01_FrontEnd/src/
+Diagrama de responsabilidades, no de infraestructura instalada.
+end note
+@enduml

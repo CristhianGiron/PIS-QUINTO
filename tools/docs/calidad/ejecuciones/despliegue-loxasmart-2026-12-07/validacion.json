@@ -1,0 +1,77 @@
+{
+  "fecha_local": "2026-12-07",
+  "zona_horaria": "America/Guayaquil",
+  "version": "20261207-pc01-r1",
+  "despliegue_remoto_exitoso": false,
+  "backend": {
+    "runtime_pruebas": "Java 25.0.5.1",
+    "evaluadas": 279,
+    "ejecutadas": 270,
+    "omitidas": 9,
+    "fallos": 0,
+    "errores": 0
+  },
+  "migraciones_mysql_aislado": {
+    "motor": "MySQL 8.4.13",
+    "evaluadas": 9,
+    "ejecutadas": 7,
+    "omitidas": 2,
+    "fallos": 0,
+    "errores": 0
+  },
+  "frontend": {
+    "suites": 67,
+    "pruebas": 275,
+    "construccion_subruta": true
+  },
+  "contratos_api": {
+    "comprobados": 68,
+    "ausentes": 0
+  },
+  "documentacion": {
+    "markdown": 117,
+    "enlaces_locales": 930,
+    "errores": 0
+  },
+  "transferencia": {
+    "destino": "/home/_2627_PC01/sgp-pc01/releases/20261207-pc01-r1",
+    "sha256_todos_verificados": true
+  },
+  "servicio": {
+    "unidad": "sgp-pc01.service",
+    "cargada": true,
+    "activo": false,
+    "habilitado": false,
+    "linger": false
+  },
+  "mysql_remoto": {
+    "localhost_tcp_3306": false,
+    "ip_servidor_tcp_3306": true,
+    "autenticacion_verificada": false,
+    "datos_modificados": false
+  },
+  "sitio_publico": {
+    "http_estado": 404,
+    "tls_valido": false,
+    "certificado_vence_utc": "2026-11-13T17:26:03Z"
+  },
+  "pendientes": [
+    "provisionar credenciales cifradas",
+    "confirmar puerto asignado",
+    "resolver host MySQL",
+    "configurar Nginx por administrador",
+    "renovar certificado TLS",
+    "habilitar Linger por administrador"
+  ],
+  "rollback_remoto_ensayado": false,
+  "estado_actual": "retirado_del_servidor_por_solicitud_del_usuario",
+  "limpieza_remota": {
+    "artefactos_eliminados": true,
+    "unidad_systemd_eliminada": true,
+    "clave_ssh_revocada": true,
+    "rechazo_ssh_confirmado": true,
+    "clave_temporal_local_eliminada": true,
+    "configuracion_preexistente_conservada": true
+  },
+  "nota": "Las comprobaciones de despliegue anteriores son históricas; los artefactos remotos ya se retiraron."
+}

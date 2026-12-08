@@ -1,0 +1,56 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          robustez.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/courses/pages/CoursesPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/PracticeOfferingController.java
+'/
+title CU-009 — Asignar y consultar prácticas\nRobustez
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+left to right direction
+actor "Personal académico autorizado" as A
+boundary "CoursesPage\n~#/courses · PracticeOfferingsPanel" as UI
+control "Coordinar asignar y consultar prácticas\nPracticeOfferingController" as C
+control "Aplicar reglas de negocio\nEnrollmentService" as S
+A --> UI : Seleccionar práctica, estudiante y grupo; confirmar asignación
+UI --> C : Solicitar operación
+C --> S : Coordinar validación y ejecución
+entity "Oferta de práctica" as E0
+S --> E0 : Consultar / gestionar según operación
+entity "matrícula de curso" as E1
+S --> E1 : Consultar / gestionar según operación
+entity "inscripción" as E2
+S --> E2 : Consultar / gestionar según operación
+entity "grupo" as E3
+S --> E3 : Consultar / gestionar según operación
+note bottom of S
+Ámbito, pertenencia al curso, no autoasignación, cupos, apertura y tutores
+habilitados
+end note
+note bottom of UI
+El estudiante consulta sus asignaciones desde PracticeWorkspacePage; no existe
+autoinscripción ni cancelación directa.
+end note
+legend bottom
+Actor: participante externo
+Boundary: interfaz de entrada y salida
+Control: coordinación y reglas
+Entity: concepto persistente del dominio
+Modelo de análisis: no es un diagrama de clases Java.
+endlegend
+@enduml

@@ -18,7 +18,7 @@ const puppeteer=require('./runtime.cjs').puppeteer;
 const source=fs.readFileSync(path.join(project,'PC01_FrontEnd/src/config/endpointModules.js'),'utf8').replace(/export (const|function) /g,'$1 ');
 const modules=new Function(source+';return DOCUMENT_MODULES;')();
 const defaults=require(path.join(project,'PC01_FrontEnd/src/config/institutionalDefaults.json'));
-const output=path.join(project,'../PLE-academico/docs/calidad/ejecuciones/correcciones-2026-11-07/clipping');fs.mkdirSync(output,{recursive:true});
+const output=path.join(project,'tools/docs/calidad/ejecuciones/correcciones-2026-11-07/clipping');fs.mkdirSync(output,{recursive:true});
 (async()=>{
  const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+(req.url.split('?')[0]==='/'?'/index.html':req.url.split('?')[0]));if(!file.startsWith(root+'/')||!fs.existsSync(file)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',({'.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.json':'application/json'})[path.extname(file)]||'text/html');fs.createReadStream(file).pipe(res);});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;

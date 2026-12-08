@@ -1,0 +1,81 @@
+@startuml
+title SGP — Entidad–relación: Incidencias y plazos
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+entity "accounts" as accounts <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "enrollments" as enrollments <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "practice_deadline_notices" as practice_deadline_notices {
+  * id : bigint <<PK>>
+  * deadline_id : bigint <<FK>>
+  * deadline_revision : bigint
+  * recipient_id : bigint <<FK>>
+  * phase : varchar(16)
+  * sent_at : datetime(6)
+  .. Claves únicas ..
+  UK1 : deadline_id, deadline_revision, recipient_id, phase
+}
+entity "practice_deadlines" as practice_deadlines {
+  * id : bigint <<PK>>
+  * enrollment_id : bigint <<FK>>
+  * document_kind : varchar(4)
+  * stage : varchar(32)
+  * due_at : datetime(6)
+  * reminder_hours : int
+  * reason : varchar(2000)
+  * updated_by : bigint <<FK>>
+  * updated_at : datetime(6)
+  * revision : bigint
+  .. Claves únicas ..
+  UK1 : enrollment_id, document_kind, stage
+}
+entity "practice_incident_events" as practice_incident_events {
+  * id : bigint <<PK>>
+  * incident_id : bigint <<FK>>
+  * actor_id : bigint <<FK>>
+    previous_status : varchar(24)
+  * new_status : varchar(24)
+  * reason : varchar(2000)
+    effects : varchar(1000)
+  * created_at : datetime(6)
+}
+entity "practice_incidents" as practice_incidents {
+  * id : bigint <<PK>>
+  * enrollment_id : bigint <<FK>>
+  * type : varchar(40)
+  * status : varchar(24)
+  * title : varchar(160)
+  * description : varchar(4000)
+  * created_by : bigint <<FK>>
+    responsible_id : bigint <<FK>>
+  * created_at : datetime(6)
+  * updated_at : datetime(6)
+}
+practice_deadlines ||..o{ practice_deadline_notices : deadline_id ->\nid
+accounts ||..o{ practice_deadline_notices : recipient_id ->\nid
+enrollments ||..o{ practice_deadlines : enrollment_id ->\nid
+accounts ||..o{ practice_deadlines : updated_by ->\nid
+practice_incidents ||..o{ practice_incident_events : incident_id ->\nid
+accounts ||..o{ practice_incident_events : actor_id ->\nid
+accounts ||..o{ practice_incidents : created_by ->\nid
+enrollments ||..o{ practice_incidents : enrollment_id ->\nid
+accounts |o..o{ practice_incidents : responsible_id ->\nid
+legend bottom
+Fuente: information_schema de MySQL reconstruido con V1–V32, sin datos operativos.
+* : NOT NULL; PK : clave primaria; FK : clave foránea; UK : clave única.
+GENERATED : columna calculada por MySQL, no editable de forma independiente.
+Cardinalidad física: nulabilidad y unicidad de las columnas de cada FK.
+FK compuestas conservan todas sus columnas; los CHECK se identifican por nombre.
+<<referencia>>: tabla de otra área, muestra PK y claves referenciadas.
+Línea continua: FK incluida en la PK; discontinua: relación no identificadora.
+endlegend
+@enduml

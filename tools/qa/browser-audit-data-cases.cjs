@@ -14,7 +14,7 @@
 const fs=require('fs'),path=require('path'),http=require('http');
 const project=path.resolve(__dirname,'../..'),root=require('./runtime.cjs').buildPath;
 const puppeteer=require('./runtime.cjs').puppeteer;
-const output=path.join(project,'../PLE-academico/docs/calidad/ejecuciones/correcciones-2026-11-07');fs.mkdirSync(output,{recursive:true});
+const output=path.join(project,'tools/docs/calidad/ejecuciones/correcciones-2026-11-07');fs.mkdirSync(output,{recursive:true});
 const rows=Array.from({length:205},(_,i)=>({id:i+1,username:`student.${i+1}`,names:`Persona ${i+1}`,lastNames:'Auditoría',roles:['ROLE_ESTUDIANTE'],enabled:true}));
 (async()=>{
  const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+(req.url.split('?')[0]==='/'?'/index.html':req.url.split('?')[0]));if(!file.startsWith(root+'/')||!fs.existsSync(file)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',({'.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.json':'application/json'})[path.extname(file)]||'text/html');fs.createReadStream(file).pipe(res);});

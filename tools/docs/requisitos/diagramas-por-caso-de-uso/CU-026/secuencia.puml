@@ -1,0 +1,48 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          secuencia.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/app/App.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/AdminRecoveryController.java
+'/
+title CU-026 — Recuperar contraseña administrativa\nSecuencia — curso normal de eventos
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+skinparam maxMessageSize 65
+actor "Visitante con clave administrativa de recuperación" as A
+boundary "Cliente HTTP externo\nSin pantalla React implementada · cliente HTTP externo" as UI
+control "AdminRecoveryController" as C
+control "AccountService" as S
+database "Persistencia del módulo" as DB
+A -> UI : Enviar solicitud de recuperación por cliente HTTP
+UI -> C : POST /api/admin/recovery/password
+C -> S : Delegar operación del módulo
+S -> DB : Cargar datos necesarios
+DB --> S : Registros del ámbito solicitado
+S -> S : Función habilitada, clave válida, cuenta administradora y contraseñas válidas
+S -> DB : Codificar nueva contraseña y actualizar cuenta administradora
+DB --> S : Resultado de persistencia o consulta
+S --> C : Confirmación de contraseña actualizada
+C --> UI : Respuesta de éxito
+UI --> A : Mostrar resultado de la operación
+note over UI, S
+No existe pantalla de recuperación en App.jsx.
+La operación se realiza mediante un cliente HTTP externo.
+end note
+@enduml

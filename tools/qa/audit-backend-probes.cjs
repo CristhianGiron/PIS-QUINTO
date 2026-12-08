@@ -15,7 +15,7 @@ const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process')
 const project=path.resolve(__dirname,'../..'),backend=path.join(project,'PC01_BackEnd');
 const source=path.join(__dirname,'probes/AuditBehaviorProbeTest.java');
 const target=path.join(backend,'src/test/java/com/sgp/systemsgp/service/AuditBehaviorProbeTest.java');
-const output=path.join(project,'../PLE-academico/docs/calidad/ejecuciones/auditoria-integral-2026-11-07');
+const output=path.join(project,'tools/docs/calidad/ejecuciones/auditoria-integral-2026-11-07');
 if(fs.existsSync(target))throw new Error('AuditBehaviorProbeTest.java already exists; it will not be overwritten.');
 const generated=[path.join(backend,'target/test-classes/com/sgp/systemsgp/service'),path.join(backend,'target/surefire-reports')];
 const old=new Map();for(const folder of generated)if(fs.existsSync(folder))for(const file of fs.readdirSync(folder))if(file.includes('AuditBehaviorProbeTest'))old.set(path.join(folder,file),fs.readFileSync(path.join(folder,file)));

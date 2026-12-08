@@ -16,7 +16,7 @@ const project = path.resolve(__dirname, '../..');
 const puppeteer = require('./runtime.cjs').puppeteer;
 const defaults = require(path.join(project, 'PC01_FrontEnd/src/config/institutionalDefaults.json'));
 const root = require('./runtime.cjs').buildPath;
-const output = path.join(project, '../PLE-academico/docs/calidad/ejecuciones/diseno-academico');
+const output = path.join(project, 'tools/docs/calidad/ejecuciones/diseno-academico');
 fs.mkdirSync(output, { recursive: true });
 const practices = [{id:7,courseId:10,courseName:'Prácticas de informática',status:'APPROVED',courseActive:true,studentFullName:'Ana Torres',educationalInstitutionName:'Unidad Educativa de Ejemplo',academicCycleName:'Quinto ciclo',groupName:'Grupo A'}];
 const accounts = [{id:2,username:'ana.torres',names:'Ana',lastNames:'Torres',roles:['ROLE_ESTUDIANTE'],enabled:true,institutionalEmail:'ana@example.test'}, {id:3,username:'andres.molina',names:'Andrés',lastNames:'Molina',roles:['ROLE_TUTOR_PRACTICAS'],enabled:true}];

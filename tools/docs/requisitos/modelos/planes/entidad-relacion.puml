@@ -1,0 +1,115 @@
+@startuml
+title SGP — Entidad–relación: Plan de actividades L.2
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+entity "accounts" as accounts <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "activity_plan_activity_weeks" as activity_plan_activity_weeks {
+    end_date : date
+    start_date : date
+    week_number : int
+  * id : bigint <<PK>>
+  * plan_id : bigint <<FK>>
+    activities : longtext
+}
+entity "activity_plan_schedule_weeks" as activity_plan_schedule_weeks {
+    end_date : date
+    start_date : date
+    week_number : int
+  * id : bigint <<PK>>
+  * plan_id : bigint <<FK>>
+    scheduled_activities : longtext
+}
+entity "activity_plans" as activity_plans {
+  * deleted : bit(1)
+  * director_approved : bit(1)
+  * practice_tutor_approved : bit(1)
+    review_cycle : int
+    student_count : int
+    teacher_count : int
+    approved_at : datetime(6)
+  * course_id : bigint <<FK>>
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+    director_reviewed_at : datetime(6)
+    director_reviewed_by : bigint <<FK>>
+  * educational_institution_id : bigint <<FK>>
+  * enrollment_id : bigint <<FK>>
+  * id : bigint <<PK>>
+    reviewed_at : datetime(6)
+    reviewed_by : bigint <<FK>>
+  * student_id : bigint <<FK>>
+    submitted_at : datetime(6)
+    updated_at : datetime(6)
+    curricular_organization_unit : varchar(255)
+    educational_institution_address : varchar(255)
+    educational_institution_code : varchar(255)
+    educational_institution_email : varchar(255)
+    educational_institution_name : varchar(255)
+    educational_institution_phone : varchar(255)
+    integrative_knowledge_project : varchar(255)
+    practice_type : varchar(255)
+    student_email : varchar(255)
+    student_full_name : varchar(255)
+    student_identification : varchar(255)
+    student_phone : varchar(255)
+    subject_denomination : varchar(255)
+    activities_feedback : longtext
+    approval_feedback : longtext
+    general_info_feedback : longtext
+    general_objective : longtext
+    human_resources : longtext
+    institutional_values : longtext
+    legal_resources : longtext
+    mission : longtext
+    objectives_feedback : longtext
+    physical_resources : longtext
+    presentation : longtext
+    presentation_feedback : longtext
+    resources_feedback : longtext
+    schedule_feedback : longtext
+    specific_objective1 : longtext
+    specific_objective2 : longtext
+    specific_objective3 : longtext
+    status : enum
+    technological_resources : longtext
+    vision : longtext
+  * row_version : bigint
+  .. Claves únicas ..
+  UK1 : enrollment_id
+  UK2 : id, enrollment_id
+}
+entity "courses" as courses <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "enrollments" as enrollments <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "institutions" as institutions <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+activity_plans ||..o{ activity_plan_activity_weeks : plan_id ->\nid
+activity_plans ||..o{ activity_plan_schedule_weeks : plan_id ->\nid
+accounts |o..o{ activity_plans : reviewed_by ->\nid
+institutions ||..o{ activity_plans : educational_institution_id ->\nid
+accounts ||..o{ activity_plans : student_id ->\nid
+accounts |o..o{ activity_plans : director_reviewed_by ->\nid
+enrollments ||..o| activity_plans : enrollment_id ->\nid
+courses ||..o{ activity_plans : course_id ->\nid
+legend bottom
+Fuente: information_schema de MySQL reconstruido con V1–V32, sin datos operativos.
+* : NOT NULL; PK : clave primaria; FK : clave foránea; UK : clave única.
+GENERATED : columna calculada por MySQL, no editable de forma independiente.
+Cardinalidad física: nulabilidad y unicidad de las columnas de cada FK.
+FK compuestas conservan todas sus columnas; los CHECK se identifican por nombre.
+<<referencia>>: tabla de otra área, muestra PK y claves referenciadas.
+Línea continua: FK incluida en la PK; discontinua: relación no identificadora.
+endlegend
+@enduml

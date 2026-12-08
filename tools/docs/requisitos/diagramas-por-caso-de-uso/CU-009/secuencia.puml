@@ -1,0 +1,60 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          secuencia.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/courses/pages/CoursesPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/PracticeOfferingController.java
+'/
+title CU-009 — Asignar y consultar prácticas\nSecuencia — curso normal de eventos
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+skinparam maxMessageSize 65
+actor "Personal académico autorizado" as A
+boundary "CoursesPage\n~#/courses · PracticeOfferingsPanel" as UI
+control "PracticeOfferingController" as C
+control "EnrollmentService" as S
+database "Persistencia del módulo" as DB
+A -> UI : Seleccionar práctica, estudiante y grupo; confirmar asignación
+UI -> C : POST /api/practice-offerings/{id}/students\nstudentId y groupId
+C -> S : Delegar operación del módulo
+S -> DB : Cargar datos necesarios
+DB --> S : Registros del ámbito solicitado
+S -> S : Ámbito, pertenencia al curso, no autoasignación, cupos, apertura y tutores habilitados
+S -> DB : Crear inscripción APPROVED, historial y aviso al estudiante
+DB --> S : Resultado de persistencia o consulta
+S -> S : Emitir aviso al estudiante asignado
+S --> C : Práctica asignada para consulta del estudiante
+C --> UI : Respuesta de éxito
+UI --> A : Mostrar resultado de la operación
+control "EnrollmentController" as EC
+actor "Estudiante asignado" as E
+boundary "PracticeWorkspacePage" as P
+E -> P : Consultar mis prácticas
+P -> EC : GET /api/enrollments/me
+EC -> S : Consultar asignaciones del estudiante
+S -> DB : Consultar inscripciones propias
+DB --> S : Asignaciones visibles
+S --> EC : Prácticas asignadas
+EC --> P : Lista autorizada
+P --> E : Mostrar prácticas y acceso al espacio de trabajo
+note over UI, S
+El estudiante consulta sus asignaciones desde PracticeWorkspacePage; no existe
+autoinscripción ni cancelación directa.
+end note
+@enduml

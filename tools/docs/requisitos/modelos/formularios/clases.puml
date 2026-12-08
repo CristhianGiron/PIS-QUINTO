@@ -1,0 +1,84 @@
+@startuml
+title SGP — Clases de dominio: Formularios e instrumentos
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+class StudentPracticeForm {
+  - id : Long {id}
+  - formKind : PracticeFormKind
+  - targetRole : PracticeFormTargetRole
+  - status : PracticeFormStatus
+  - title : String
+  - description : String
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - answeredAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class StudentPracticeFormQuestion {
+  - id : Long {id}
+  - questionOrder : Integer
+  - type : PracticeFormQuestionType
+  - prompt : String
+  - required : boolean
+  - scaleMin : Integer
+  - scaleMax : Integer
+  - studentInterpretation : String
+}
+class StudentPracticeFormOption {
+  - id : Long {id}
+  - label : String
+  - optionOrder : Integer
+}
+class StudentPracticeFormResponse {
+  - id : Long {id}
+  - submittedAt : LocalDateTime
+}
+class StudentPracticeFormAnswer {
+  - id : Long {id}
+  - formId : Long
+  - textAnswer : String
+  - numberAnswer : BigDecimal
+  - booleanAnswer : Boolean
+  + getSelectedOptions() : List<String>
+  + setSelectedOptions(List<String> selectedOptions) : void
+  + setSelectedOptions(Set<String> selectedOptions) : void
+}
+class StudentPracticeFormAnswerOption {
+  - id : Long {id}
+  - selectedOption : String
+}
+class Account <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Enrollment <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Institution <<referencia>> #F0F0F0 {
+  - id : Long
+}
+StudentPracticeForm "0..*" --> "1" Enrollment : enrollment
+StudentPracticeForm "0..*" --> "1" Account : student
+StudentPracticeForm "0..*" --> "1" Account : targetAccount
+StudentPracticeForm "0..*" --> "0..1" Institution : educationalInstitution
+StudentPracticeFormQuestion "0..*" --> "1" StudentPracticeForm : form
+StudentPracticeFormOption "0..*" --> "1" StudentPracticeFormQuestion : question
+StudentPracticeFormResponse "0..1" --> "1" StudentPracticeForm : form
+StudentPracticeFormResponse "0..*" --> "1" Account : respondent
+StudentPracticeFormAnswer "0..*" --> "1" StudentPracticeFormResponse : response
+StudentPracticeFormAnswer "0..*" --> "1" StudentPracticeFormQuestion : question
+StudentPracticeFormAnswerOption "0..*" --> "1" StudentPracticeFormAnswer : answer
+legend bottom
+Clases y atributos declarados en las entidades Java del área.
+Métodos explícitos; getters/setters generados por Lombok se omiten.
+Multiplicidades de asociaciones propietarias según JPA y @JoinColumn.
+Las relaciones inversas mappedBy se representan una sola vez, desde su propietario.
+<<referencia>>: clase de otra área, abreviada a su identificador.
+endlegend
+@enduml

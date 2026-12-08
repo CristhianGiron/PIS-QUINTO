@@ -1,0 +1,94 @@
+@startuml
+title SGP — Clases de dominio: Asignación de prácticas
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+class PracticeOffering {
+  - id : Long {id}
+  - name : String
+  - capacity : Integer
+  - startDate : LocalDateTime
+  - endDate : LocalDateTime
+  - enrollmentOpen : boolean
+  - createdAt : LocalDateTime
+}
+class CourseGroup {
+  - id : Long {id}
+  - name : String
+  - description : String
+  - capacity : Integer
+  - active : boolean
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class CourseStudentMembership {
+  - id : Long {id}
+  - active : boolean
+  - assignedAt : LocalDateTime
+  - updatedAt : LocalDateTime
+}
+class Enrollment {
+  - rowVersion : long
+  - id : Long {id}
+  - enrolledAt : LocalDateTime
+  - status : EnrollmentStatus
+  - archived : boolean
+  - archivedAt : LocalDateTime
+}
+class PracticeAuditLog {
+  - id : Long {id}
+  - action : String
+  - previousStatus : String
+  - newStatus : String
+  - previousArchived : Boolean
+  - newArchived : Boolean
+  - details : String
+  - createdAt : LocalDateTime
+}
+class WorkspaceDraft {
+  - id : Long {id}
+  - scope : String
+  - content : String
+  - revision : long
+  - savedAt : LocalDateTime
+}
+class AcademicCycle <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Account <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Course <<referencia>> #F0F0F0 {
+  - id : Long
+}
+PracticeOffering "0..*" --> "1" Course : course
+PracticeOffering "0..*" --> "0..1" Account : createdBy
+CourseGroup "0..*" --> "1" Course : course
+CourseGroup "0..*" --> "0..1" Account : institutionalTutor
+CourseGroup "0..*" --> "0..1" Account : createdBy
+CourseStudentMembership "0..*" --> "1" Course : course
+CourseStudentMembership "0..*" --> "1" Account : student
+CourseStudentMembership "0..*" --> "0..1" AcademicCycle : activeCycle
+CourseStudentMembership "0..*" --> "0..1" Account : assignedBy
+Enrollment "0..*" --> "1" Account : account
+Enrollment "0..*" --> "1" Course : course
+Enrollment "0..*" --> "1" PracticeOffering : practice
+Enrollment "0..*" --> "0..1" CourseGroup : group
+PracticeAuditLog "0..*" --> "0..1" Enrollment : enrollment
+PracticeAuditLog "0..*" --> "0..1" Account : actor
+WorkspaceDraft "0..*" --> "1" Account : owner
+legend bottom
+Clases y atributos declarados en las entidades Java del área.
+Métodos explícitos; getters/setters generados por Lombok se omiten.
+Multiplicidades de asociaciones propietarias según JPA y @JoinColumn.
+Las relaciones inversas mappedBy se representan una sola vez, desde su propietario.
+<<referencia>>: clase de otra área, abreviada a su identificador.
+endlegend
+@enduml

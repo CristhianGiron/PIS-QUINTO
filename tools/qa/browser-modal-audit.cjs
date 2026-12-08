@@ -14,7 +14,7 @@
 const fs=require('fs'),path=require('path'),http=require('http');
 const project=path.resolve(__dirname,'../..'),root=require('./runtime.cjs').buildPath;
 const puppeteer=require('./runtime.cjs').puppeteer;
-const output=path.join(project,'../PLE-academico/docs/calidad/ejecuciones/correcciones-2026-11-07');
+const output=path.join(project,'tools/docs/calidad/ejecuciones/correcciones-2026-11-07');
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jD3cAAAAASUVORK5CYII=','base64');
 (async()=>{
  const server=http.createServer((req,res)=>{const f=path.resolve(root,'.'+(req.url.split('?')[0]==='/'?'/index.html':req.url.split('?')[0]));if(!f.startsWith(root+'/')||!fs.existsSync(f)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',({'.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg'})[path.extname(f)]||'text/html');fs.createReadStream(f).pipe(res);});

@@ -1,0 +1,146 @@
+@startuml
+title SGP — Casos de uso y actores
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+actor "Visitante" as ACT001
+actor "Estudiante" as ACT002
+actor "Tutor institucional" as ACT003
+actor "Directora de institución" as ACT004
+actor "Tutor de prácticas" as ACT005
+actor "Director de prácticas" as ACT006
+actor "Administrador" as ACT007
+rectangle "Sistema de Gestión de Prácticas" {
+  usecase "CU-001\nIniciar sesión" as CU001
+  usecase "CU-002\nRegistrar estudiante" as CU002
+  usecase "CU-003\nConsultar información pública de registro" as CU003
+  usecase "CU-004\nGestionar perfil" as CU004
+  usecase "CU-005\nAdministrar cuentas" as CU005
+  usecase "CU-006\nMantener ubicaciones y catálogos" as CU006
+  usecase "CU-007\nGestionar instituciones" as CU007
+  usecase "CU-008\nGestionar cursos y grupos" as CU008
+  usecase "CU-009\nAsignar y consultar prácticas" as CU009
+  usecase "CU-010\nAsignar estudiante a grupo" as CU010
+  usecase "CU-011\nConcluir o reabrir práctica" as CU011
+  usecase "CU-012\nArchivar o recuperar práctica" as CU012
+  usecase "CU-013\nGestionar documentos de práctica" as CU013
+  usecase "CU-014\nRevisar documento" as CU014
+  usecase "CU-015\nConsultar evaluación o seguimiento" as CU015
+  usecase "CU-016\nGestionar registro de actividades" as CU016
+  usecase "CU-017\nGestionar evidencias fotográficas" as CU017
+  usecase "CU-018\nGestionar entrevistas y fichas" as CU018
+  usecase "CU-019\nGestionar jornadas y asistencias" as CU019
+  usecase "CU-020\nGestionar planificación didáctica" as CU020
+  usecase "CU-021\nConsultar panel y notificaciones" as CU021
+  usecase "CU-022\nEnviar anuncio" as CU022
+  usecase "CU-023\nConsultar reporte de coordinación" as CU023
+  usecase "CU-024\nAdministrar imágenes de interfaz" as CU024
+  usecase "CU-025\nDescargar documento PDF" as CU025
+  usecase "CU-026\nRecuperar contraseña administrativa" as CU026
+  usecase "CU-027\nGestionar incidencias" as CU027
+  usecase "CU-028\nConservar versiones documentales" as CU028
+  usecase "CU-029\nConfigurar plazos y recordar tareas" as CU029
+}
+ACT001 --> CU001
+ACT002 --> CU001
+ACT003 --> CU001
+ACT004 --> CU001
+ACT005 --> CU001
+ACT006 --> CU001
+ACT007 --> CU001
+ACT001 --> CU002
+ACT001 --> CU003
+ACT002 --> CU004
+ACT003 --> CU004
+ACT004 --> CU004
+ACT005 --> CU004
+ACT006 --> CU004
+ACT007 --> CU004
+ACT007 --> CU005
+ACT007 --> CU006
+ACT005 --> CU007
+ACT006 --> CU007
+ACT007 --> CU007
+ACT002 --> CU008
+ACT006 --> CU008
+ACT007 --> CU008
+ACT002 --> CU009
+ACT003 --> CU009
+ACT005 --> CU009
+ACT006 --> CU009
+ACT007 --> CU009
+ACT005 --> CU010
+ACT007 --> CU010
+ACT006 --> CU011
+ACT007 --> CU012
+ACT002 --> CU013
+ACT003 --> CU013
+ACT005 --> CU013
+ACT006 --> CU013
+ACT007 --> CU013
+ACT003 --> CU014
+ACT005 --> CU014
+ACT002 --> CU015
+ACT005 --> CU015
+ACT002 --> CU016
+ACT005 --> CU016
+ACT002 --> CU017
+ACT003 --> CU017
+ACT005 --> CU017
+ACT006 --> CU017
+ACT007 --> CU017
+ACT002 --> CU018
+ACT003 --> CU018
+ACT004 --> CU018
+ACT005 --> CU018
+ACT006 --> CU018
+ACT007 --> CU018
+ACT002 --> CU019
+ACT003 --> CU019
+ACT004 --> CU019
+ACT005 --> CU019
+ACT006 --> CU019
+ACT007 --> CU019
+ACT002 --> CU020
+ACT003 --> CU020
+ACT005 --> CU020
+ACT006 --> CU020
+ACT007 --> CU020
+ACT002 --> CU021
+ACT003 --> CU021
+ACT004 --> CU021
+ACT005 --> CU021
+ACT006 --> CU021
+ACT007 --> CU021
+ACT007 --> CU022
+ACT006 --> CU023
+ACT007 --> CU023
+ACT001 --> CU024
+ACT007 --> CU024
+ACT002 --> CU025
+ACT003 --> CU025
+ACT004 --> CU025
+ACT005 --> CU025
+ACT006 --> CU025
+ACT007 --> CU025
+ACT001 --> CU026
+ACT002 --> CU027
+ACT003 --> CU027
+ACT005 --> CU027
+ACT006 --> CU027
+ACT007 --> CU027
+ACT002 --> CU028
+ACT003 --> CU028
+ACT005 --> CU028
+ACT006 --> CU028
+ACT007 --> CU028
+ACT002 --> CU029
+ACT003 --> CU029
+ACT005 --> CU029
+ACT006 --> CU029
+ACT007 --> CU029
+legend bottom
+  Fuente: tools/docs/requisitos/especificacion.md
+  Las asociaciones representan participación; los permisos se precisan en las guías de producto.
+endlegend
+@enduml

@@ -1,0 +1,102 @@
+@startuml
+title SGP — Clases de dominio: Plan de actividades L.2
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+class ActivityPlan {
+  - rowVersion : long
+  - id : Long {id}
+  - studentFullName : String
+  - studentIdentification : String
+  - studentEmail : String
+  - studentPhone : String
+  - curricularOrganizationUnit : String
+  - subjectDenomination : String
+  - integrativeKnowledgeProject : String
+  - practiceType : String
+  - educationalInstitutionName : String
+  - educationalInstitutionCode : String
+  - educationalInstitutionAddress : String
+  - educationalInstitutionPhone : String
+  - educationalInstitutionEmail : String
+  - teacherCount : Integer
+  - studentCount : Integer
+  - mission : String
+  - vision : String
+  - institutionalValues : String
+  - presentation : String
+  - generalObjective : String
+  - specificObjective1 : String
+  - specificObjective2 : String
+  - specificObjective3 : String
+  - legalResources : String
+  - humanResources : String
+  - technologicalResources : String
+  - physicalResources : String
+  - generalInfoFeedback : String
+  - presentationFeedback : String
+  - objectivesFeedback : String
+  - activitiesFeedback : String
+  - scheduleFeedback : String
+  - resourcesFeedback : String
+  - approvalFeedback : String
+  - status : ActivityPlanStatus
+  - reviewCycle : Integer
+  - practiceTutorApproved : boolean
+  - directorApproved : boolean
+  - submittedAt : LocalDateTime
+  - reviewedAt : LocalDateTime
+  - directorReviewedAt : LocalDateTime
+  - approvedAt : LocalDateTime
+  - deleted : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
+  - deletedAt : LocalDateTime
+}
+class ActivityPlanScheduleWeek {
+  - id : Long {id}
+  - weekNumber : Integer
+  - startDate : LocalDate
+  - endDate : LocalDate
+  - scheduledActivities : String
+}
+class ActivityPlanActivityWeek {
+  - id : Long {id}
+  - weekNumber : Integer
+  - startDate : LocalDate
+  - endDate : LocalDate
+  - activities : String
+}
+class Account <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Course <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Enrollment <<referencia>> #F0F0F0 {
+  - id : Long
+}
+class Institution <<referencia>> #F0F0F0 {
+  - id : Long
+}
+ActivityPlan "0..1" --> "1" Enrollment : enrollment
+ActivityPlan "0..*" --> "1" Account : student
+ActivityPlan "0..*" --> "1" Course : course
+ActivityPlan "0..*" --> "1" Institution : educationalInstitution
+ActivityPlan "0..*" --> "0..1" Account : reviewedBy
+ActivityPlan "0..*" --> "0..1" Account : directorReviewedBy
+ActivityPlanScheduleWeek "0..*" --> "1" ActivityPlan : plan
+ActivityPlanActivityWeek "0..*" --> "1" ActivityPlan : plan
+legend bottom
+Clases y atributos declarados en las entidades Java del área.
+Métodos explícitos; getters/setters generados por Lombok se omiten.
+Multiplicidades de asociaciones propietarias según JPA y @JoinColumn.
+Las relaciones inversas mappedBy se representan una sola vez, desde su propietario.
+<<referencia>>: clase de otra área, abreviada a su identificador.
+endlegend
+@enduml

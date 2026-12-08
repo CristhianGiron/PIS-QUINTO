@@ -1,0 +1,191 @@
+@startuml
+title SGP — Entidad–relación: Informes L.1 y L.3
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam wrapWidth 240
+top to bottom direction
+entity "accounts" as accounts <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "courses" as courses <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "enrollments" as enrollments <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "entity_images" as entity_images <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "final_report_activity_weeks" as final_report_activity_weeks {
+    end_date : date
+    start_date : date
+    week_number : int
+  * id : bigint <<PK>>
+  * report_id : bigint <<FK>>
+    activities : longtext
+}
+entity "final_reports" as final_reports {
+  * deleted : bit(1)
+  * director_approved : bit(1)
+  * institutional_tutor_approved : bit(1)
+  * practice_tutor_approved : bit(1)
+    review_cycle : int
+    approved_at : datetime(6)
+  * course_id : bigint <<FK>>
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+    director_reviewed_at : datetime(6)
+    director_reviewed_by : bigint <<FK>>
+  * educational_institution_id : bigint <<FK>>
+  * enrollment_id : bigint <<FK>>
+  * id : bigint <<PK>>
+    institutional_reviewed_at : datetime(6)
+    institutional_reviewed_by : bigint <<FK>>
+    practice_reviewed_at : datetime(6)
+    practice_reviewed_by : bigint <<FK>>
+  * student_id : bigint <<FK>>
+    submitted_at : datetime(6)
+    updated_at : datetime(6)
+    educational_institution_address : varchar(255)
+    educational_institution_code : varchar(255)
+    educational_institution_email : varchar(255)
+    educational_institution_name : varchar(255)
+    educational_institution_phone : varchar(255)
+    student_email : varchar(255)
+    student_full_name : varchar(255)
+    student_identification : varchar(255)
+    student_phone : varchar(255)
+    antecedents : longtext
+    conclusion1 : longtext
+    conclusion2 : longtext
+    conclusion3 : longtext
+    director_activities_feedback : longtext
+    director_antecedents_feedback : longtext
+    director_approval_feedback : longtext
+    director_conclusions_feedback : longtext
+    director_general_info_feedback : longtext
+    director_objective_feedback : longtext
+    director_recommendations_feedback : longtext
+    institutional_activities_feedback : longtext
+    institutional_antecedents_feedback : longtext
+    institutional_approval_feedback : longtext
+    institutional_conclusions_feedback : longtext
+    institutional_general_info_feedback : longtext
+    institutional_objective_feedback : longtext
+    institutional_recommendations_feedback : longtext
+    objective : longtext
+    practice_activities_feedback : longtext
+    practice_antecedents_feedback : longtext
+    practice_approval_feedback : longtext
+    practice_conclusions_feedback : longtext
+    practice_general_info_feedback : longtext
+    practice_objective_feedback : longtext
+    practice_recommendations_feedback : longtext
+    recommendation1 : longtext
+    recommendation2 : longtext
+    recommendation3 : longtext
+    status : enum
+    letterhead_image_id : bigint <<FK>>
+    completed_practice_minutes : int
+    report_date : date
+  * row_version : bigint
+  .. Claves únicas ..
+  UK1 : letterhead_image_id
+  UK2 : id, enrollment_id
+  UK3 : enrollment_id
+}
+entity "institutions" as institutions <<referencia>> #F0F0F0 {
+  * id : bigint <<PK>>
+}
+entity "practice_report_activity_weeks" as practice_report_activity_weeks {
+    end_date : date
+    start_date : date
+    week_number : int
+  * id : bigint <<PK>>
+  * report_id : bigint <<FK>>
+    activities : longtext
+}
+entity "practice_reports" as practice_reports {
+  * deleted : bit(1)
+  * director_approved : bit(1)
+  * practice_tutor_approved : bit(1)
+    review_cycle : int
+    approved_at : datetime(6)
+  * course_id : bigint <<FK>>
+    created_at : datetime(6)
+    deleted_at : datetime(6)
+    director_reviewed_at : datetime(6)
+    director_reviewed_by : bigint <<FK>>
+  * educational_institution_id : bigint <<FK>>
+  * enrollment_id : bigint <<FK>>
+  * id : bigint <<PK>>
+    reviewed_at : datetime(6)
+    reviewed_by : bigint <<FK>>
+  * student_id : bigint <<FK>>
+    submitted_at : datetime(6)
+    updated_at : datetime(6)
+    educational_institution_address : varchar(255)
+    educational_institution_code : varchar(255)
+    educational_institution_email : varchar(255)
+    educational_institution_name : varchar(255)
+    educational_institution_phone : varchar(255)
+    student_email : varchar(255)
+    student_full_name : varchar(255)
+    student_identification : varchar(255)
+    student_phone : varchar(255)
+    activities_feedback : longtext
+    approval_feedback : longtext
+    conclusion1 : longtext
+    conclusion2 : longtext
+    conclusion3 : longtext
+    conclusions_feedback : longtext
+    general_info_feedback : longtext
+    general_objective : longtext
+    methodology : longtext
+    methodology_feedback : longtext
+    objectives_feedback : longtext
+    presentation : longtext
+    presentation_feedback : longtext
+    recommendation1 : longtext
+    recommendation2 : longtext
+    recommendation3 : longtext
+    recommendations_feedback : longtext
+    specific_objective1 : longtext
+    specific_objective2 : longtext
+    specific_objective3 : longtext
+    status : enum
+  * row_version : bigint
+  .. Claves únicas ..
+  UK1 : enrollment_id
+  UK2 : id, enrollment_id
+}
+final_reports ||..o{ final_report_activity_weeks : report_id ->\nid
+courses ||..o{ final_reports : course_id ->\nid
+institutions ||..o{ final_reports : educational_institution_id ->\nid
+accounts ||..o{ final_reports : student_id ->\nid
+entity_images |o..o| final_reports : letterhead_image_id ->\nid
+accounts |o..o{ final_reports : institutional_reviewed_by ->\nid
+accounts |o..o{ final_reports : director_reviewed_by ->\nid
+accounts |o..o{ final_reports : practice_reviewed_by ->\nid
+enrollments ||..o| final_reports : enrollment_id ->\nid
+practice_reports ||..o{ practice_report_activity_weeks : report_id ->\nid
+accounts |o..o{ practice_reports : reviewed_by ->\nid
+accounts |o..o{ practice_reports : director_reviewed_by ->\nid
+enrollments ||..o| practice_reports : enrollment_id ->\nid
+courses ||..o{ practice_reports : course_id ->\nid
+accounts ||..o{ practice_reports : student_id ->\nid
+institutions ||..o{ practice_reports : educational_institution_id ->\nid
+legend bottom
+Fuente: information_schema de MySQL reconstruido con V1–V32, sin datos operativos.
+* : NOT NULL; PK : clave primaria; FK : clave foránea; UK : clave única.
+GENERATED : columna calculada por MySQL, no editable de forma independiente.
+Cardinalidad física: nulabilidad y unicidad de las columnas de cada FK.
+FK compuestas conservan todas sus columnas; los CHECK se identifican por nombre.
+<<referencia>>: tabla de otra área, muestra PK y claves referenciadas.
+Línea continua: FK incluida en la PK; discontinua: relación no identificadora.
+endlegend
+@enduml

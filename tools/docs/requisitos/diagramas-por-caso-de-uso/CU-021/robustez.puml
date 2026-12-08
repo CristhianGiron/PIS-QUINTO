@@ -1,0 +1,53 @@
+@startuml
+/'
+  @institucion   Universidad Nacional de Loja
+  @carrera       Pedagogía de las Ciencias Experimentales - Informática
+  @asignatura    Programación Web
+  @docente       Johnny H. Sánchez L.
+  @proyecto      Sistema de Gestión de Prácticas (SGP)
+  @estudiante    Cristhian Hipólito Girón Chamba (cristhian.giron@unl.edu.ec)
+  @estudiante    Andrea Fernanda Rodriguez Ordoñez (andrea.rodriguez@unl.edu.ec)
+  @estudiante    Kenny Alejandro Armijos Diaz (kenny.armijos@unl.edu.ec)
+  @estudiante    Fernanda Nicole Soto Macas (fernanda.n.soto@unl.edu.ec)
+  @file          robustez.puml
+  @fecha         2026-11-12 16:43:34
+  @nota          Describe el diagrama de casos de uso del SGP mediante PlantUML.
+'/
+
+/'
+  Fuente: docs/requisitos/especificacion.md
+  Fuente: PC01_FrontEnd/src/features/notifications/pages/NotificationsPage.jsx
+  Fuente: PC01_BackEnd/src/main/java/com/sgp/systemsgp/controller/NotificationController.java
+'/
+title CU-021 — Consultar panel y notificaciones\nRobustez
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+left to right direction
+actor "Usuario autenticado" as A
+boundary "NotificationsPage\n~#/dashboard · ~#/notifications" as UI
+control "Coordinar consultar panel y notificaciones\nNotificationController" as C
+control "Aplicar reglas de negocio\nNotificationService" as S
+A --> UI : Consultar avisos y marcar una notificación como leída
+UI --> C : Solicitar operación
+C --> S : Coordinar validación y ejecución
+entity "Notificación" as E0
+S --> E0 : Consultar / gestionar según operación
+entity "destinatario" as E1
+S --> E1 : Consultar / gestionar según operación
+entity "estado de lectura" as E2
+S --> E2 : Consultar / gestionar según operación
+note bottom of S
+Sesión y pertenencia de cada notificación
+end note
+note bottom of UI
+StaffHomePage y DashboardPage muestran resúmenes según rol; la secuencia
+detalla la bandeja personal.
+end note
+legend bottom
+Actor: participante externo
+Boundary: interfaz de entrada y salida
+Control: coordinación y reglas
+Entity: concepto persistente del dominio
+Modelo de análisis: no es un diagrama de clases Java.
+endlegend
+@enduml

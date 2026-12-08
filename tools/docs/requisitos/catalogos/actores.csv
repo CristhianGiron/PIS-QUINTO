@@ -1,0 +1,9 @@
+Código,Nombre,Descripción
+ACT-001,Visitante,"Persona no autenticada que accede a las funciones públicas de autenticación, registro y consulta de información pública."
+ACT-002,Estudiante,"Usuario que trabaja sobre prácticas asignadas y gestiona sus documentos, evidencias y formularios dentro de su alcance."
+ACT-003,Tutor institucional,Usuario que gestiona o revisa prácticas asignadas desde una institución educativa.
+ACT-004,Directora de institución,Usuario que consulta información vinculada a su institución en las vistas habilitadas.
+ACT-005,Tutor de prácticas,Usuario que gestiona grupos asignados y supervisa documentos y actividades de las prácticas bajo su ámbito.
+ACT-006,Director de prácticas,"Usuario que coordina cursos, instituciones y prácticas dentro de su ámbito y consulta el reporte de coordinación."
+ACT-007,Administrador,"Usuario autorizado para gestionar cuentas, catálogos, instituciones, prácticas archivadas, anuncios e imágenes de interfaz."
+ACT-008,Sistema SGP,"Software que aplica autenticación, autorización, validaciones, límites y las demás restricciones técnicas descritas en los requisitos no funcionales."
