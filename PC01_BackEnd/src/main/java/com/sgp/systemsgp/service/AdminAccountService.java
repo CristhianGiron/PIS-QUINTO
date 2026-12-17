@@ -40,6 +40,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 @Service
@@ -69,29 +70,34 @@ public class AdminAccountService {
                 }
 
                 String roleName = resolveRoleName(request.getRole());
-
-                Role role = roleRepository.findByName(roleName)
-                                .orElseThrow(() -> new BadRequestException("Rol inválido"));
+                Set<String> roleNames = resolveRoleNames(request, roleName);
+                Set<Role> roles = new LinkedHashSet<>();
+                for (String requestedRole : roleNames) {
+                        roles.add(roleRepository.findByName(requestedRole)
+                                        .orElseThrow(() -> new BadRequestException("Rol inválido")));
+                }
 
                 AcademicCycle academicCycle = resolveAcademicCycle(
-                                role.getName(),
+                                roleName,
                                 request.getAcademicCycleId());
 
-                Career career = resolveCareer(
-                                role.getName(),
-                                request.getCareerId());
-
                 Institution institution = resolveInstitution(
-                                role.getName(),
+                                roleNames,
                                 request.getInstitutionId());
 
+                Career career = resolveCareer(
+                                roleNames,
+                                request.getCareerId(),
+                                request.getFacultyId(),
+                                institution);
+
                 Grade grade = resolveGrade(
-                                role.getName(),
+                                roleName,
                                 request.getGradeId(),
                                 institution);
 
                 GradeParallel gradeParallel = resolveGradeParallel(
-                                role.getName(),
+                                roleName,
                                 request.getGradeParallelId(),
                                 institution);
 
@@ -108,14 +114,14 @@ public class AdminAccountService {
                                 .username(request.getUsername())
                                 .password(passwordEncoder.encode(request.getPassword()))
                                 .person(person)
-                                .roles(Set.of(role))
+                                .roles(roles)
                                 .academicCycle(academicCycle)
                                 .career(career)
                                 .grade(grade)
                                 .gradeParallel(gradeParallel)
                                 .institution(institution)
                                 .enabled(true)
-                                .passwordChangeRequired(requiresInitialPasswordChange(role.getName()))
+                                .passwordChangeRequired(requiresInitialPasswordChange(roleName))
                                 .build();
 
                 Account saved = accountRepository.save(account);
@@ -259,12 +265,14 @@ public class AdminAccountService {
         }
 
         private Career resolveCareer(
-                        String roleName,
-                        Long careerId) {
+                        Set<String> roleNames,
+                        Long careerId,
+                        Long facultyId,
+                        Institution institution) {
 
-                if (!canHaveCareer(roleName)) {
+                if (!canHaveCareer(roleNames)) {
 
-                        if (careerId != null) {
+                        if (careerId != null || facultyId != null) {
                                 throw new BadRequestException(
                                                 "Este rol no puede vincularse a una carrera");
                         }
@@ -287,12 +295,23 @@ public class AdminAccountService {
                                         "La carrera no está activa");
                 }
 
+                if (career.getFaculty() == null || facultyId == null
+                                || !facultyId.equals(career.getFaculty().getId())) {
+                        throw new BadRequestException("La carrera no pertenece a la facultad seleccionada");
+                }
+
+                if (institution != null && (career.getFaculty().getInstitution() == null
+                                || !institution.getId().equals(career.getFaculty().getInstitution().getId()))) {
+                        throw new BadRequestException("La carrera seleccionada no pertenece a la universidad elegida");
+                }
+
                 return career;
         }
 
-        private boolean canHaveCareer(String roleName) {
+        private boolean canHaveCareer(Set<String> roleNames) {
 
-                return RoleName.ROLE_DIRECTOR_PRACTICAS.name().equals(roleName);
+                return roleNames.contains(RoleName.ROLE_DIRECTOR_PRACTICAS.name())
+                                || roleNames.contains(RoleName.ROLE_TUTOR_PRACTICAS.name());
         }
 
         private Grade resolveGrade(
@@ -400,11 +419,30 @@ public class AdminAccountService {
                 }
         }
 
+        private Set<String> resolveRoleNames(CreateAccountAdminRequest request, String primaryRole) {
+                Set<String> roleNames = new LinkedHashSet<>();
+                if (request.getRoles() != null) {
+                        for (String requestedRole : request.getRoles()) {
+                                roleNames.add(resolveRoleName(requestedRole));
+                        }
+                }
+                roleNames.add(primaryRole);
+
+                Set<String> directorTutorRoles = Set.of(
+                                RoleName.ROLE_DIRECTOR_PRACTICAS.name(),
+                                RoleName.ROLE_TUTOR_PRACTICAS.name());
+                if (roleNames.size() > 1 && !roleNames.equals(directorTutorRoles)) {
+                        throw new BadRequestException(
+                                        "Solo se pueden combinar los roles de director y tutor de prácticas de la misma carrera");
+                }
+                return roleNames;
+        }
+
         private Institution resolveInstitution(
-                        String roleName,
+                        Set<String> roleNames,
                         Long institutionId) {
 
-                if (!canHaveInstitution(roleName)) {
+                if (!canHaveInstitution(roleNames)) {
 
                         if (institutionId != null) {
                                 throw new BadRequestException(
@@ -429,17 +467,18 @@ public class AdminAccountService {
                                         "La institución no está activa");
                 }
 
-                validateInstitutionByRole(roleName, institution);
+                validateInstitutionByRole(roleNames, institution);
 
                 return institution;
         }
 
-        private boolean canHaveInstitution(String roleName) {
+        private boolean canHaveInstitution(Set<String> roleNames) {
 
-                return RoleName.ROLE_DIRECTORA_INSTITUCION.name().equals(roleName)
+                return roleNames.stream().anyMatch(roleName ->
+                                RoleName.ROLE_DIRECTORA_INSTITUCION.name().equals(roleName)
                                 || RoleName.ROLE_TUTOR_INSTITUCIONAL.name().equals(roleName)
                                 || RoleName.ROLE_ADMIN.name().equals(roleName)
-                                || RoleName.ROLE_TUTOR_PRACTICAS.name().equals(roleName);
+                                || RoleName.ROLE_TUTOR_PRACTICAS.name().equals(roleName));
         }
 
         private boolean requiresInitialPasswordChange(String roleName) {
@@ -448,18 +487,18 @@ public class AdminAccountService {
         }
 
         private void validateInstitutionByRole(
-                        String roleName,
+                        Set<String> roleNames,
                         Institution institution) {
 
                 InstitutionType institutionType = institution.getType();
 
                 if (isSchoolOrCollege(institutionType)) {
-                        validateSchoolOrCollegeRole(roleName);
+                        validateSchoolOrCollegeRole(roleNames);
                         return;
                 }
 
                 if (institutionType == InstitutionType.UNIVERSIDAD) {
-                        validateUniversityRole(roleName);
+                        validateUniversityRole(roleNames);
                         return;
                 }
 
@@ -473,20 +512,23 @@ public class AdminAccountService {
                                 || institutionType == InstitutionType.COLEGIO;
         }
 
-        private void validateSchoolOrCollegeRole(String roleName) {
+        private void validateSchoolOrCollegeRole(Set<String> roleNames) {
 
-                if (!RoleName.ROLE_DIRECTORA_INSTITUCION.name().equals(roleName)
-                                && !RoleName.ROLE_TUTOR_INSTITUCIONAL.name().equals(roleName)) {
+                if (!roleNames.stream().allMatch(roleName ->
+                                RoleName.ROLE_DIRECTORA_INSTITUCION.name().equals(roleName)
+                                || RoleName.ROLE_TUTOR_INSTITUCIONAL.name().equals(roleName))) {
 
                         throw new BadRequestException(
                                         "Solo el tutor institucional o la directora de institución pueden vincularse a una escuela o colegio");
                 }
         }
 
-        private void validateUniversityRole(String roleName) {
+        private void validateUniversityRole(Set<String> roleNames) {
 
-                if (!RoleName.ROLE_ADMIN.name().equals(roleName)
-                                && !RoleName.ROLE_TUTOR_PRACTICAS.name().equals(roleName)) {
+                if (!roleNames.stream().allMatch(roleName ->
+                                RoleName.ROLE_ADMIN.name().equals(roleName)
+                                || RoleName.ROLE_TUTOR_PRACTICAS.name().equals(roleName)
+                                || RoleName.ROLE_DIRECTOR_PRACTICAS.name().equals(roleName))) {
 
                         throw new BadRequestException(
                                         "Solo administradores o tutores de prácticas pueden vincularse a una universidad");

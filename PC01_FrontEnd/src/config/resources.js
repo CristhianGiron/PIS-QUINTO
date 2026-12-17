@@ -399,20 +399,31 @@ const UNIVERSITY_SUBJECT_RESOURCE = {
   title: 'Asignaturas universitarias',
   rowFilter: (row) => Boolean(row.academicCycleId),
   fields: SUBJECT_RESOURCE.fields.filter(
-    (field) => !['institutionId', 'gradeId', 'gradeParallelId'].includes(field.name)
-  ),
-  columns: SUBJECT_RESOURCE.columns.filter((column) => !['grade', 'gradeParallel'].includes(column.key)),
+    (field) => !['institutionId', 'gradeId', 'gradeParallelId', 'facultyId', 'careerId', 'courseId'].includes(field.name)
+  ).map((field) => field.name === 'academicCycleId'
+    ? { ...field, hidden: true, submit: true, required: false, requiredWhen: undefined }
+    : field),
+  columns: SUBJECT_RESOURCE.columns.filter((column) => !['grade', 'gradeParallel', 'course'].includes(column.key)),
 };
 
 const PRACTICE_SUBJECT_RESOURCE = {
   ...SUBJECT_RESOURCE,
   id: 'practice-subjects',
-  title: 'Asignaturas de práctica',
+  title: 'Asignaturas del grado',
   rowFilter: (row) => Boolean(row.gradeId),
-  fields: SUBJECT_RESOURCE.fields.filter(
-    (field) => !['facultyId', 'careerId', 'academicCycleId', 'courseId'].includes(field.name)
-  ),
-  columns: SUBJECT_RESOURCE.columns.filter((column) => !['academicCycle', 'course'].includes(column.key)),
+  fields: SUBJECT_RESOURCE.fields
+    .filter((field) => !['facultyId', 'careerId', 'academicCycleId', 'courseId'].includes(field.name))
+    .map((field) => field.name === 'gradeParallelId'
+      ? { ...field, hidden: true, required: false, requiredWhen: undefined }
+      : field),
+  columns: [
+    ...SUBJECT_RESOURCE.columns.filter((column) => !['academicCycle', 'course', 'gradeParallel'].includes(column.key)),
+    {
+      key: 'assignmentScope',
+      header: 'Aplicación',
+      render: (row) => row.gradeParallelId ? `Solo ${row.gradeParallel || 'este paralelo'}` : 'Todos los paralelos',
+    },
+  ],
 };
 
 export const UNIVERSITY_CATALOG_RESOURCES = [

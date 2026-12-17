@@ -13,6 +13,7 @@
 package com.sgp.systemsgp.dto.admin;
 
 import jakarta.validation.constraints.*;
+import java.util.List;
 
 import lombok.Data;
 
@@ -53,11 +54,17 @@ public class CreateAccountAdminRequest {
     @NotBlank(message = "El rol es obligatorio")
     private String role;
 
+    @Size(max = 2, message = "Solo se permite combinar dirección y tutoría de prácticas")
+    private List<@NotBlank String> roles;
+
     @Positive(message = "El ciclo académico seleccionado no es válido")
     private Long academicCycleId;
 
     @Positive(message = "La carrera seleccionada no es válida")
     private Long careerId;
+
+    @Positive(message = "La facultad seleccionada no es válida")
+    private Long facultyId;
 
     @Positive(message = "El grado seleccionado no es válido")
     private Long gradeId;

@@ -11,7 +11,7 @@
  */
 
 import { resolveActionIntent } from '../../utils/actionIntent';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconButton } from './IconButton';
 import { MoreVertical } from 'lucide-react';
@@ -142,22 +142,25 @@ export function ActionMenu({ actions, label = 'Acciones' }) {
             style={popoverStyle}
           >
             {actions.map((action, index) => (
-              <span
-                key={action.key ?? `${action.label}-${index}`}
-                title={action.title || action.disabledReason || ''}
-              >
-                <button
-                  type="button"
-                  data-intent={resolveActionIntent(action.label, action.intent || action.tone)}
-                  className="sgp-action-menu-item flex w-full items-center gap-3 bg-transparent px-4 py-3 text-left text-sm font-medium text-body transition-colors hover:bg-primary hover:text-inverse disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-transparent disabled:hover:text-body dark:text-ink dark:hover:bg-hover-soft dark:hover:text-accent-strong dark:disabled:hover:text-ink"
-                  disabled={action.disabled}
-                  onClick={() => handleAction(action)}
-                  title={action.title || action.disabledReason || ''}
-                >
-                  {action.icon && <action.icon aria-hidden="true" size={16} />}
-                  <span>{action.label}</span>
-                </button>
-              </span>
+              <Fragment key={action.key ?? `${action.label}-${index}`}>
+                {index > 0 && action.section && actions[index - 1].section !== action.section && (
+                  <div aria-hidden="true" className="my-1 border-t border-line dark:border-line" />
+                )}
+                <span title={action.title || action.disabledReason || ''}>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-intent={resolveActionIntent(action.label, action.intent || action.tone)}
+                    className="sgp-action-menu-item flex w-full items-center gap-3 bg-transparent px-4 py-3 text-left text-sm font-medium text-body transition-colors hover:bg-primary hover:text-inverse disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-transparent disabled:hover:text-body dark:text-ink dark:hover:bg-hover-soft dark:hover:text-accent-strong dark:disabled:hover:text-ink"
+                    disabled={action.disabled}
+                    onClick={() => handleAction(action)}
+                    title={action.title || action.disabledReason || ''}
+                  >
+                    {action.icon && <action.icon aria-hidden="true" size={16} />}
+                    <span>{action.label}</span>
+                  </button>
+                </span>
+              </Fragment>
             ))}
           </div>,
           portalRoot

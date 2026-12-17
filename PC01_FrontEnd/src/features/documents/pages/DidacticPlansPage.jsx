@@ -15,14 +15,11 @@ import { UserContent } from '../../../components/ui/UserContent';
 import { DidacticPlanContinuity } from '../components/DidacticPlanContinuity';
 
 
-import { DraftRecovery } from '../../../components/ui/DraftRecovery';
-import { useRecoverableDraft } from '../../../hooks/useRecoverableDraft';
 import { usePracticeRequest, usePracticeWorkspace } from '../../practices/context/PracticeWorkspaceContext';
 import { workflowCopy } from '../../../config/roleExperience';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Download,
-  FileUp,
   Plus,
   RefreshCw,
   Save,
@@ -34,45 +31,14 @@ import { useAuth } from '../../auth/context/AuthContext';
 import { Alert } from '../../../components/ui/Alert';
 import { ActionBar, DangerButton, PrimaryButton, SecondaryButton } from '../../../components/ui/ActionBar';
 import { DataTable } from '../../../components/ui/DataTable';
-import { Field, FileInput, Input, Select, Textarea } from '../../../components/ui/FormControls';
+import { Field, FileInput, Select, Textarea } from '../../../components/ui/FormControls';
 import { ModuleTab, ModuleTabs } from '../../../components/ui/ModuleTabs';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { SectionCard } from '../../../components/ui/SectionCard';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { useConfirm } from '../../../components/ui/ConfirmDialog';
 
-const EMPTY_WEEK = {
-  weekNumber: 1,
-  startDate: '',
-  endDate: '',
-  contents: '',
-  skill: '',
-  methodologyActivities: '',
-  resources: '',
-  evaluationIndicators: '',
-  evaluationActivities: '',
-};
-
-const EMPTY_DRAFT = {
-  enrollmentId: '',
-  sourcePlanId: '',
-  title: 'Plan de Unidad Didáctica',
-  teacherName: '',
-  areaSubject: '',
-  periods: '',
-  weeks: '',
-  startWeek: '',
-  endWeek: '',
-  gradeCourse: '',
-  parallel: '',
-  planningUnitTitle: '',
-  curricularInsertions: '',
-  learningObjectives: '',
-  evaluationCriteria: '',
-  duaPrinciples:
-    'Principio de implicación: opciones para captar el interés, sostener el esfuerzo y favorecer la participación.\nPrincipio de representación: información en soportes variados y formatos accesibles.\nPrincipio de expresión y acción: opciones para expresar, organizar y planificar el aprendizaje.',
-  weekPlans: [EMPTY_WEEK],
-};
+const EMPTY_DRAFT = { enrollmentId: '', title: '' };
 
 export function DidacticPlansPage() {
   const apiRequest = usePracticeRequest();
@@ -98,8 +64,7 @@ export function DidacticPlansPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('list');
-  const recovery = useRecoverableDraft(`didactic-plans:${workspace?.id || 'global'}:${selectedId || 'new'}`, setDraft, activeTab==='form');
-  function changeDraft(update) { const next = typeof update==='function' ? update(draft) : update;setDraft(next);recovery.change(next); }
+  function changeDraft(update) { setDraft(current => typeof update === 'function' ? update(current) : update); }
 
   const selectedPlan = useMemo(
     () => plans.find((plan) => String(plan.id) === String(selectedId)) || null,
@@ -111,10 +76,6 @@ export function DidacticPlansPage() {
   const canEditSelected = selectedPlan
     ? operational && selectedAuthorIsMe && selectedPlan.status !== 'SUBMITTED'
     : canCreate;
-  const tutorPlans = useMemo(
-    () => plans.filter((plan) => plan.authorType === 'INSTITUTIONAL_TUTOR' && plan.status !== 'DRAFT'),
-    [plans],
-  );
   const planColumns = useMemo(
     () => [
       { key: 'title', header: 'Planificación', render: (row) => row.title || row.planningUnitTitle || 'Planificación' },
@@ -189,40 +150,17 @@ export function DidacticPlansPage() {
     changeDraft((current) => ({ ...current, [field]: value }));
   }
 
-  function updateWeek(index, field, value) {
-    changeDraft((current) => ({
-      ...current,
-      weekPlans: current.weekPlans.map((week, weekIndex) =>
-        weekIndex === index ? { ...week, [field]: value } : week,
-      ),
-    }));
-  }
-
-  function addWeek() {
-    changeDraft((current) => ({
-      ...current,
-      weekPlans: [
-        ...current.weekPlans,
-        { ...EMPTY_WEEK, weekNumber: current.weekPlans.length + 1 },
-      ],
-    }));
-  }
-
-  function removeWeek(index) {
-    changeDraft((current) => ({
-      ...current,
-      weekPlans: current.weekPlans.filter((_, weekIndex) => weekIndex !== index),
-    }));
-  }
-
   async function savePlan(asDraft = true) {
     setSaving(true);
     setError('');
     setMessage('');
 
     try {
-      const shouldStagePdfBeforeSubmit = Boolean(pdfFile && !asDraft);
-      const payload = buildPayload(draft, shouldStagePdfBeforeSubmit ? true : asDraft);
+      const enrollmentId = draft.enrollmentId || workspace?.id;
+      if (!enrollmentId) throw new Error('Selecciona la práctica a la que pertenece la planificación.');
+      if (!pdfFile && !selectedPlan?.hasUploadedPdf) throw new Error('Adjunta el PDF de planificación antes de continuar.');
+      const shouldSubmit = !asDraft;
+      const payload = { enrollmentId: Number(enrollmentId), title: pdfFile?.name || selectedPlan?.title || 'Planificación en PDF', draft: true };
       const saved = await apiRequest(
         selectedPlan ? `/api/didactic-plans/${selectedPlan.id}` : '/api/didactic-plans',
         {
@@ -232,7 +170,6 @@ export function DidacticPlansPage() {
         },
       );
 
-      recovery.markClean();
       setPlans((current) => [...current.filter((plan) => String(plan.id) !== String(saved.id)), saved]);
       setSelectedId(saved.id);
 
@@ -246,14 +183,13 @@ export function DidacticPlansPage() {
         });
       }
 
-      if (shouldStagePdfBeforeSubmit) {
+      if (shouldSubmit) {
         await apiRequest(`/api/didactic-plans/${saved.id}/submit`, {
           method: 'PATCH',
           token,
         });
       }
 
-      recovery.markClean();
       setMessage(asDraft ? 'Borrador guardado.' : 'Planificación enviada.');
       setSelectedId(saved.id);
       setPdfFile(null);
@@ -386,188 +322,29 @@ export function DidacticPlansPage() {
             ? isStudent
               ? selectedAuthorIsMe ? 'Tu planificación' : 'Planificación de tu práctica'
               : `${selectedPlan.authorName} | ${selectedPlan.studentName}`
-            : 'Basada en el formato del Plan de Unidad Didáctica'}
+            : 'Adjunta el PDF con el formato de planificación que utiliza tu institución.'}
           action={selectedPlan && <StatusBadge status={selectedPlan.status} />}
         >
-          <div className="space-y-4">
-            <DraftRecovery draft={recovery} disabled={saving} />
-            <p className="text-xs text-body">La copia local conserva los campos de texto; los archivos PDF deben seleccionarse de nuevo al recuperar un borrador.</p>
-            {selectedPlan?.recommendations && (
-              <Alert tone="warning">
-                Recomendaciones de {selectedPlan.recommendedByName || 'revisor'}: {selectedPlan.recommendations}
-              </Alert>
-            )}
-
-            <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
-              {!workspace && !(enrollments.length === 1 && String(draft.enrollmentId) === String(enrollments[0].id)) && <Field label="Inscripción">
-                <Select
-                  disabled={saving || !canEditSelected}
-                  value={draft.enrollmentId}
-                  onChange={(event) => updateDraft('enrollmentId', event.target.value)}
-                >
-                  <option value="">Selecciona una inscripción</option>
-                  {enrollments.map((enrollment) => (
-                    <option key={enrollment.id} value={enrollment.id}>
-                      {[enrollment.studentFullName, enrollment.practiceName, enrollment.courseName, enrollment.educationalInstitutionName]
-                        .filter(Boolean)
-                        .join(' | ')}
-                    </option>
-                  ))}
-                </Select>
-              </Field>}
-
-              {isStudent && (
-                <Field label="Planificación base de la tutora">
-                  <Select
-                    disabled={saving || !canEditSelected}
-                    value={draft.sourcePlanId}
-                    onChange={(event) => {
-                      const source = tutorPlans.find((plan) => String(plan.id) === event.target.value);
-                      changeDraft(source ? planToDraft({ ...source, sourcePlanId: source.id }) : { ...draft, sourcePlanId: '' });
-                    }}
-                  >
-                    <option value="">Sin planificación base</option>
-                    {tutorPlans.map((plan) => (
-                      <option key={plan.id} value={plan.id}>
-                        {plan.title || plan.planningUnitTitle || 'Planificación de tutora'}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-              )}
-
-              <Field label="Título">
-                <Input disabled={saving || !canEditSelected} value={draft.title} onChange={(event) => updateDraft('title', event.target.value)} />
-              </Field>
-              <Field label="Docente">
-                <Input disabled={saving || !canEditSelected} value={draft.teacherName} onChange={(event) => updateDraft('teacherName', event.target.value)} />
-              </Field>
-              <Field label="Área/asignatura">
-                <Input disabled={saving || !canEditSelected} value={draft.areaSubject} onChange={(event) => updateDraft('areaSubject', event.target.value)} />
-              </Field>
-              <Field label="Períodos">
-                <Input disabled={saving || !canEditSelected} type="number" min="0" value={draft.periods} onChange={(event) => updateDraft('periods', event.target.value)} />
-              </Field>
-              <Field label="Semanas">
-                <Input disabled={saving || !canEditSelected} type="number" min="0" value={draft.weeks} onChange={(event) => updateDraft('weeks', event.target.value)} />
-              </Field>
-              <Field label="Semana de inicio">
-                <Input disabled={saving || !canEditSelected} type="date" value={draft.startWeek} onChange={(event) => updateDraft('startWeek', event.target.value)} />
-              </Field>
-              <Field label="Semana de culminación">
-                <Input disabled={saving || !canEditSelected} type="date" value={draft.endWeek} onChange={(event) => updateDraft('endWeek', event.target.value)} />
-              </Field>
-              <Field label="Curso/grado">
-                <Input disabled={saving || !canEditSelected} value={draft.gradeCourse} onChange={(event) => updateDraft('gradeCourse', event.target.value)} />
-              </Field>
-              <Field label="Paralelo">
-                <Input disabled={saving || !canEditSelected} value={draft.parallel} onChange={(event) => updateDraft('parallel', event.target.value)} />
-              </Field>
-            </div>
-
-            <Field label="Título y número de unidad de planificación">
-              <Input disabled={saving || !canEditSelected} value={draft.planningUnitTitle} onChange={(event) => updateDraft('planningUnitTitle', event.target.value)} />
+          <div className="max-w-3xl space-y-4">
+            {selectedPlan?.recommendations && <Alert tone="warning">Recomendaciones de {selectedPlan.recommendedByName || 'revisor'}: {selectedPlan.recommendations}</Alert>}
+            {!workspace && enrollments.length > 1 && <Field label="Práctica">
+              <Select disabled={saving || !canEditSelected} value={draft.enrollmentId} onChange={event => updateDraft('enrollmentId', event.target.value)}>
+                <option value="">Selecciona una práctica</option>
+                {enrollments.map(enrollment => <option key={enrollment.id} value={enrollment.id}>{[enrollment.studentFullName, enrollment.practiceName, enrollment.courseName, enrollment.educationalInstitutionName].filter(Boolean).join(' · ')}</option>)}
+              </Select>
+            </Field>}
+            <Field label="Documento de planificación (PDF)">
+              <FileInput disabled={saving || !canEditSelected} accept="application/pdf,.pdf" onChange={event => setPdfFile(event.target.files?.[0] || null)} />
             </Field>
-            <Field label="Inserciones curriculares">
-              <Textarea disabled={saving || !canEditSelected} value={draft.curricularInsertions} onChange={(event) => updateDraft('curricularInsertions', event.target.value)} />
-            </Field>
-            <Field label="Objetivos de aprendizaje">
-              <Textarea disabled={saving || !canEditSelected} value={draft.learningObjectives} onChange={(event) => updateDraft('learningObjectives', event.target.value)} />
-            </Field>
-            <Field label="Criterios de evaluación">
-              <Textarea disabled={saving || !canEditSelected} value={draft.evaluationCriteria} onChange={(event) => updateDraft('evaluationCriteria', event.target.value)} />
-            </Field>
-            <Field label="Principios del Diseño Universal de Aprendizaje - DUA">
-              <Textarea disabled={saving || !canEditSelected} value={draft.duaPrinciples} onChange={(event) => updateDraft('duaPrinciples', event.target.value)} />
-            </Field>
-
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-medium text-heading dark:text-heading">Planificación por semanas</p>
-                {canEditSelected && (
-                  <SecondaryButton icon={Plus} onClick={addWeek}>
-                    Agregar semana
-                  </SecondaryButton>
-                )}
-              </div>
-              {draft.weekPlans.map((week, index) => (
-                <div key={`${index}-${week.id || 'new'}`} className="sgp-color-card rounded-lg border border-line bg-panel-soft p-3 dark:border-line dark:bg-surface-soft">
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm font-medium text-heading dark:text-heading">Semana {index + 1}</p>
-                    {canEditSelected && draft.weekPlans.length > 1 && (
-                      <DangerButton icon={Trash2} onClick={() => removeWeek(index)}>
-                        Quitar
-                      </DangerButton>
-                    )}
-                  </div>
-                  <div className="grid gap-3 lg:grid-cols-3">
-                    <Field label="Número">
-                      <Input disabled={saving || !canEditSelected} type="number" value={week.weekNumber || ''} onChange={(event) => updateWeek(index, 'weekNumber', event.target.value)} />
-                    </Field>
-                    <Field label="Desde">
-                      <Input disabled={saving || !canEditSelected} type="date" value={week.startDate || ''} onChange={(event) => updateWeek(index, 'startDate', event.target.value)} />
-                    </Field>
-                    <Field label="Hasta">
-                      <Input disabled={saving || !canEditSelected} type="date" value={week.endDate || ''} onChange={(event) => updateWeek(index, 'endDate', event.target.value)} />
-                    </Field>
-                  </div>
-                  <div className="mt-3 grid gap-3 lg:grid-cols-2">
-                    <Field label="Contenidos, habilidades o temas">
-                      <Textarea disabled={saving || !canEditSelected} value={week.contents || ''} onChange={(event) => updateWeek(index, 'contents', event.target.value)} />
-                    </Field>
-                    <Field label="Destreza">
-                      <Textarea disabled={saving || !canEditSelected} value={week.skill || ''} onChange={(event) => updateWeek(index, 'skill', event.target.value)} />
-                    </Field>
-                    <Field label="Actividades con estrategias metodológicas diversificadas con DUA">
-                      <Textarea disabled={saving || !canEditSelected} value={week.methodologyActivities || ''} onChange={(event) => updateWeek(index, 'methodologyActivities', event.target.value)} />
-                    </Field>
-                    <Field label="Recursos">
-                      <Textarea disabled={saving || !canEditSelected} value={week.resources || ''} onChange={(event) => updateWeek(index, 'resources', event.target.value)} />
-                    </Field>
-                    <Field label="Indicadores de logro">
-                      <Textarea disabled={saving || !canEditSelected} value={week.evaluationIndicators || ''} onChange={(event) => updateWeek(index, 'evaluationIndicators', event.target.value)} />
-                    </Field>
-                    <Field label="Actividades evaluativas">
-                      <Textarea disabled={saving || !canEditSelected} value={week.evaluationActivities || ''} onChange={(event) => updateWeek(index, 'evaluationActivities', event.target.value)} />
-                    </Field>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="sgp-color-card rounded-lg border border-line bg-panel-soft p-3 dark:border-line dark:bg-surface-soft">
-              <div className="grid gap-3 lg:grid-cols-[1fr_auto] lg:items-end">
-                <Field label="Subir PDF de planificación">
-                  <FileInput disabled={saving || !canEditSelected} accept="application/pdf" onChange={(event) => setPdfFile(event.target.files?.[0] || null)} />
-                </Field>
-                <SecondaryButton disabled={!selectedPlan?.hasUploadedPdf} icon={Download} onClick={downloadPdf}>
-                  Descargar PDF
-                </SecondaryButton>
-              </div>
-              {selectedPlan?.hasUploadedPdf && (
-                <p className="mt-2 text-xs font-medium text-body">
-                  PDF cargado: {selectedPlan.uploadedPdfFilename || 'planificación.pdf'}
-                </p>
-              )}
-            </div>
-
+            <p className="text-sm text-muted">Usa el modelo que corresponda a tu institución. El archivo se conserva en el historial de la práctica.</p>
+            {selectedPlan?.hasUploadedPdf && <p className="text-sm text-body">Archivo actual: {selectedPlan.uploadedPdfFilename || 'planificacion.pdf'}</p>}
             <ActionBar>
-              {canEditSelected && (
-                <>
-                  <SecondaryButton icon={Save} loading={saving} onClick={() => savePlan(true)}>
-                    Guardar borrador
-                  </SecondaryButton>
-                  <PrimaryButton icon={Send} loading={saving} onClick={submitSelected}>
-                    Enviar
-                  </PrimaryButton>
-                  {pdfFile && <span className="inline-flex items-center gap-2 text-sm font-medium text-body"><FileUp size={16} /> PDF listo para cargar</span>}
-                </>
-              )}
-              {selectedPlan && selectedAuthorIsMe && selectedPlan.status !== 'SUBMITTED' && (
-                <DangerButton icon={Trash2} onClick={deleteSelected}>
-                  Eliminar
-                </DangerButton>
-              )}
+              {selectedPlan?.hasUploadedPdf && <SecondaryButton icon={Download} onClick={downloadPdf}>Descargar PDF actual</SecondaryButton>}
+              {canEditSelected && <>
+                <SecondaryButton icon={Save} loading={saving} disabled={!pdfFile && !selectedPlan?.hasUploadedPdf} onClick={() => savePlan(true)}>Guardar como borrador</SecondaryButton>
+                <PrimaryButton icon={Send} loading={saving} disabled={!pdfFile && !selectedPlan?.hasUploadedPdf} onClick={submitSelected}>Enviar para revisión</PrimaryButton>
+              </>}
+              {selectedPlan && selectedAuthorIsMe && selectedPlan.status !== 'SUBMITTED' && <DangerButton icon={Trash2} onClick={deleteSelected}>Eliminar borrador</DangerButton>}
             </ActionBar>
           </div>
         </SectionCard>
@@ -631,132 +408,22 @@ export function DidacticPlansPage() {
 }
 
 function planToDraft(plan) {
-  return {
-    enrollmentId: plan.enrollmentId || '',
-    sourcePlanId: plan.sourcePlanId || '',
-    title: plan.title || 'Plan de Unidad Didáctica',
-    teacherName: plan.teacherName || '',
-    areaSubject: plan.areaSubject || '',
-    periods: plan.periods ?? '',
-    weeks: plan.weeks ?? '',
-    startWeek: plan.startWeek || '',
-    endWeek: plan.endWeek || '',
-    gradeCourse: plan.gradeCourse || '',
-    parallel: plan.parallel || '',
-    planningUnitTitle: plan.planningUnitTitle || '',
-    curricularInsertions: plan.curricularInsertions || '',
-    learningObjectives: plan.learningObjectives || '',
-    evaluationCriteria: plan.evaluationCriteria || '',
-    duaPrinciples: plan.duaPrinciples || EMPTY_DRAFT.duaPrinciples,
-    weekPlans: plan.weekPlans?.length ? plan.weekPlans.map((week) => ({ ...week })) : [EMPTY_WEEK],
-  };
-}
-
-function buildPayload(draft, asDraft) {
-  return {
-    ...draft,
-    draft: asDraft,
-    enrollmentId: draft.enrollmentId ? Number(draft.enrollmentId) : null,
-    sourcePlanId: draft.sourcePlanId ? Number(draft.sourcePlanId) : null,
-    periods: draft.periods === '' ? null : Number(draft.periods),
-    weeks: draft.weeks === '' ? null : Number(draft.weeks),
-    weekPlans: (draft.weekPlans || []).map((week, index) => ({
-      ...week,
-      weekNumber: week.weekNumber === '' ? index + 1 : Number(week.weekNumber),
-    })),
-  };
+  return { enrollmentId: plan.enrollmentId || '', title: plan.title || 'Planificación en PDF' };
 }
 
 function PlanDetail({ plan, hideAuthor = false, hideStudent = false }) {
-  return (
-    <div className="space-y-5">
-      {plan.recommendations && (
-        <Alert tone="warning">
-          Recomendaciones de {plan.recommendedByName || 'revisor'}: <UserContent>{plan.recommendations}</UserContent>
-        </Alert>
-      )}
-
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {!hideAuthor && <DetailValue label="Autor" value={plan.authorName} />}
-        {!hideStudent && <DetailValue label="Estudiante" value={plan.studentName} />}
-        <DetailValue label="Paralelo" value={plan.courseName} />
-        <DetailValue label="Institución" value={plan.educationalInstitutionName} />
-        <DetailValue label="Docente" value={plan.teacherName} />
-        <DetailValue label="Área/asignatura" value={plan.areaSubject} />
-        <DetailValue label="Períodos" value={plan.periods} />
-        <DetailValue label="Semanas" value={plan.weeks} />
-        <DetailValue label="Inicio" value={plan.startWeek} />
-        <DetailValue label="Culminación" value={plan.endWeek} />
-        <DetailValue label="Curso/grado" value={plan.gradeCourse} />
-        <DetailValue label="Paralelo aula" value={plan.parallel} />
-      </div>
-
-      <div className="grid gap-4">
-        <LongValue label="Título y número de unidad de planificación" value={plan.planningUnitTitle} />
-        <LongValue label="Inserciones curriculares" value={plan.curricularInsertions} />
-        <LongValue label="Objetivos de aprendizaje" value={plan.learningObjectives} />
-        <LongValue label="Criterios de evaluación" value={plan.evaluationCriteria} />
-        <LongValue label="Principios DUA" value={plan.duaPrinciples} />
-      </div>
-
-      <div className="space-y-3">
-        <p className="text-sm font-medium text-heading dark:text-heading">Planificación por semanas</p>
-        {plan.weekPlans?.length ? (
-          plan.weekPlans.map((week, index) => (
-            <div
-              className="rounded-lg border border-line bg-panel-soft p-3 dark:border-line dark:bg-surface-soft"
-              key={week.id || `${week.weekNumber}-${index}`}
-            >
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-medium text-heading dark:text-heading">
-                  Semana {week.weekNumber || index + 1}
-                </p>
-                <p className="text-xs font-medium text-body">
-                  {[week.startDate, week.endDate].filter(Boolean).join(' - ') || 'Sin fechas'}
-                </p>
-              </div>
-              <div className="grid gap-3 lg:grid-cols-2">
-                <LongValue label="Contenidos, habilidades o temas" value={week.contents} />
-                <LongValue label="Destreza" value={week.skill} />
-                <LongValue label="Actividades con estrategias metodológicas diversificadas con DUA" value={week.methodologyActivities} />
-                <LongValue label="Recursos" value={week.resources} />
-                <LongValue label="Indicadores de logro" value={week.evaluationIndicators} />
-                <LongValue label="Actividades evaluativas" value={week.evaluationActivities} />
-              </div>
-            </div>
-          ))
-        ) : (
-          <Alert tone="info">Esta planificación no tiene semanas registradas.</Alert>
-        )}
-      </div>
-
-      {plan.hasUploadedPdf && (
-        <div className="sgp-color-card rounded-lg border border-line bg-panel-soft p-3 text-sm font-medium text-body dark:border-line dark:bg-surface-soft">
-          PDF cargado: {plan.uploadedPdfFilename || 'planificación.pdf'}
-        </div>
-      )}
+  return <div className="space-y-4">
+    {plan.recommendations && <Alert tone="warning">Recomendaciones de {plan.recommendedByName || 'revisor'}: <UserContent>{plan.recommendations}</UserContent></Alert>}
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {!hideAuthor && <DetailValue label="Autor" value={plan.authorName} />}
+      {!hideStudent && <DetailValue label="Estudiante" value={plan.studentName} />}
+      <DetailValue label="Paralelo" value={plan.courseName} />
+      <DetailValue label="Institución" value={plan.educationalInstitutionName} />
     </div>
-  );
+    {plan.hasUploadedPdf ? <div className="rounded-lg border border-line bg-panel-soft p-4 text-sm text-body">Documento adjunto: <span className="font-semibold text-heading">{plan.uploadedPdfFilename || 'planificacion.pdf'}</span></div> : <Alert tone="info">Esta planificación no tiene un PDF adjunto.</Alert>}
+  </div>;
 }
 
 function DetailValue({ label, value }) {
-  return (
-    <div className="sgp-color-card rounded-lg border border-line bg-panel-soft p-3 dark:border-line dark:bg-surface-soft">
-      <p className="text-xs font-medium uppercase text-body">{label}</p>
-      <p className="mt-1 min-h-5 break-words text-sm font-medium text-heading dark:text-heading">
-        <UserContent>{value || '-'}</UserContent>
-      </p>
-    </div>
-  );
-}
-
-function LongValue({ label, value }) {
-  return (
-    <div className="sgp-color-card rounded-lg border border-line bg-panel p-3 dark:border-line dark:bg-surface">
-      <p className="text-xs font-medium uppercase text-body">{label}</p>
-      <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-heading dark:text-heading">
-        <UserContent>{value || '-'}</UserContent>
-      </p>
-    </div>
-  );
+  return <div className="rounded-lg border border-line bg-panel-soft p-3"><p className="text-xs font-medium uppercase text-muted">{label}</p><p className="mt-1 break-words text-sm font-medium text-heading"><UserContent>{value || '—'}</UserContent></p></div>;
 }

@@ -35,7 +35,7 @@ export function workflowCopy(page, roles = [], module) {
     archive: admin ? 'Consulta el historial y archiva o recupera prácticas concluidas, individualmente o por cohorte.' : director ? 'Consulta las prácticas de tu carrera y concluye o reabre las que corresponda.' : student ? 'Consulta tus prácticas actuales e históricas y su estado.' : `Consulta las prácticas actuales e históricas ${scope}.`,
     schedules: institutional ? 'Organiza jornadas y registra la asistencia de tus estudiantes asignados.' : student ? 'Consulta tus jornadas, registros de asistencia y tiempo asistido.' : has(roles,'DIRECTORA_INSTITUCION') ? 'Consulta las jornadas y asistencias de estudiantes vinculados a tu institución educativa.' : `Consulta las jornadas y asistencias ${scope}.`,
     courses: student ? 'Consulta las prácticas que te haya asignado el personal académico y trabaja en sus actividades.' : admin ? 'Administra paralelos, asignaciones e inscripciones del sistema.' : director ? 'Gestiona los paralelos e inscripciones de tu carrera y concluye o reabre sus prácticas.' : 'Organiza los grupos de tus paralelos asignados y asigna estudiantes a un tutor institucional.',
-    universities: admin ? 'Administra universidades, facultades, carreras, ciclos y asignaturas. Puedes incorporar nuevas instituciones desde estos catálogos.' : 'Consulta la universidad, facultad, carrera, ciclos y asignaturas de tu ámbito académico.',
+    universities: admin ? 'Administra universidades, facultades, carreras, ciclos y asignaturas desde la jerarquía completa.' : 'Accede directamente a los ciclos de tu carrera; desde allí consulta paralelos, estudiantes y asignaturas de tu ámbito.',
   };
   return copies[page] || `Consulta la información ${scope}.`;
 }
@@ -48,6 +48,6 @@ export function navigationLabel(item, roles = []) {
     : roles.includes('ROLE_DIRECTORA_INSTITUCION') ? { forms: 'Entrevistas asignadas', schedules: 'Jornadas de mi institución' }
     : { photos: 'Mis evidencias', forms: 'Mis entrevistas', 'observation-forms': 'Mis fichas de observación', courses: 'Inscripciones', documents: 'Mis documentos', schedules: 'Mis jornadas', 'practice-archive': 'Historial de prácticas' };
   if (item.id === 'dashboard' && roles.some(role => role !== 'ROLE_ESTUDIANTE')) return 'Mi trabajo';
-  if (item.id === 'practices' || item.id === 'dashboard') return roles.includes('ROLE_ADMIN') ? 'Prácticas y estudiantes' : roles.includes('ROLE_DIRECTORA_INSTITUCION') ? 'Mi institución' : roles.includes('ROLE_ESTUDIANTE') && !roles.some(role => ['ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS', 'ROLE_TUTOR_INSTITUCIONAL'].includes(role)) ? 'Mis prácticas' : roles.includes('ROLE_TUTOR_INSTITUCIONAL') ? 'Mis estudiantes' : 'Paralelos y estudiantes';
+  if (item.id === 'practices') return roles.includes('ROLE_ADMIN') ? 'Prácticas' : roles.includes('ROLE_DIRECTOR_PRACTICAS') ? 'Prácticas de mi carrera' : roles.includes('ROLE_DIRECTORA_INSTITUCION') ? 'Mi institución' : roles.includes('ROLE_ESTUDIANTE') && !roles.some(role => ['ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS', 'ROLE_TUTOR_INSTITUCIONAL'].includes(role)) ? 'Mis prácticas' : roles.includes('ROLE_TUTOR_INSTITUCIONAL') ? 'Mis estudiantes' : 'Mis prácticas asignadas';
   return labels[item.id] || item.label;
 }

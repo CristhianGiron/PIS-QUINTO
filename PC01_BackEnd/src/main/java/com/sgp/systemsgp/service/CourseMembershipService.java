@@ -89,6 +89,6 @@ public class CourseMembershipService {
         return course;
     }
     private CourseStudentResponse response(Account student,boolean active,LocalDateTime assignedAt){
-        var person=student.getPerson();return new CourseStudentResponse(student.getId(),student.getUsername(),person==null?null:person.getNames(),person==null?null:person.getLastNames(),active,assignedAt);
+        var person=student.getPerson();return new CourseStudentResponse(student.getId(),student.getUsername(),person==null?null:person.getNames(),person==null?null:person.getLastNames(),person==null?null:person.getInstitutionalEmail(),person==null?null:person.getCedula(),person==null?null:person.getPhone(),person==null?null:person.getAddress(),active,assignedAt,student.getProfileImage()!=null?"/api/account/"+student.getId()+"/image":null);
     }
 }

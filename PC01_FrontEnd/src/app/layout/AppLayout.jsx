@@ -80,8 +80,10 @@ function navAccentStyle(itemId, isDark) {
 
 const NAV_SECTIONS = [
   { title: 'Mi espacio', ids: ['dashboard', 'institution-work', 'practices', 'overview', 'notifications', 'profile'] },
-  { title: 'Prácticas y seguimiento', ids: ['courses', 'documents', 'didactic-plans', 'photos', 'forms', 'observation-forms', 'schedules', 'practice-archive'] },
-  { title: 'Gestión académica', ids: ['reports', 'institutions', 'universities', 'accounts', 'locations'] },
+  { title: 'Gestión académica', ids: ['courses'] },
+  { title: 'Prácticas y seguimiento', ids: ['documents', 'didactic-plans', 'photos', 'forms', 'observation-forms', 'schedules', 'practice-archive'] },
+  { title: 'Estructura académica', ids: ['institutions', 'universities'] },
+  { title: 'Administración', ids: ['reports', 'accounts', 'locations'] },
 ];
 
 function navSection(item) {
@@ -202,7 +204,7 @@ export function AppLayout({ route, routeChild, children }) {
   const searchRef = useRef(null);
   const searchInputRef = useRef(null);
   const mobileDialogRef = useRef(null);
-  const { profile, roles, logout, token } = useAuth();
+  const { profile, roles, activeRole, setActiveRole, needsPracticeRoleMode, logout, token } = useAuth();
   const { isDark } = useThemeMode();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -212,7 +214,7 @@ export function AppLayout({ route, routeChild, children }) {
   const [searchQuery, setSearchQuery] = useState("");
 
   const visibleItems = useMemo(
-    () => NAV_ITEMS.filter((item) => canAccess(item, roles) && !PRACTICE_MODULE_IDS.includes(item.id) && !(item.id === 'dashboard' && roles.length === 1 && roles.includes('ROLE_ESTUDIANTE')) && !(item.id === 'practices' && roles.length === 1 && roles.includes('ROLE_DIRECTORA_INSTITUCION')) && (item.id !== 'practice-archive' || roles.includes('ROLE_ADMIN'))).map((item) => {
+    () => NAV_ITEMS.filter((item) => canAccess(item, roles) && !PRACTICE_MODULE_IDS.includes(item.id) && !(item.id === 'courses' && roles.some(role => ['ROLE_ADMIN','ROLE_DIRECTOR_PRACTICAS','ROLE_TUTOR_PRACTICAS'].includes(role))) && !(item.id === 'dashboard' && roles.length === 1 && roles.includes('ROLE_ESTUDIANTE')) && !(item.id === 'practices' && roles.length === 1 && roles.includes('ROLE_DIRECTORA_INSTITUCION')) && (item.id !== 'practice-archive' || roles.includes('ROLE_ADMIN'))).map((item) => {
       const baseLabel = navigationLabel(item, roles);
       const translated = t(`nav.${item.id}`);
       const label = language === 'es' || translated === `nav.${item.id}` ? baseLabel : translated;
@@ -448,7 +450,7 @@ export function AppLayout({ route, routeChild, children }) {
               </div>
               <NotificationBell />
 
-              <AccountMenu profile={profile} roles={roles} token={token} open={accountOpen}
+              <AccountMenu profile={profile} roles={roles} activeRole={activeRole} needsPracticeRoleMode={needsPracticeRoleMode} setActiveRole={setActiveRole} token={token} open={accountOpen}
                 onOpen={() => { setSearchOpen(false); setMobileMenuOpen(false); setAccountOpen(true); }}
                 onClose={() => setAccountOpen(false)} onProfile={openProfile} onLogout={logout} />
 

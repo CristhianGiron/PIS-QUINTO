@@ -17,7 +17,7 @@ CI=true npm test --prefix "$PROJECT_ROOT/PC01_FrontEnd" -- --watchAll=false --ru
 PUBLIC_URL=/_2627_PC01 REACT_APP_API_BASE_URL=/_2627_PC01 GENERATE_SOURCEMAP=false \
   npm run build --prefix "$PROJECT_ROOT/PC01_FrontEnd"
 mkdir -p "$destination/frontend" "$destination/ops"
-cp "$PROJECT_ROOT/PC01_BackEnd/target/PC01_BackEnd-1.0.0-rc.1.jar" "$destination/backend.jar"
+cp "$PROJECT_ROOT/PC01_BackEnd/target/PC01_BackEnd-1.0.0-rc.1.war" "$destination/backend.war"
 cp -a "$PROJECT_ROOT/PC01_FrontEnd/build/." "$destination/frontend/"
 cp "$DEPLOY_TOOLS"/{run-backend.sh,DbCheck.java,verify.py,activate.sh,install-service.sh,sgp-pc01.service,provision-secrets.py,nginx-location.conf.template} "$destination/ops/"
 "$JAVA_HOME/bin/javac" --release 25 -d "$destination/ops" "$DEPLOY_TOOLS/DbCheck.java"
@@ -26,9 +26,9 @@ python3 - "$destination" <<'PY'
 from pathlib import Path
 import sys, zipfile
 out = Path(sys.argv[1])
-with zipfile.ZipFile(out / 'backend.jar') as jar:
-    driver, = [n for n in jar.namelist() if n.startswith('BOOT-INF/lib/mysql-connector-j-') and n.endswith('.jar')]
-    (out / 'ops/mysql-connector.jar').write_bytes(jar.read(driver))
+with zipfile.ZipFile(out / 'backend.war') as war:
+    driver, = [n for n in war.namelist() if n.startswith('WEB-INF/lib/mysql-connector-j-') and n.endswith('.jar')]
+    (out / 'ops/mysql-connector.jar').write_bytes(war.read(driver))
 PY
 (
   cd "$destination"

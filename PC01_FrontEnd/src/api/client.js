@@ -25,6 +25,7 @@
 
 import { userErrorMessage, connectionError } from './userErrorMessage';
 import { getStoredAuth, storeAuth, clearStoredAuth } from '../features/auth/authStorage';
+import { captureActiveFormDraftKey, markActiveFormDraftSaved } from '../utils/sessionFormDrafts';
 let refreshInFlight = null;
 function sessionId(token) {
   try { return JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sid || null; }
@@ -50,7 +51,7 @@ async function renewSession() {
     }
     if (!response.ok) {
       if ([401,403].includes(response.status)) clearStoredAuth();
-      const error = new Error(userErrorMessage(payload, response.status, '/api/auth/refresh'));
+      const error = new Error(userErrorMessage(payload, response.status, '/api/auth/refresh', 'POST'));
       error.status = response.status; throw error;
     }
     if (!payload?.accessToken || !payload?.refreshToken) throw new Error('Respuesta de renovación incompleta');
@@ -171,6 +172,10 @@ export function isAccessDeniedError(error) {
  */
 export async function apiRequest(path, options = {}) {
   const { token, body, headers = {}, ...fetchOptions } = options;
+  const method = String(fetchOptions.method || 'GET').toUpperCase();
+  const draftKey = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
+    ? captureActiveFormDraftKey()
+    : null;
   const requestHeaders = { ...headers };
   const config = {
     ...fetchOptions,
@@ -196,7 +201,7 @@ export async function apiRequest(path, options = {}) {
 
   // Si hay error, lanzar excepción con mensaje descriptivo
   if (!response.ok) {
-    const message = userErrorMessage(payload, response.status, path);
+    const message = userErrorMessage(payload, response.status, path, method);
     const requestError = new Error(message);
     requestError.status = response.status;
     requestError.payload = payload;
@@ -204,6 +209,7 @@ export async function apiRequest(path, options = {}) {
     throw requestError;
   }
 
+  if (draftKey) markActiveFormDraftSaved(draftKey);
   return payload;
 }
 
@@ -222,7 +228,7 @@ export async function apiBlob(path, token) {
 
   if (!response.ok) {
     const payload = await readResponse(response);
-    const message = userErrorMessage(payload, response.status, path);
+    const message = userErrorMessage(payload, response.status, path, 'GET');
     const requestError = new Error(message);
     requestError.status = response.status;
     requestError.payload = payload;

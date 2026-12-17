@@ -21,6 +21,10 @@ import java.time.LocalDateTime;
 @Table(name = "practice_offerings", uniqueConstraints = @UniqueConstraint(name = "uk_offering_id_course", columnNames = {"id", "course_id"}))
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 public class PracticeOffering {
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cover_image_id", unique = true)
+    private EntityImage coverImage;
+
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @ManyToOne(optional = false) @JoinColumn(name = "course_id", nullable = false) private Course course;
     @Column(nullable = false, length = 160) private String name;

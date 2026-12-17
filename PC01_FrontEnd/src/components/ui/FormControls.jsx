@@ -10,19 +10,16 @@
  * @nota          Implementa el componente FormControls de la interfaz del SGP.
  */
 
-import { Children, cloneElement, isValidElement, useId, useState } from 'react';
+import { Children, cloneElement, isValidElement, useEffect, useId, useState } from 'react';
 import { useFormFeedback } from './FormFeedback';
 import { IconButton } from './IconButton';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, FileText, UploadCloud } from 'lucide-react';
 
 const labelClass =
   'mb-2 block text-sm font-medium text-heading';
 
 export const fieldClass =
   'sgp-form-control min-h-11 w-full rounded-lg border border-field-border bg-field px-3.5 py-2.5 text-sm text-heading outline-none transition-[background-color,border-color,box-shadow] placeholder:text-muted hover:border-line-strong focus:border-primary-strong focus:ring-4 focus:ring-focus-soft disabled:cursor-not-allowed disabled:bg-panel-soft disabled:text-muted dark:border-line dark:bg-page dark:text-heading dark:placeholder:text-muted dark:hover:border-line-strong dark:focus:border-info dark:focus:ring-focus-soft';
-
-const fileInputClass =
-  'w-full rounded-lg border border-dashed border-line bg-field-hover px-3 py-2 text-sm text-body outline-none transition-colors file:mr-3 file:rounded-lg file:border file:border-accent file:bg-transparent file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-primary hover:border-line-strong focus:border-primary-strong focus:ring-4 focus:ring-focus-soft dark:border-line dark:bg-page dark:text-heading dark:file:border-accent dark:file:text-accent-strong dark:hover:border-line-strong dark:focus:border-info dark:focus:ring-focus-soft';
 
 function cx(...classes) {
   return classes.filter(Boolean).join(' ');
@@ -82,8 +79,29 @@ export function Textarea({ className = '', ...props }) {
 }
 
 export function FileInput({ className = '', type = 'file', ...props }) {
-  return <input className={cx(fileInputClass, className)} type={type} {...props} />;
+  const generatedId = useId();
+  const id = props.id || generatedId;
+  const normalizedProps = { ...props, id };
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState('');
+  useEffect(() => {
+    if (!file || !file.type?.startsWith('image/')) { setPreview(''); return undefined; }
+    const url = URL.createObjectURL(file); setPreview(url); return () => URL.revokeObjectURL(url);
+  }, [file]);
+  const { onChange, accept, disabled, multiple, ...inputProps } = normalizedProps;
+  return <div className={cx('space-y-2', className)}>
+    <label htmlFor={id} className={`flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-line bg-panel-soft px-4 py-3 text-sm font-semibold text-heading transition hover:border-primary hover:bg-info-soft focus-within:ring-4 focus-within:ring-focus-soft ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}>
+      <UploadCloud size={19} aria-hidden="true" /><span>Seleccionar archivo</span>
+      <input id={id} className="sr-only" type={type} accept={accept} disabled={disabled} multiple={multiple} {...inputProps} onChange={event => { const next = event.target.files?.[0] || null; setFile(next); onChange?.(event); }} />
+    </label>
+    {file && <div className="flex min-w-0 items-center gap-3 rounded-lg border border-line bg-panel p-2.5">
+      {preview ? <img src={preview} alt="Vista previa del archivo" className="h-14 w-14 rounded-md object-cover" /> : <span className="grid h-12 w-12 flex-none place-items-center rounded-md bg-info-soft text-info-strong"><FileText size={22} /></span>}
+      <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-heading">{file.name}</span><span className="text-xs text-muted">{formatFileSize(file.size)}{file.type === 'application/pdf' ? ' · PDF' : file.type?.startsWith('image/') ? ' · Imagen' : ''}</span></span>
+    </div>}
+  </div>;
 }
+
+function formatFileSize(size = 0) { return size < 1024 * 1024 ? `${Math.max(1, Math.round(size / 1024))} KB` : `${(size / (1024 * 1024)).toFixed(1)} MB`; }
 
 function canUseImplicitLabel(children) {
   const childArray = Children.toArray(children).filter((child) => child !== null && child !== undefined);

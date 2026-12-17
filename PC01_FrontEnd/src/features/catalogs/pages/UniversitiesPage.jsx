@@ -20,8 +20,8 @@ import { InstitutionsPage } from '../../institutions/pages/InstitutionsPage';
 
 const UNIVERSITIES_MODULE = {
   id: 'universities',
-  title: 'Universidades',
-  description: 'Administra universidades, facultades, carreras, ciclos y asignaturas académicas.',
+  title: 'Estructura académica',
+  description: 'Organiza universidades, facultades, carreras, ciclos y asignaturas. La gestión de estudiantes y paralelos está en Gestión académica.',
 };
 
 export function UniversitiesPage({ activeModuleId, route }) {

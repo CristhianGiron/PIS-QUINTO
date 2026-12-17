@@ -37,7 +37,7 @@ import { fetchAllPages } from '../../../utils/pagination';
  */
 import { useInstitutionalContext } from '../../../contexts/InstitutionalContext';
 import { useEffect, useState } from 'react';
-import { Pencil, Plus, RefreshCw, Save, Trash2, Zap } from 'lucide-react';
+import { BookOpen, Pencil, Plus, RefreshCw, Save, Trash2, Zap } from 'lucide-react';
 import { apiRequest, unwrapPage } from '../../../api/client';
 import { useAuth } from '../../auth/context/AuthContext';
 import { Alert } from '../../../components/ui/Alert';
@@ -52,7 +52,7 @@ import { SectionCard } from '../../../components/ui/SectionCard';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { filterInactiveForNonAdmin } from '../../../utils/visibility';
 
-export function ResourceCrud({ resource }) {
+export function ResourceCrud({ resource, createDisabled = false, createDisabledReason = '' }) {
   const { roles, token } = useAuth();
   const confirm = useConfirm();
   const defaults = useInstitutionalContext();
@@ -123,6 +123,7 @@ export function ResourceCrud({ resource }) {
    * startCreate - Limpia el formulario para crear un nuevo registro
    */
   function startCreate() {
+    if (createDisabled) return;
     resetForm();
     setActiveView('form');
   }
@@ -176,6 +177,10 @@ export function ResourceCrud({ resource }) {
   async function handleSubmit(event) {
     event.preventDefault();
     if (!canManage) return;
+    if (createDisabled && !selectedId) {
+      setError(createDisabledReason || 'Crea primero un paralelo para este grado.');
+      return;
+    }
     setSaving(true);
     setError('');
     setMessage('');
@@ -249,28 +254,36 @@ export function ResourceCrud({ resource }) {
           ? (row) => <StatusBadge status={row[column.key]} />
           : column.render,
     })),
-    ...(resource.openRecord ? [{ key: 'open', header: 'Explorar', render: row => <SecondaryButton onClick={() => resource.openRecord(row)}>Abrir {row.name}</SecondaryButton> }] : []),
-    ...(canManage ? [{
+    ...(canManage || resource.openRecord ? [{
       key: 'actions',
       header: 'Acciones',
       render: (row) => (
         <ActionMenu
           actions={[
-            {
+            ...(resource.openRecord ? [{
+              key: 'open',
+              label: ({ faculties: 'Abrir carreras', careers: 'Abrir ciclos', 'academic-cycles': 'Abrir paralelos', 'grade-parallels': 'Ver asignaturas' })[resource.id] || resource.openLabel || 'Abrir',
+              icon: BookOpen,
+              section: 'consult',
+              onClick: () => resource.openRecord(row),
+            }] : []),
+            ...(canManage ? [{
               key: 'edit',
               label: 'Editar',
               icon: Pencil,
+              section: 'manage',
               onClick: () => startEdit(row),
-            },
-            ...(resource.actions || [])
+            }] : []),
+            ...(canManage ? (resource.actions || [])
               .filter((action) => !action.visibleWhen || action.visibleWhen(row))
               .map((action) => ({
                 key: `action-${action.label}`,
                 label: action.label,
                 icon: action.icon || Zap,
+                section: 'manage',
                 disabled: saving,
                 onClick: () => runAction(action, row),
-              })),
+              })) : []),
           ]}
         />
       ),
@@ -288,7 +301,8 @@ export function ResourceCrud({ resource }) {
           <DataTable
             toolbarActions={(
           <ActionBar>
-            {canManage && <PrimaryButton icon={Plus} onClick={startCreate} type="button">Agregar</PrimaryButton>}
+            {canManage && <PrimaryButton disabled={createDisabled} disabledReason={createDisabledReason} icon={Plus} onClick={startCreate} type="button">Agregar</PrimaryButton>}
+            {canManage && createDisabled && <span className="text-sm text-muted">{createDisabledReason}</span>}
             <SecondaryButton icon={RefreshCw} loading={loading} onClick={loadRows} type="button">
               Actualizar
             </SecondaryButton>
@@ -312,7 +326,7 @@ export function ResourceCrud({ resource }) {
       >
         <form className="space-y-4" onSubmit={handleSubmit}>
           {error && <Alert tone="error">{error}</Alert>}
-          {resource.fields.filter(field => !(field.name in (resource.fixedValues || {}))).map((field) => (
+          {resource.fields.filter(field => !field.hidden && !(field.name in (resource.fixedValues || {}))).map((field) => (
             <Field key={field.name} label={field.label} name={field.name}>
               <ResourceInput
                 disabled={isFieldDisabled(resource, form, field)}

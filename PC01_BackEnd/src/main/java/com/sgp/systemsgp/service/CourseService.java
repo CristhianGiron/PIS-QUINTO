@@ -318,11 +318,17 @@ public class CourseService {
         Account manager = getAccount(username);
         Course course = getCourse(courseId);
         validateCourseManagerCanManage(course, manager);
-        Account tutor = getAccount(accountId);
+        if (!course.isActive()) {
+            throw new BadRequestException("El curso está inactivo y se conserva como historial. Asigna al tutor en el curso activo del nuevo periodo.");
+        }
+        Account tutor = accountRepository.findForMembershipUpdate(accountId)
+                .orElseThrow(() -> new NotFoundException("Cuenta de tutor no encontrada"));
 
         validateAssignableAccount(tutor);
         validateRole(tutor, RoleName.ROLE_TUTOR_PRACTICAS);
-        validatePracticeTutor(tutor);
+        validatePracticeTutor(tutor, course);
+
+        ensureTutorHasNoOtherActiveCourse(tutor, course);
 
         course.setPracticeTutor(tutor);
         courseRepository.save(course);
@@ -344,8 +350,27 @@ public class CourseService {
 
         Course course = getCourse(id);
         validateCourseManagerCanManage(course, getAccount(username));
+        if (course.getPracticeTutor() != null) {
+            Account tutor = accountRepository.findForMembershipUpdate(course.getPracticeTutor().getId())
+                    .orElseThrow(() -> new NotFoundException("Cuenta de tutor no encontrada"));
+            ensureTutorHasNoOtherActiveCourse(tutor, course);
+        }
         course.setActive(true);
         courseRepository.save(course);
+    }
+
+    private void ensureTutorHasNoOtherActiveCourse(Account tutor, Course course) {
+        Course otherActiveCourse = courseRepository
+                .findByPracticeTutor_IdAndActiveTrueAndDeletedFalse(tutor.getId())
+                .stream()
+                .filter(assigned -> !assigned.getId().equals(course.getId()))
+                .findFirst()
+                .orElse(null);
+        if (otherActiveCourse != null) {
+            throw new BadRequestException("Este tutor ya tiene asignado el curso activo «"
+                    + otherActiveCourse.getName()
+                    + "». Desactiva ese curso para conservarlo en su historial y poder asignarle otro.");
+        }
     }
 
     @Transactional
@@ -692,11 +717,19 @@ public class CourseService {
         }
     }
 
-    private void validatePracticeTutor(Account tutor) {
+    private void validatePracticeTutor(Account tutor, Course course) {
 
         validateUnlTutorInstitution(
                 tutor,
                 "El tutor de prácticas debe pertenecer a la UNL");
+
+        Career tutorCareer = tutor.getCareer();
+        Career courseCareer = getCourseCareer(course);
+        if (tutorCareer != null && courseCareer != null
+                && !tutorCareer.getId().equals(courseCareer.getId())) {
+            throw new BadRequestException("El tutor seleccionado pertenece a otra carrera. Selecciona un tutor de "
+                    + courseCareer.getName() + ".");
+        }
     }
 
     private void validatePracticeTutorCanManage(

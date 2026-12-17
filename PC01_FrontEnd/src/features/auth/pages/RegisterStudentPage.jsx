@@ -739,7 +739,7 @@ function gradeLabel(row) {
 }
 
 function gradeParallelLabel(row) {
-  return [row.name, row.letter].filter(Boolean).join(" - ") || "Paralelo";
+  return row.letter || "Paralelo";
 }
 
 function buildFacultyRowsFromCycles(cycles) {

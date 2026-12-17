@@ -22,7 +22,7 @@ set -euo pipefail
 root="$HOME/sgp-pc01"
 cd "$root/releases/.$1.upload"
 sha256sum --quiet -c SHA256SUMS
-chmod 600 backend.jar
+chmod 600 backend.war
 mv "$root/releases/.$1.upload" "$root/releases/$1"
 printf 'Versión transferida y SHA-256 verificado: %s\n' "$1"
 REMOTE

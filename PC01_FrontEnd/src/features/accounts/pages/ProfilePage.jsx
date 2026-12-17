@@ -21,12 +21,13 @@ import { apiRequest, toQuery, unwrapPage } from '../../../api/client';
 import { useAuth } from '../../auth/context/AuthContext';
 import { Alert } from '../../../components/ui/Alert';
 import { PrimaryButton } from '../../../components/ui/ActionBar';
-import { Field, FileInput, Input, PasswordInput } from '../../../components/ui/FormControls';
+import { Field, Input, PasswordInput } from '../../../components/ui/FormControls';
 import { Modal } from '../../../components/ui/Modal';
 import { ModuleTab, ModuleTabs } from '../../../components/ui/ModuleTabs';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { SectionCard } from '../../../components/ui/SectionCard';
 import { Avatar } from '../../../components/Avatar';
+import { AvatarImagePicker } from '../../../components/ui/AvatarImagePicker';
 import { formatRole, joinText } from '../../../utils/format';
 
 const visualVariants = ['a', 'b', 'c', 'd', 'e'];
@@ -145,6 +146,7 @@ export function ProfilePage() {
         body: formData,
       });
       await refreshProfile();
+      setProfileFile(null);
       setActiveView('summary');
       setMessage('Perfil actualizado');
     } catch (requestError) {
@@ -294,13 +296,7 @@ export function ProfilePage() {
                 }
               />
             </Field>
-            <Field className="sm:col-span-2" label="Imagen">
-              <FileInput
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(event) => setProfileFile(event.target.files?.[0] || null)}
-              />
-            </Field>
+            <div className="sm:col-span-2"><AvatarImagePicker file={profileFile} onChange={setProfileFile} /></div>
             <div className="sm:col-span-2">
               <PrimaryButton icon={Save} loading={saving} type="submit">Guardar perfil</PrimaryButton>
             </div>

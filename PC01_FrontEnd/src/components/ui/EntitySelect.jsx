@@ -16,6 +16,7 @@ import { apiRequest, isAccessDeniedError, unwrapPage } from '../../api/client';
 import { useAuth } from '../../features/auth/context/AuthContext';
 import { joinText } from '../../utils/format';
 import { filterInactiveForNonAdmin } from '../../utils/visibility';
+import { setHashRoute } from '../../utils/routes';
 
 import { SearchableSelect } from './SearchableSelect';
 import { fieldClass } from './FormControls';
@@ -53,6 +54,7 @@ export function EntitySelect({
     () => filterInactiveForNonAdmin(filteredRows, roles),
     [roles, filteredRows]
   );
+  const emptyDestination = emptyCatalogDestination(path, placeholder);
 
   useEffect(() => {
     let active = true;
@@ -105,11 +107,38 @@ export function EntitySelect({
       placeholder={error || (loading ? 'Cargando registros...' : placeholder)} searchPlaceholder={searchPlaceholder}
       disabled={disabled || loading || Boolean(error)} required={required} emptyText={emptyText}
       aria-label={placeholder} aria-labelledby={labelledBy} aria-describedby={describedBy} aria-invalid={invalid} />
-    {!disabled && !loading && !error && !visibleRows.length && <p className="text-xs text-body">{emptyText}</p>}
+    {!disabled && !loading && !error && !visibleRows.length && <div className="grid gap-1">
+      <p className="text-xs text-body">{emptyText}</p>
+      {emptyDestination && roles.includes('ROLE_ADMIN') && <button
+        className="w-fit text-left text-xs font-semibold text-primary hover:underline"
+        onClick={() => setHashRoute(emptyDestination.route)}
+        type="button"
+      >{emptyDestination.label}</button>}
+      {emptyDestination && !roles.includes('ROLE_ADMIN') && <p className="text-xs text-body">Solicita al administrador que registre primero este dato.</p>}
+    </div>}
   </div>;
 }
 
 EntitySelect.fieldControl = true;
+
+function emptyCatalogDestination(path, placeholder = '') {
+  const source = String(path || '').split('?')[0];
+  if (source === '/api/institutions') {
+    return /universidad/i.test(placeholder)
+      ? { route: 'universities/universities', label: 'Ir a registrar universidades' }
+      : { route: 'institutions/institutions', label: 'Ir a registrar instituciones' };
+  }
+  const destinations = {
+    '/api/faculties': ['universities/faculties', 'Ir a registrar facultades'],
+    '/api/careers': ['universities/careers', 'Ir a registrar carreras'],
+    '/api/academic-cycles': ['universities/academic-cycles', 'Ir a registrar ciclos académicos'],
+    '/api/grades': ['institutions/grades', 'Ir a registrar grados'],
+    '/api/grade-parallels': ['institutions/grade-parallels', 'Ir a registrar paralelos'],
+    '/api/locations/provinces': ['locations', 'Ir a registrar provincias'],
+  };
+  const destination = destinations[source];
+  return destination ? { route: destination[0], label: destination[1] } : null;
+}
 
 export function defaultOptionLabel(row) {
   if (!row) {

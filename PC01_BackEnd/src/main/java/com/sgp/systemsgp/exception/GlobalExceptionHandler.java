@@ -33,6 +33,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 
 import org.springframework.web.bind.annotation.*;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -252,13 +253,21 @@ public class GlobalExceptionHandler {
         @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
 
         public ErrorResponse handleException(
-                        Exception ex) {
+                        Exception ex,
+                        HttpServletRequest request) {
 
-                log.error("No se pudo completar la solicitud", ex);
-                return build(
-                                500,
-                                "Error interno del servidor",
-                                "No pudimos completar la solicitud. Inténtalo de nuevo en unos momentos. Si el problema continúa, comunícalo a administración.");
+                String referenceId = java.util.UUID.randomUUID().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
+                log.error("No se pudo completar {} {}. Código de referencia: {}",
+                                request.getMethod(), request.getRequestURI(), referenceId, ex);
+                return ErrorResponse.builder()
+                                .status(500)
+                                .error("Error interno del servidor")
+                                .message("No pudimos completar la solicitud. No se guardaron los cambios. Código de referencia: "
+                                                + referenceId
+                                                + ". Si los datos son correctos, comparte este código con administración para revisar la causa.")
+                                .referenceId(referenceId)
+                                .timestamp(LocalDateTime.now())
+                                .build();
         }
 
         /*

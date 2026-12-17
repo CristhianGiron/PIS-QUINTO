@@ -27,11 +27,12 @@ import { PageHeader } from '../../../components/ui/PageHeader';
 import { SectionCard } from '../../../components/ui/SectionCard';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { PracticeStatusBadge } from '../components/PracticeStatusBadge';
+import { StudentDetails } from '../../accounts/components/StudentDetails';
 import { useConfirm } from '../../../components/ui/ConfirmDialog';
 import { formatDateTime } from '../../../utils/format';
 
 export function PracticeArchivePage() {
-  const { token, roles } = useAuth();
+  const { token, roles, profile } = useAuth();
   const confirm = useConfirm();
   const canComplete = roles.includes('ROLE_DIRECTOR_PRACTICAS');
   const canArchive = roles.includes('ROLE_ADMIN');
@@ -39,20 +40,14 @@ export function PracticeArchivePage() {
   const canManagePractices = roles.some((role) =>
     ['ROLE_ADMIN', 'ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS', 'ROLE_TUTOR_INSTITUCIONAL'].includes(role)
   );
+  const careerScoped = !canArchive && roles.some((role) => ['ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS'].includes(role)) && Boolean(profile?.careerId);
+  const fixedScopeFilterKeys = careerScoped ? ['query', 'faculty', 'career'] : ['query'];
   const hideStudentColumn = isStudent && !canManagePractices;
   const [practices, setPractices] = useState([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const [filters, setFilters] = useState({
-    query: '',
-    faculty: '',
-    career: '',
-    academicCycle: '',
-    course: '',
-    status: '',
-    archived: '',
-  });
+  const [filters, setFilters] = useState(() => emptyFilters(profile, careerScoped));
   const [groupBy, setGroupBy] = useState('academicCycle');
 
   const loadPractices = useCallback(async () => {
@@ -162,7 +157,7 @@ export function PracticeArchivePage() {
 
     { key: 'practiceName', header: 'Práctica', render: row => row.practiceName || row.courseName || '-' },
     { key: 'courseName', header: 'Paralelo', render: row => row.courseName || '-' },
-    !hideStudentColumn && { key: 'studentFullName', header: 'Estudiante', render: (row) => row.studentFullName || row.student || '-' },
+    !hideStudentColumn && { key: 'studentFullName', header: 'Estudiante', render: (row) => row.studentFullName || row.studentEmail || 'Estudiante' },
     { key: 'groupName', header: 'Grupo', render: (row) => row.groupName || '-' },
     { key: 'practiceTutor', secondary: true, header: 'Tutor de prácticas', render: (row) => row.practiceTutor || '-' },
     { key: 'institutionalTutor', secondary: true, header: 'Tutor institucional', render: (row) => row.institutionalTutor || '-' },
@@ -196,7 +191,7 @@ export function PracticeArchivePage() {
                 {
                   title: 'Concluir práctica',
                   description: 'La práctica quedará marcada como concluida y luego podrá archivarse.',
-                  details: row.studentFullName || row.student || row.courseName,
+                  details: row.studentFullName || row.studentEmail || row.courseName,
                   confirmLabel: 'Concluir',
                   tone: 'warning',
                 },
@@ -216,7 +211,7 @@ export function PracticeArchivePage() {
                 {
                   title: 'Archivar práctica',
                   description: 'La práctica se moverá al archivo histórico sin perder sus documentos ni registros.',
-                  details: row.studentFullName || row.student || row.courseName,
+                  details: row.studentFullName || row.studentEmail || row.courseName,
                   confirmLabel: 'Archivar',
                   tone: 'warning',
                 },
@@ -236,7 +231,7 @@ export function PracticeArchivePage() {
                 {
                   title: 'Desarchivar práctica',
                   description: 'La práctica volverá a la lista activa de prácticas concluidas.',
-                  details: row.studentFullName || row.student || row.courseName,
+                  details: row.studentFullName || row.studentEmail || row.courseName,
                   confirmLabel: 'Desarchivar',
                   tone: 'warning',
                 },
@@ -261,7 +256,7 @@ export function PracticeArchivePage() {
                 {
                   title: 'Reabrir práctica',
                   description: 'La práctica volverá a estar aprobada si el paralelo y el grupo están disponibles y hay cupo. Puedes mantener prácticas en otros paralelos asignados.',
-                  details: row.studentFullName || row.student || row.courseName,
+                  details: row.studentFullName || row.studentEmail || row.courseName,
                   confirmLabel: 'Reabrir',
                   tone: 'warning',
                 },
@@ -442,14 +437,14 @@ export function PracticeArchivePage() {
         )}
 
         <FilterPanel
-          activeCount={countActiveFilters(filters, ['query'])}
+          activeCount={countActiveFilters(filters, fixedScopeFilterKeys)}
           action={
             <SecondaryButton className="!w-auto" icon={RefreshCw} loading={loading} onClick={loadPractices} type="button">
               Actualizar
             </SecondaryButton>
           }
-          hasActiveFilters={countActiveFilters(filters) > 0}
-          onClear={() => setFilters(emptyFilters())}
+          hasActiveFilters={countActiveFilters(filters, fixedScopeFilterKeys) > 0}
+          onClear={() => setFilters(emptyFilters(profile, careerScoped))}
           search={(
             <Field label="Buscar">
               <Input
@@ -465,7 +460,7 @@ export function PracticeArchivePage() {
             : `${filteredPractices.length} de ${practices.length} resultados`}
           title="Filtrar prácticas"
         >
-          <Field label="Facultad">
+          {!careerScoped && <Field label="Facultad">
             <Select
               value={filters.faculty}
               onChange={(event) =>
@@ -483,8 +478,8 @@ export function PracticeArchivePage() {
                 <option key={option.value} value={option.value}>{option.label}</option>
               ))}
             </Select>
-          </Field>
-          <Field label="Carrera">
+          </Field>}
+          {!careerScoped && <Field label="Carrera">
             <Select
               disabled={!filterOptions.careers.length}
               value={filters.career}
@@ -502,7 +497,7 @@ export function PracticeArchivePage() {
                 <option key={option.value} value={option.value}>{option.label}</option>
               ))}
             </Select>
-          </Field>
+          </Field>}
           <Field label="Ciclo">
             <Select
               disabled={!filterOptions.academicCycles.length}
@@ -569,6 +564,9 @@ export function PracticeArchivePage() {
               columns={columns}
               loading={loading}
               rows={filteredPractices.slice().sort(comparePractices)}
+              detailsTitle="Ficha del estudiante"
+              detailsDescription="Datos principales de contacto, pertenencia y práctica."
+              renderDetails={row => <StudentDetails student={row} />}
             />
           )}
         </div>
@@ -774,11 +772,11 @@ function buildSummary(practices) {
   );
 }
 
-function emptyFilters() {
+function emptyFilters(profile, careerScoped) {
   return {
     query: '',
-    faculty: '',
-    career: '',
+    faculty: careerScoped && profile?.facultyId ? String(profile.facultyId) : '',
+    career: careerScoped && profile?.careerId ? String(profile.careerId) : '',
     academicCycle: '',
     course: '',
     status: '',

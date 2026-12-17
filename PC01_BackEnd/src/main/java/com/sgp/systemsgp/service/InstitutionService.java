@@ -811,6 +811,12 @@ private InstitutionResponse mapToResponse(
             .agreementActive(
                     institution.isAgreementActive())
 
+            .hasAgreementDocument(institution.getAgreementDocumentSize() != null && institution.getAgreementDocumentSize() > 0)
+
+            .agreementDocumentFilename(institution.getAgreementDocumentFilename())
+
+            .agreementDocumentSize(institution.getAgreementDocumentSize())
+
             .acceptsInterns(
                     institution.isAcceptsInterns())
 

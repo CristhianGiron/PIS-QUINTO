@@ -27,6 +27,8 @@ public class ErrorResponse {
 
     private String message;
 
+    private String referenceId;
+
     private java.util.Map<String, String> fieldErrors;
 
     private LocalDateTime timestamp;

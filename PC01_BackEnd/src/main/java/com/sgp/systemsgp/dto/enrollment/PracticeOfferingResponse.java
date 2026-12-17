@@ -13,4 +13,5 @@
 package com.sgp.systemsgp.dto.enrollment;
 import java.time.LocalDateTime;
 public record PracticeOfferingResponse(Long id, Long courseId, String name, Integer capacity,
-        LocalDateTime startDate, LocalDateTime endDate, boolean enrollmentOpen, long assignedStudents) {}
+        LocalDateTime startDate, LocalDateTime endDate, boolean enrollmentOpen, long assignedStudents,
+        String coverImageUrl) {}

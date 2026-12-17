@@ -14,4 +14,4 @@ package com.sgp.systemsgp.dto.course;
 
 import java.time.LocalDateTime;
 
-public record CourseStudentResponse(Long id,String username,String names,String lastNames,boolean active,LocalDateTime assignedAt) {}
+public record CourseStudentResponse(Long id,String username,String names,String lastNames,String institutionalEmail,String cedula,String phone,String address,boolean active,LocalDateTime assignedAt,String profileImageUrl) {}

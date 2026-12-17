@@ -9,4 +9,4 @@ SPRING_DATASOURCE_PASSWORD=$(< "$CREDENTIALS_DIRECTORY/db-password")
 JWT_SECRET=$(< "$CREDENTIALS_DIRECTORY/jwt-secret")
 [[ -n "$SPRING_DATASOURCE_PASSWORD" && ${#JWT_SECRET} -ge 32 ]] || exit 1
 export SPRING_PROFILES_ACTIVE=loxasmart
-exec java -jar "$HOME/sgp-pc01/current/backend.jar"
+exec java -jar "$HOME/sgp-pc01/current/backend.war"

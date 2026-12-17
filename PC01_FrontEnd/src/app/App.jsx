@@ -12,6 +12,7 @@
 
 import { StaffHomePage } from '../features/dashboard/pages/StaffHomePage';
 import { InstitutionWorkPage } from '../features/institutions/pages/InstitutionWorkPage';
+import { MyInstitutionProfilePage } from '../features/institutions/pages/MyInstitutionProfilePage';
 import { PracticeWorkspacePage } from '../features/practices/pages/PracticeWorkspacePage';
 /**
  * APP.JS - Componente Raíz de la Aplicación
@@ -59,6 +60,10 @@ import { Skeleton } from "../components/ui/Skeleton";
 import { getBaseRoute, getNestedRoute, useHashRoute } from "../utils/routes";
 import AccessibilityWidget from "../components/accessibility/AccessibilityWidget";
 import { useButtonTooltips } from "../hooks/useButtonTooltips";
+import { WorkflowCard } from "../components/ui/WorkflowCard";
+import { setHashRoute } from "../utils/routes";
+import { BookOpenCheck, GraduationCap } from 'lucide-react';
+import { PageHeader } from '../components/ui/PageHeader';
 
 /**
  * Mapeo de rutas a componentes
@@ -68,6 +73,7 @@ import { useButtonTooltips } from "../hooks/useButtonTooltips";
  */
 const PAGES = {
   dashboard: StaffHomePage,
+  'my-institution-profile': MyInstitutionProfilePage,
   "institution-work": InstitutionWorkPage,
   practices: PracticeWorkspacePage,
   overview: DashboardPage,
@@ -99,7 +105,7 @@ export function AppShell() {
   const route = useHashRoute();
   const baseRoute = getBaseRoute(route);
   const nestedRoute = getNestedRoute(route);
-  const { token, roles, loadingProfile, profileError, profile, refreshProfile } = useAuth();
+  const { token, roles, activeRole, needsPracticeRoleMode, setActiveRole, loadingProfile, profileError, profile, refreshProfile } = useAuth();
 
   // Si no hay token, mostrar páginas públicas (login, registro)
   if (!token) {
@@ -123,6 +129,18 @@ export function AppShell() {
 
   if (!loadingProfile && profile?.passwordChangeRequired) {
     return <ForcePasswordChangePage />;
+  }
+
+  if (needsPracticeRoleMode && !activeRole) {
+    return <AppLayout route="dashboard">
+      <section className="mx-auto grid w-full max-w-5xl gap-5 py-8">
+        <PageHeader title="¿Cómo quieres trabajar hoy?" description="Tu cuenta tiene dos responsabilidades. Elige el espacio que necesitas; puedes cambiarlo desde el menú de tu cuenta." />
+        <div className="grid gap-4 md:grid-cols-2">
+          <WorkflowCard title="Dirección de prácticas" description="Consulta y coordina todas las prácticas de tu carrera, revisa pendientes y administra sus paralelos." Icon={GraduationCap} area="academic" onClick={() => { setActiveRole('ROLE_DIRECTOR_PRACTICAS'); setHashRoute('dashboard'); }} />
+          <WorkflowCard title="Tutoría de prácticas" description="Entra a los cursos y paralelos que tienes asignados como tutor de prácticas." Icon={BookOpenCheck} area="practice" onClick={() => { setActiveRole('ROLE_TUTOR_PRACTICAS'); setHashRoute('dashboard'); }} />
+        </div>
+      </section>
+    </AppLayout>;
   }
 
   if (baseRoute === "evidence-viewer") {

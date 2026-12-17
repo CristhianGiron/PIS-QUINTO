@@ -17,12 +17,13 @@ import { usePracticeRequest, usePracticeWorkspace } from '../../practices/contex
 import { workflowCopy } from '../../../config/roleExperience';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Download, ImagePlus, Maximize2, RefreshCw, Trash2, X } from 'lucide-react';
+import { Download, FileText, ImagePlus, Maximize2, RefreshCw, Trash2, X } from 'lucide-react';
 import { apiBlob, unwrapPage } from '../../../api/client';
 import { useAuth } from '../../auth/context/AuthContext';
 import { Alert } from '../../../components/ui/Alert';
 import { ActionBar, PrimaryButton, SecondaryButton } from '../../../components/ui/ActionBar';
 import { ActionMenu } from '../../../components/ui/ActionMenu';
+import { DataTable } from '../../../components/ui/DataTable';
 import { useConfirm } from '../../../components/ui/ConfirmDialog';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { FilterPanel } from '../../../components/ui/FilterPanel';
@@ -116,6 +117,7 @@ export function PhotosPage() {
       isStudent && 'mine',
       isStudent && 'upload',
       canReview && 'review',
+      (isStudent || canReview) && 'attachments',
     ].filter(Boolean);
 
     if (availableViews.length && !availableViews.includes(activeView)) {
@@ -239,6 +241,14 @@ export function PhotosPage() {
     }),
     [reviewPhotos]
   );
+  useEffect(() => {
+    setReviewFilters((current) => ({
+      ...current,
+      course: reviewFilterOptions.courses.length > 1 ? current.course : '',
+      student: reviewFilterOptions.students.length > 1 ? current.student : '',
+      enrollment: reviewFilterOptions.enrollments.length > 1 ? current.enrollment : '',
+    }));
+  }, [reviewFilterOptions.courses.length, reviewFilterOptions.students.length, reviewFilterOptions.enrollments.length]);
 
   return (
     <>
@@ -361,6 +371,10 @@ export function PhotosPage() {
           onOpen={setFullscreenPhoto}
         />
       )}
+      {(isStudent || canReview) && activeView === 'attachments' && <PracticeAttachmentsPanel
+        apiRequest={apiRequest} workspace={workspace} token={token} isStudent={isStudent} canReview={canReview}
+        operational={!workspace || (workspace.status === 'APPROVED' && !workspace.archived && workspace.courseActive !== false)}
+      />}
       {fullscreenPhoto && (
         <PhotoFullscreen photo={fullscreenPhoto} token={token} onClose={() => setFullscreenPhoto(null)} />
       )}
@@ -376,6 +390,7 @@ function PhotoViewTabs({ canUpload = true, activeView, canReview, isStudent, onC
           isStudent && ['mine', 'Mis evidencias'],
           isStudent && canUpload && ['upload', 'Subir evidencia'],
           canReview && ['review', 'Por revisar'],
+          (isStudent || canReview) && ['attachments', 'Anexos PDF'],
         ]
           .filter(Boolean)
           .map(([id, label]) => (
@@ -386,6 +401,59 @@ function PhotoViewTabs({ canUpload = true, activeView, canReview, isStudent, onC
       </ModuleTabs>
     </nav>
   );
+}
+
+function PracticeAttachmentsPanel({ apiRequest, workspace, token, isStudent, canReview, operational }) {
+  const [rows, setRows] = useState([]);
+  const [enrollments, setEnrollments] = useState([]);
+  const [enrollmentId, setEnrollmentId] = useState(workspace?.id || '');
+  const [file, setFile] = useState(null);
+  const [description, setDescription] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    setError('');
+    try {
+      if (isStudent) {
+        const [items, myEnrollments] = await Promise.all([
+          workspace ? apiRequest(`/api/practice-attachments/enrollment/${workspace.id}`, { token }) : apiRequest('/api/practice-attachments/me', { token }),
+          apiRequest('/api/enrollments/me', { token }),
+        ]);
+        setRows(items); const active = unwrapPage(myEnrollments).filter(isActiveApprovedEnrollment);
+        setEnrollments(active); if (!workspace && !enrollmentId && active.length) setEnrollmentId(String(active[0].id));
+      } else setRows(workspace ? await apiRequest(`/api/practice-attachments/enrollment/${workspace.id}`, { token }) : await apiRequest('/api/practice-attachments/review', { token }));
+    } catch (e) { setError(e.message || 'No se pudieron cargar los anexos.'); }
+  }, [apiRequest, token, isStudent, workspace, enrollmentId]);
+  useEffect(() => { load(); }, [load]);
+  async function upload(event) {
+    event.preventDefault(); if (!file) { setError('Selecciona un archivo PDF.'); return; }
+    const target = workspace?.id || enrollmentId; if (!target) { setError('Selecciona la práctica del anexo.'); return; }
+    setBusy(true); setError('');
+    try {
+      const body = new FormData(); body.append('enrollmentId', target); body.append('file', file); if (description.trim()) body.append('description', description.trim());
+      await apiRequest('/api/practice-attachments', { method: 'POST', token, body }); setFile(null); setDescription(''); event.currentTarget.reset(); await load();
+    } catch (e) { setError(e.message || 'No se pudo subir el PDF.'); } finally { setBusy(false); }
+  }
+  async function download(row) {
+    try { const blob = await apiBlob(row.contentUrl, token); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download=row.originalFilename || 'anexo.pdf'; a.click(); URL.revokeObjectURL(url); }
+    catch (e) { setError(e.message || 'No se pudo descargar el PDF.'); }
+  }
+  return <SectionCard title="Anexos PDF" description="Documentos complementarios de la práctica, separados de las evidencias fotográficas.">
+    {error && <Alert tone="error">{error}</Alert>}
+    {isStudent && operational && <form className="mb-5 grid gap-3 md:grid-cols-2" onSubmit={upload}>
+      {!workspace && enrollments.length > 1 && <Field label="Práctica"><Select value={enrollmentId} onChange={e=>setEnrollmentId(e.target.value)}>{enrollments.map(e=><option key={e.id} value={e.id}>{enrollmentLabel(e)}</option>)}</Select></Field>}
+      <Field label="Documento PDF"><FileInput accept="application/pdf,.pdf" onChange={e=>setFile(e.target.files?.[0]||null)} /></Field>
+      <Field className="md:col-span-2" label="Descripción (opcional)"><Input value={description} onChange={e=>setDescription(e.target.value)} placeholder="Ej.: autorización, guía o material complementario" /></Field>
+      <div><PrimaryButton type="submit" icon={FileText} loading={busy}>Subir anexo PDF</PrimaryButton></div>
+    </form>}
+    {isStudent && !operational && <Alert tone="info">La práctica está en consulta; no se pueden adjuntar archivos nuevos.</Alert>}
+    {!rows.length ? <EmptyState text="Todavía no hay anexos PDF para mostrar." /> : <DataTable columns={[
+      {key:'originalFilename',header:'Documento'}, ...(!isStudent ? [{key:'studentFullName',header:'Estudiante'}] : []),
+      {key:'courseName',header:'Paralelo'}, {key:'description',header:'Descripción',render:r=>r.description||'—'},
+      {key:'uploadedAt',header:'Fecha',render:r=>r.uploadedAt?new Date(r.uploadedAt).toLocaleDateString():'—'},
+      {key:'actions',header:'Acciones',render:r=><SecondaryButton icon={Download} onClick={()=>download(r)}>Descargar</SecondaryButton>},
+    ]} rows={rows} emptyText="Todavía no hay anexos PDF." />}
+  </SectionCard>;
 }
 
 function isActiveApprovedEnrollment(enrollment) {
@@ -455,7 +523,7 @@ function PhotoReviewFilters({ action, filters, leading, options, totalCount, vis
       summary={`${visibleCount} de ${totalCount} fotografias`}
       title="Filtrar fotografias"
     >
-        <Field label="Paralelo">
+        {options.courses.length > 1 && <Field label="Paralelo">
           <Select value={filters.course} onChange={(event) => setFilter('course', event.target.value)}>
             <option value="">Todos</option>
             {options.courses.map((option) => (
@@ -464,8 +532,8 @@ function PhotoReviewFilters({ action, filters, leading, options, totalCount, vis
               </option>
             ))}
           </Select>
-        </Field>
-        <Field label="Estudiante">
+        </Field>}
+        {options.students.length > 1 && <Field label="Estudiante">
           <Select value={filters.student} onChange={(event) => setFilter('student', event.target.value)}>
             <option value="">Todos</option>
             {options.students.map((option) => (
@@ -474,8 +542,8 @@ function PhotoReviewFilters({ action, filters, leading, options, totalCount, vis
               </option>
             ))}
           </Select>
-        </Field>
-        <Field label="Inscripción">
+        </Field>}
+        {options.enrollments.length > 1 && <Field label="Inscripción">
           <Select value={filters.enrollment} onChange={(event) => setFilter('enrollment', event.target.value)}>
             <option value="">Todas</option>
             {options.enrollments.map((option) => (
@@ -484,7 +552,7 @@ function PhotoReviewFilters({ action, filters, leading, options, totalCount, vis
               </option>
             ))}
           </Select>
-        </Field>
+        </Field>}
     </FilterPanel>
   );
 }

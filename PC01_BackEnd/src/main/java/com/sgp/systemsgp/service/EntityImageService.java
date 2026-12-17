@@ -48,10 +48,12 @@ import java.util.Objects;
 public class EntityImageService {
     private final EntityImageRepository images;
     private final CourseRepository courses;
+    private final PracticeOfferingRepository practiceOfferings;
     private final InstitutionRepository institutions;
     private final AccountRepository accounts;
     private final EnrollmentRepository enrollments;
     private final CourseService courseService;
+    private final PracticeOfferingService practiceOfferingService;
     private final InstitutionService institutionService;
     private final PracticeAccessService access;
 
@@ -109,6 +111,37 @@ public class EntityImageService {
         if (previous != null) images.delete(previous);
     }
     @Transactional
+    public void replacePracticeCover(String username, Long id, MultipartFile file) {
+        PracticeOffering practice = managedPractice(username, id);
+        EntityImage image = decode(file);
+        EntityImage previous = practice.getCoverImage();
+        practice.setCoverImage(images.save(image));
+        practiceOfferings.flush();
+        if (previous != null) images.delete(previous);
+    }
+    @Transactional
+    public void removePracticeCover(String username, Long id) {
+        PracticeOffering practice = managedPractice(username, id);
+        EntityImage previous = practice.getCoverImage();
+        practice.setCoverImage(null);
+        practiceOfferings.flush();
+        if (previous != null) images.delete(previous);
+    }
+    public ImageFile practiceCover(String username, Long id) {
+        PracticeOffering practice = practiceOfferings.findById(id).orElseThrow(() -> new NotFoundException("Práctica no encontrada"));
+        Account viewer = accounts.findByUsernameAndDeletedFalse(username).orElseThrow(() -> new NotFoundException("Cuenta no encontrada"));
+        boolean allowed = access.isAdmin(viewer) || access.isDirectorForCourse(practice.getCourse(), viewer)
+                || access.isPracticeTutorForCourse(practice.getCourse(), viewer);
+        if (!allowed) allowed = enrollments.findByCourse_Id(practice.getCourse().getId()).stream()
+                .filter(enrollment -> enrollment.getPractice() != null && Objects.equals(enrollment.getPractice().getId(), id))
+                .anyMatch(enrollment -> access.canViewEnrollment(enrollment, viewer)
+                        || access.hasRole(viewer, RoleName.ROLE_DIRECTORA_INSTITUCION) && viewer.getInstitution() != null
+                        && InstitutionalAssignmentResolver.educationalInstitution(enrollment) != null
+                        && Objects.equals(viewer.getInstitution().getId(), InstitutionalAssignmentResolver.educationalInstitution(enrollment).getId()));
+        if (!allowed) throw new AccessDeniedException("Esta portada no pertenece a una práctica asignada a tu cuenta");
+        return file(practice.getCoverImage());
+    }
+    @Transactional
     public void removeLogo(Long id) {
         Institution institution = institution(id);
         EntityImage previous = institution.getLogoImage();
@@ -140,6 +173,11 @@ public class EntityImageService {
         Account viewer = accounts.findByUsernameAndDeletedFalse(username).orElseThrow(() -> new NotFoundException("Cuenta no encontrada"));
         if (!access.isAdmin(viewer) && !access.isDirectorForCourse(course, viewer)) throw new AccessDeniedException("No puedes cambiar la portada de este paralelo");
         return course;
+    }
+    private PracticeOffering managedPractice(String username, Long id) {
+        PracticeOffering practice = practiceOfferings.findById(id).orElseThrow(() -> new NotFoundException("Práctica no encontrada"));
+        practiceOfferingService.requireManager(username, practice.getCourse().getId());
+        return practice;
     }
     private Course course(Long id) { return courses.findByIdAndDeletedFalse(id).orElseThrow(() -> new NotFoundException("Paralelo no encontrado")); }
     private Institution institution(Long id) { return institutions.findById(id).filter(i -> !i.isDeleted()).orElseThrow(() -> new NotFoundException("Institución no encontrada")); }
@@ -174,6 +212,7 @@ public class EntityImageService {
         } catch (IOException | IllegalArgumentException ex) { throw new BadRequestException("El archivo no contiene una imagen válida."); }
     }
     public static String coverUrl(Course course) { return course.getCoverImage() == null ? null : "/api/courses/" + course.getId() + "/cover?v=" + course.getCoverImage().getId(); }
+    public static String practiceCoverUrl(PracticeOffering practice) { return practice == null || practice.getCoverImage() == null ? null : "/api/practice-offerings/" + practice.getId() + "/cover?v=" + practice.getCoverImage().getId(); }
     public static String logoUrl(Institution institution) { return institution == null || institution.getLogoImage() == null ? null : "/api/institutions/" + institution.getId() + "/logo?v=" + institution.getLogoImage().getId(); }
     public record ImageFile(String contentType, byte[] data) {}
 }

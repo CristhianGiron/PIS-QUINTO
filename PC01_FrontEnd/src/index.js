@@ -17,8 +17,10 @@ import './index.css';
 import App from './app/App';
 import './styles/academic.css';
 import { initializeThemeMode } from './hooks/useThemeMode';
+import { installSessionFormDrafts } from './utils/sessionFormDrafts';
 
 initializeThemeMode();
+installSessionFormDrafts();
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

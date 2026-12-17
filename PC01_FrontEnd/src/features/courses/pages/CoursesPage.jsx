@@ -11,7 +11,7 @@
  */
 
 import { PracticeOfferingsPanel } from '../components/PracticeOfferingsPanel';
-import { CourseRoster } from '../components/CourseRoster';
+import { StudentDetails } from '../../accounts/components/StudentDetails';
 import { practiceCompletionConfirmation } from '../../../utils/practiceCompletion';
 import { fetchAllPages } from '../../../utils/pagination';
 import { EntityImage, EntityImagePicker, entityImagePayload } from '../../../components/ui/EntityImage';
@@ -96,12 +96,13 @@ export function CoursesPage() {
   });
   const [activeView, setActiveView] = useState('courses');
   const [managementModal, setManagementModal] = useState('');
-  const [managementSection, setManagementSection] = useState('practices');
+  const [managementSection, setManagementSection] = useState('enrollments');
   const [editingEnrollment, setEditingEnrollment] = useState(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [hashValue, setHashValue] = useState(() => window.location.hash);
+  const initialPracticeId = getHashParams(hashValue).get('practiceId') || '';
   const pendingEnrollmentsByCourse = useMemo(() => {
     const map = new Map();
     enrollments.forEach((enrollment) => {
@@ -173,6 +174,7 @@ export function CoursesPage() {
     const course = courses.find((item) => String(item.id) === String(targetCourseId));
     setCourseId(targetCourseId);
     setCourseProfileForm(profileFromCourse(course));
+    setManagementSection('enrollments');
 
     if (isStudent) {
       setActiveView(targetView === 'enrollments' ? 'enrollments' : 'courses');
@@ -524,8 +526,7 @@ export function CoursesPage() {
   );
 
   const enrollmentColumns = [
-    { key: 'id', header: 'ID' },
-    !isStudent && { key: 'student', header: 'Estudiante' },
+    !isStudent && { key: 'studentFullName', header: 'Estudiante', render: row => row.studentFullName || row.studentEmail || 'Estudiante' },
     { key: 'practiceName', header: 'Práctica', render: row => row.practiceName || row.courseName || '-' },
     { key: 'courseName', header: 'Paralelo' },
     { key: 'groupName', header: 'Grupo', render: (row) => row.groupName || '-' },
@@ -561,7 +562,7 @@ export function CoursesPage() {
                   courseActionConfirmation({
                     title: 'Aprobar inscripción',
                     description: 'El estudiante quedará aprobado en el paralelo seleccionado.',
-                    details: row.student || row.studentFullName || row.courseName,
+                    details: row.studentFullName || row.studentEmail || row.courseName,
                     confirmLabel: 'Aprobar',
                     tone: 'success',
                   })
@@ -578,7 +579,7 @@ export function CoursesPage() {
                   courseActionConfirmation({
                     title: 'Rechazar inscripción',
                     description: 'La solicitud del estudiante será rechazada.',
-                    details: row.student || row.studentFullName || row.courseName,
+                    details: row.studentFullName || row.studentEmail || row.courseName,
                     confirmLabel: 'Rechazar',
                     tone: 'danger',
                   })
@@ -599,7 +600,7 @@ export function CoursesPage() {
                 courseActionConfirmation({
                   title: 'Concluir práctica',
                   description: 'La práctica pasará al historial como concluida y el estudiante podrá iniciar otra práctica posteriormente.',
-                  details: row.studentFullName || row.student || row.courseName,
+                  details: row.studentFullName || row.studentEmail || row.courseName,
                   confirmLabel: 'Concluir',
                   tone: 'warning',
                 })
@@ -621,7 +622,7 @@ export function CoursesPage() {
                 courseActionConfirmation({
                   title: 'Reabrir práctica',
                   description: 'La práctica volverá a estar aprobada si el paralelo y el grupo están disponibles y hay cupo. Puedes mantener prácticas en otros paralelos asignados.',
-                  details: row.studentFullName || row.student || row.courseName,
+                  details: row.studentFullName || row.studentEmail || row.courseName,
                   confirmLabel: 'Reabrir',
                   tone: 'warning',
                 })
@@ -687,8 +688,8 @@ export function CoursesPage() {
     setCourseProfileForm(profileFromCourse(course));
     const refreshed = await refreshCourseManagement(id);
     if (refreshed) {
-      setManagementSection('practices');
-      setActiveView('manage');
+      setManagementSection('enrollments');
+      setActiveView('enrollments');
     }
   }
 
@@ -699,16 +700,14 @@ export function CoursesPage() {
   const showCourseFilters = activeView === 'courses' || activeView === 'create';
   const inCourseWorkspace = Boolean(courseId && canUseCourse && !showCourseFilters);
   const sections = [
-    ['practices', 'Prácticas'],
-    canManage && ['students', 'Estudiantes'],
+    ['enrollments', 'Inscritos'],
     ['groups', 'Grupos'],
-    ['enrollments', 'Inscripciones'],
     ['settings', 'Configuración'],
   ].filter(Boolean);
-  const courseTabs = inCourseWorkspace ? (
+  const courseTabs = inCourseWorkspace && !initialPracticeId ? (
     <ModuleTabs aria-label="Apartados del paralelo">
       {sections.map(([id, label]) => <ModuleTab key={id}
-        active={id === (activeView === 'enrollments' ? 'enrollments' : managementSection)}
+        active={id === managementSection}
         onClick={() => { setError(''); setMessage(''); setManagementSection(id); setActiveView(id === 'enrollments' ? 'enrollments' : 'manage'); }}>
         {label}
       </ModuleTab>)}
@@ -725,12 +724,12 @@ export function CoursesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Prácticas"
+        eyebrow="Organización académica"
         bannerPlacement={null}
-        title={inCourseWorkspace ? selectedCourse?.name || 'Gestión del paralelo' : isStudent ? 'Paralelos disponibles y mis prácticas' : 'Paralelos y prácticas'}
+        title={inCourseWorkspace ? selectedCourse?.name || 'Gestión del paralelo' : isStudent ? 'Mis prácticas' : 'Organizar paralelos'}
         contentTitle={inCourseWorkspace}
-        action={inCourseWorkspace ? <SecondaryButton icon={ArrowLeft} onClick={() => { setActiveView('courses'); setCourseId(''); setError(''); setMessage(''); setHashRoute('courses'); }}>Volver a paralelos</SecondaryButton> : canManage ? <PrimaryButton icon={Plus} onClick={() => { setCoverFile(null); setError(''); setForm(current => !current.facultyId && !current.careerId ? { ...current, facultyId: defaultCourseForm().facultyId, careerId: defaultCourseForm().careerId } : current); setActiveView('create'); }}>Crear paralelo</PrimaryButton> : null}
-        description={workflowCopy('courses', roles)}
+        action={inCourseWorkspace ? initialPracticeId ? null : <SecondaryButton icon={ArrowLeft} onClick={() => { setActiveView('courses'); setCourseId(''); setError(''); setMessage(''); setHashRoute('courses'); }}>Volver a paralelos</SecondaryButton> : canManage ? <PrimaryButton icon={Plus} onClick={() => { setCoverFile(null); setError(''); setForm(current => !current.facultyId && !current.careerId ? { ...current, facultyId: defaultCourseForm().facultyId, careerId: defaultCourseForm().careerId } : current); setActiveView('create'); }}>Crear paralelo</PrimaryButton> : null}
+        description={initialPracticeId ? 'Inscribe en esta práctica únicamente a estudiantes que ya pertenecen al paralelo.' : workflowCopy('courses', roles)}
         helpText={workflowCopy('courses', roles)}
       />
 
@@ -738,7 +737,7 @@ export function CoursesPage() {
       {message && <Alert tone="success">{message}</Alert>}
       {isStudent && !loading && !error && !courses.length && <Alert tone="info">No hay prácticas abiertas para tus paralelos asignados. Si falta un paralelo que cursas, solicita a dirección que revise tu pertenencia académica.</Alert>}
 
-      {!showCourseFilters && (
+      {!showCourseFilters && !initialPracticeId && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-panel-soft p-2.5 dark:bg-surface-soft">
           {courseTabs}
           <SecondaryButton className="!w-auto" icon={RefreshCw} loading={loading} onClick={loadData} type="button">
@@ -866,13 +865,13 @@ export function CoursesPage() {
           </FilterPanel>
 
           <SectionCard title={isStudent ? 'Paralelos disponibles' : 'Paralelos'}>
-            <DataTable columns={columns} loading={loading} rows={filteredCourses} />
+            <DataTable columns={columns} loading={loading} rows={filteredCourses} emptyText="No hay paralelos para mostrar." />
           </SectionCard>
         </>
       )}
 
       <Modal
-        description="Completa la información básica del paralelo sin salir del listado."
+        description={isAdmin ? 'Completa la información básica del paralelo sin salir del listado.' : `Se creará dentro de ${profile?.career || 'tu carrera asignada'}. Selecciona el ciclo académico correspondiente.`}
         maxWidth="max-w-5xl"
         onClose={() => setActiveView('courses')}
         open={activeView === 'create' && canManage}
@@ -895,24 +894,28 @@ export function CoursesPage() {
                 required
               />
             </Field>
-            <Field label="Facultad">
-              <EntitySelect
-                path={ENTITY_RELATIONS.facultyId.path}
-                placeholder={ENTITY_RELATIONS.facultyId.placeholder}
-                value={form.facultyId}
-                onChange={(value) => setCourseFormField('facultyId', value)}
-              />
-            </Field>
-            <Field label="Carrera">
-              <EntitySelect
-                disabled={!form.facultyId}
-                path={ENTITY_RELATIONS.careerId.path}
-                placeholder={form.facultyId ? ENTITY_RELATIONS.careerId.placeholder : 'Selecciona primero una facultad'}
-                value={form.careerId}
-                rowFilter={(row) => hasMatchingId(row.facultyId, form.facultyId)}
-                onChange={(value) => setCourseFormField('careerId', value)}
-              />
-            </Field>
+            {isAdmin ? <>
+              <Field label="Facultad">
+                <EntitySelect
+                  path={ENTITY_RELATIONS.facultyId.path}
+                  placeholder={ENTITY_RELATIONS.facultyId.placeholder}
+                  value={form.facultyId}
+                  onChange={(value) => setCourseFormField('facultyId', value)}
+                />
+              </Field>
+              <Field label="Carrera">
+                <EntitySelect
+                  disabled={!form.facultyId}
+                  path={ENTITY_RELATIONS.careerId.path}
+                  placeholder={form.facultyId ? ENTITY_RELATIONS.careerId.placeholder : 'Selecciona primero una facultad'}
+                  value={form.careerId}
+                  rowFilter={(row) => hasMatchingId(row.facultyId, form.facultyId)}
+                  onChange={(value) => setCourseFormField('careerId', value)}
+                />
+              </Field>
+            </> : <div className="md:col-span-2 rounded-lg border border-line bg-surface-soft px-3 py-3 text-sm text-body">
+              Carrera asignada: <strong className="text-heading">{profile?.career || 'No hay una carrera vinculada a tu cuenta'}</strong>
+            </div>}
             <Field label="Ciclo académico">
               <EntitySelect
                 disabled={!form.careerId}
@@ -951,10 +954,11 @@ export function CoursesPage() {
           </form>
       </Modal>
 
-      {activeView === 'manage' && canUseCourse && courseId && managementSection === 'practices' &&
-        <PracticeOfferingsPanel key={`practices-${courseId}`} courseId={courseId} canCreate={canManage} onAssigned={() => refreshCourseManagement(courseId)} />}
-      {activeView === 'manage' && canManage && courseId && managementSection === 'students' &&
-        <CourseRoster key={courseId} courseId={courseId} courseName={selectedCourse?.name} />}
+      {((activeView === 'manage' && canUseCourse && managementSection === 'enrollments') || activeView === 'enrollments') && initialPracticeId &&
+        <PracticeOfferingsPanel key={`practice-${courseId}-${initialPracticeId}`} courseId={courseId} initialPracticeId={initialPracticeId} onAssigned={() => refreshCourseManagement(courseId)} />}
+      {((activeView === 'manage' && canUseCourse && managementSection === 'enrollments') || activeView === 'enrollments') && !initialPracticeId && <SectionCard title={selectedCourse ? `Inscritos · ${selectedCourse.name}` : 'Inscritos'}>
+        <DataTable columns={enrollmentColumns} contextColumns={!isStudent && courseId && selectedCourse ? ['courseName'] : []} ownRecords={isStudent} enableFilters={!isStudent} loading={loading} rows={enrollments} emptyText="Todavía no hay estudiantes inscritos en este paralelo." detailsTitle="Ficha del estudiante" detailsDescription="Datos principales de contacto, pertenencia y práctica." renderDetails={row => <StudentDetails student={row} />} />
+      </SectionCard>}
       {activeView === 'manage' && canUseCourse && managementSection === 'groups' && (
         <SectionCard title="Grupos del paralelo" action={canManageGroups && <PrimaryButton icon={Plus} disabled={loading} onClick={() => openManagement('group')}>Crear grupo</PrimaryButton>}>
           <DataTable columns={[...groupColumns, ...(canManageGroups ? [{ key: 'actions', header: 'Acciones', render: row => <ActionMenu actions={[
@@ -989,7 +993,16 @@ export function CoursesPage() {
       <Modal open={managementModal === 'practiceTutor' && canManage} onClose={closeManagement} title="Asignar tutor de prácticas" maxWidth="max-w-xl">
         {error && <Alert tone="error">{error}</Alert>}
         <form className="space-y-4" onSubmit={async event => { event.preventDefault(); if (await runCourseAction(`/api/courses/${courseId}/practice-tutor/${accountId}`, 'PATCH', courseActionConfirmation({ title: 'Asignar tutor de prácticas', details: selectedCourse?.name }))) setManagementModal(''); }}>
-          <Field label="Tutor de prácticas"><EntitySelect path="/api/account/search?role=ROLE_TUTOR_PRACTICAS&page=0&size=100" placeholder="Seleccionar tutor de prácticas" value={accountId} onChange={setAccountId} /></Field>
+          <Field label="Tutor de prácticas">
+            <EntitySelect
+              path="/api/account/search?role=ROLE_TUTOR_PRACTICAS&page=0&size=100"
+              placeholder="Seleccionar tutor de prácticas"
+              value={accountId}
+              rowFilter={(row) => !selectedCourse?.careerId || !row.careerId || hasMatchingId(row.careerId, selectedCourse.careerId)}
+              onChange={setAccountId}
+            />
+            <p className="mt-1 text-xs text-body">La asignación se hace por curso. Para mover al tutor a otro curso, desactiva primero el curso anterior; conservará esa asignación en el historial.</p>
+          </Field>
           <PrimaryButton type="submit" disabled={loading || !accountId}>Asignar tutor</PrimaryButton>
         </form>
       </Modal>
@@ -1153,11 +1166,6 @@ export function CoursesPage() {
       </div>;
         })()}
       </Modal>
-      {activeView === 'enrollments' && (
-      <SectionCard title={isStudent ? 'Mis inscripciones' : selectedCourse ? `Inscripciones de ${selectedCourse.name}` : 'Inscripciones'}>
-        <DataTable columns={enrollmentColumns} contextColumns={!isStudent && courseId && selectedCourse ? ['courseName'] : []} ownRecords={isStudent} enableFilters={!isStudent} loading={loading} rows={enrollments} />
-      </SectionCard>
-      )}
     </>
   );
 }

@@ -58,6 +58,15 @@ public class EntityImageController {
     @DeleteMapping("/api/courses/{id}/cover")
     @PreAuthorize("hasAnyRole('ADMIN','DIRECTOR_PRACTICAS')")
     public void removeCover(Authentication authentication, @PathVariable Long id) { images.removeCover(authentication.getName(), id); }
+    @PutMapping(value = "/api/practice-offerings/{id}/cover", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN','DIRECTOR_PRACTICAS','TUTOR_PRACTICAS')")
+    public void replacePracticeCover(Authentication authentication, @PathVariable Long id, @RequestPart("image") MultipartFile image) { images.replacePracticeCover(authentication.getName(), id, image); }
+    @DeleteMapping("/api/practice-offerings/{id}/cover")
+    @PreAuthorize("hasAnyRole('ADMIN','DIRECTOR_PRACTICAS','TUTOR_PRACTICAS')")
+    public void removePracticeCover(Authentication authentication, @PathVariable Long id) { images.removePracticeCover(authentication.getName(), id); }
+    @GetMapping("/api/practice-offerings/{id}/cover")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<byte[]> practiceCover(Authentication authentication, @PathVariable Long id) { return response(images.practiceCover(authentication.getName(), id)); }
     @DeleteMapping("/api/institutions/{id}/logo")
     @PreAuthorize("@institutionCatalogAccess.canManage(authentication.name, #id)")
     public void removeLogo(@PathVariable Long id) { images.removeLogo(id); }

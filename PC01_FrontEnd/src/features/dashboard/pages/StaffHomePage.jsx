@@ -10,7 +10,7 @@
  * @nota          Presenta los accesos a las tareas del personal autorizado según su rol.
  */
 
-import { UsersRound, GraduationCap, University, Building2, UserCog, Archive, ClipboardCheck } from 'lucide-react';
+import { UsersRound, University, Building2, UserCog, Archive, ClipboardCheck } from 'lucide-react';
 import { useAuth } from '../../auth/context/AuthContext';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { SectionCard } from '../../../components/ui/SectionCard';
@@ -20,7 +20,7 @@ import { setHashRoute } from '../../../utils/routes';
 import { PracticeWorkspacePage } from '../../practices/pages/PracticeWorkspacePage';
 import { InstitutionWorkPage } from '../../institutions/pages/InstitutionWorkPage';
 
-const TASK_ICONS = { practices: UsersRound, courses: GraduationCap, universities: University, institutions: Building2, accounts: UserCog, 'practice-archive': Archive, overview: ClipboardCheck };
+const TASK_ICONS = { practices: UsersRound, universities: University, institutions: Building2, accounts: UserCog, 'practice-archive': Archive, overview: ClipboardCheck };
 
 export function StaffHomePage(props) {
   const { roles } = useAuth();
@@ -32,13 +32,12 @@ export function StaffHomePage(props) {
     return roles.includes('ROLE_DIRECTORA_INSTITUCION') ? <InstitutionWorkPage {...props} /> : <PracticeWorkspacePage {...props} />;
   }
   const tasks = [
-    { title: institutional && !admin && !director && !tutor ? 'Mis estudiantes asignados' : 'Paralelos y estudiantes', description: 'Selecciona un paralelo y abre la práctica del estudiante que necesitas atender.', route: 'practices' },
-    ...((admin || director || tutor) ? [{ title: 'Gestionar paralelos y grupos', description: 'Abre un paralelo para gestionar sus inscripciones y asignaciones.', route: 'courses' }] : []),
+    { title: institutional && !admin && !director && !tutor ? 'Mis estudiantes asignados' : tutor && !director && !admin ? 'Mis prácticas asignadas' : director && !admin ? 'Prácticas de mi carrera' : 'Prácticas', description: 'Consulta las prácticas y abre una para revisar o gestionar a sus estudiantes.', route: 'practices' },
     ...((admin || director) ? [{ title: admin ? 'Organizar estructura académica' : 'Consultar mi estructura académica', description: 'Universidad, facultades, carreras, ciclos y asignaturas en un recorrido guiado.', route: 'universities' }, { title: 'Centros de prácticas', description: 'Selecciona una escuela o colegio para trabajar dentro de su estructura.', route: 'institutions' }] : []),
     ...(admin ? [{ title: 'Gestionar usuarios', description: 'Elige un tipo de usuario y después la cuenta que necesitas administrar.', route: 'accounts' }, { title: 'Archivo de prácticas', description: 'Consulta y administra las cohortes de prácticas concluidas.', route: 'practice-archive' }] : []),
     { title: 'Seguimiento y pendientes', description: 'Consulta los indicadores y abre las tareas pendientes de tus bandejas.', route: 'overview' },
   ];
-  const dailyTasks = tasks.filter(task => ['practices', 'courses', 'accounts'].includes(task.route));
+  const dailyTasks = tasks.filter(task => ['practices', 'accounts'].includes(task.route));
   const occasionalTasks = tasks.filter(task => !['practices', 'courses', 'accounts', 'overview'].includes(task.route));
   const renderTask = task => <WorkflowCard key={task.route} Icon={TASK_ICONS[task.route]} area={{ universities: 'academic', institutions: 'institution', accounts: 'people', overview: 'review', 'practice-archive': 'records' }[task.route] || 'practice'} title={task.title} description={task.description} onClick={() => setHashRoute(task.route)} />;
   return <>

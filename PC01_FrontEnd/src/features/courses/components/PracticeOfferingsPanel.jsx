@@ -14,15 +14,20 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../auth/context/AuthContext';
 import { apiRequest, unwrapPage } from '../../../api/client';
 import { SectionCard } from '../../../components/ui/SectionCard';
-import { Field, Input, Select } from '../../../components/ui/FormControls';
+import { Field, Select } from '../../../components/ui/FormControls';
 import { PrimaryButton, SecondaryButton } from '../../../components/ui/ActionBar';
 import { Alert } from '../../../components/ui/Alert';
 import { DataTable } from '../../../components/ui/DataTable';
 import { ActionMenu } from '../../../components/ui/ActionMenu';
 import { Modal } from '../../../components/ui/Modal';
 import { useConfirm } from '../../../components/ui/ConfirmDialog';
+import { EntitySelect } from '../../../components/ui/EntitySelect';
+import { setHashRoute } from '../../../utils/routes';
+import { workspaceRoute } from '../../../config/practiceWorkflow';
+import { EntityImagePicker } from '../../../components/ui/EntityImage';
+import { StudentDetails } from '../../accounts/components/StudentDetails';
 
-export function PracticeOfferingsPanel({ courseId, canCreate, onAssigned }) {
+export function PracticeOfferingsPanel({ courseId, initialPracticeId = '', onAssigned }) {
   const { token } = useAuth();
   const confirm = useConfirm();
   const [practices, setPractices] = useState([]);
@@ -30,10 +35,11 @@ export function PracticeOfferingsPanel({ courseId, canCreate, onAssigned }) {
   const [enrollments, setEnrollments] = useState([]);
   const [groups, setGroups] = useState([]);
   const [practiceId, setPracticeId] = useState('');
-  const [creating, setCreating] = useState(false);
-  const [student, setStudent] = useState(null);
+  const [addingStudent, setAddingStudent] = useState(false);
+  const [candidateId, setCandidateId] = useState('');
   const [groupId, setGroupId] = useState('');
-  const [form, setForm] = useState({ name: '', capacity: '', startDate: '', endDate: '' });
+  const [coverPractice, setCoverPractice] = useState(null);
+  const [coverFile, setCoverFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -53,64 +59,71 @@ export function PracticeOfferingsPanel({ courseId, canCreate, onAssigned }) {
     return () => { active = false; };
   }, [load, apply]);
   const selected = practices.find(p => String(p.id) === String(practiceId));
+  const isAssigned = row => enrollments.some(e => String(e.practiceId) === String(selected?.id) && e.student === row.username);
+  const assignedRoster = roster.filter(isAssigned);
+  const candidates = roster.filter(row => !isAssigned(row));
+  useEffect(() => {
+    if (initialPracticeId && practices.some(row => String(row.id) === String(initialPracticeId))) setPracticeId(String(initialPracticeId));
+  }, [initialPracticeId, practices]);
   async function run(action, success) {
     setBusy(true); setError(''); setMessage('');
     try { await action(); apply(await load()); setMessage(success); return true; }
     catch (e) { setError(e.message); return false; } finally { setBusy(false); }
   }
-  async function create(e) {
-    e.preventDefault();
-    const saved = await run(async () => {
-      await apiRequest(`${base}/practice-offerings`, { token, method: 'POST', body: { name: form.name, capacity: Number(form.capacity), startDate: form.startDate || null, endDate: form.endDate || null } });
-      setForm({ name: '', capacity: '', startDate: '', endDate: '' });
-    }, 'Práctica creada. Ya puedes asignar estudiantes.');
-    if (saved) setCreating(false);
-  }
   async function assign(student) {
-    if (!selected || !await confirm({ title: 'Asignar práctica al estudiante', description: 'La práctica quedará aprobada y habilitada para trabajar, con los tutores del paralelo y del grupo seleccionado.', details: `${student.username} · ${selected.name}`, confirmLabel: 'Asignar práctica' })) return;
+    if (!selected || !await confirm({ title: 'Asignar práctica al estudiante', description: 'La práctica quedará aprobada y habilitada para trabajar, con los tutores del paralelo y del grupo seleccionado.', details: `${[student.names, student.lastNames].filter(Boolean).join(' ') || student.institutionalEmail || 'Estudiante'} · ${selected.name}`, confirmLabel: 'Asignar práctica' })) return;
     const saved = await run(async () => {
       await apiRequest(`/api/practice-offerings/${selected.id}/students`, { token, method: 'POST', body: { studentId: student.id, groupId: groupId ? Number(groupId) : null } });
       if (onAssigned) await onAssigned();
     }, 'Estudiante inscrito. Ya puede trabajar en su práctica.');
-    if (saved) setStudent(null);
+    if (saved) { setAddingStudent(false); setCandidateId(''); }
   }
-  const isAssigned = row => enrollments.some(e => String(e.practiceId) === String(selected?.id) && e.student === row.username);
+  async function savePracticeCover(remove = false) {
+    if (!coverPractice || (!remove && !coverFile)) return;
+    const body = new FormData(); if (!remove) body.append('image', coverFile);
+    const saved = await run(() => apiRequest(`/api/practice-offerings/${coverPractice.id}/cover`, { token, method: remove ? 'DELETE' : 'PUT', ...(remove ? {} : {body}) }), remove ? 'Portada de práctica quitada.' : 'Portada de práctica actualizada.');
+    if (saved) { setCoverPractice(null); setCoverFile(null); }
+  }
+  const candidate = candidates.find(row => String(row.id) === String(candidateId));
+  const atCapacity = Boolean(selected && Number(selected.assignedStudents) >= Number(selected.capacity));
   return <>
-    <SectionCard title={selected ? `Estudiantes de ${selected.name}` : 'Prácticas del paralelo'} contentTitle={Boolean(selected)} action={selected
-      ? <SecondaryButton onClick={() => { setPracticeId(''); setError(''); setMessage(''); }}>Volver a prácticas</SecondaryButton>
-      : canCreate && <PrimaryButton disabled={busy} onClick={() => { setError(''); setCreating(true); }}>Crear práctica</PrimaryButton>}>
+    <SectionCard title={selected ? `Inscritos · ${selected.name}` : 'Prácticas del paralelo'} contentTitle={Boolean(selected)} action={selected
+      ? <div className="flex flex-wrap gap-2"><PrimaryButton disabled={busy || atCapacity || !selected.enrollmentOpen} onClick={() => { setCandidateId(''); setGroupId(''); setAddingStudent(true); }}>Inscribir estudiante</PrimaryButton><SecondaryButton onClick={() => { if (initialPracticeId) setHashRoute('practices'); else setPracticeId(''); setError(''); setMessage(''); }}>Volver a prácticas</SecondaryButton></div>
+      : null}>
+      {selected && <p className="mb-3 text-sm text-body">{assignedRoster.length} de {selected.capacity} inscritos{!selected.enrollmentOpen ? ' · inscripciones cerradas' : ''}</p>}
       {error && <Alert tone="error">{error}</Alert>}{message && <Alert tone="success">{message}</Alert>}
-      {selected ? <DataTable loading={busy} rows={roster} emptyText="Asigna primero estudiantes al paralelo desde el apartado Estudiantes." columns={[
-        { key: 'username', header: 'Usuario' },
-        { key: 'name', header: 'Estudiante', render: row => [row.names, row.lastNames].filter(Boolean).join(' ') || row.username },
-        { key: 'state', header: 'Inscripción', render: row => isAssigned(row) ? 'Inscrito' : 'Sin inscribir' },
-        { key: 'actions', header: 'Acciones', render: row => <SecondaryButton disabled={busy || isAssigned(row) || !selected.enrollmentOpen} aria-label={`${isAssigned(row) ? 'Inscrito' : 'Inscribir'} ${row.username}`} onClick={() => { setGroupId(''); setError(''); setStudent(row); }}>{isAssigned(row) ? 'Ya inscrito' : 'Inscribir'}</SecondaryButton> },
-      ]} /> : <DataTable loading={busy} rows={practices} emptyText="Todavía no hay prácticas en este paralelo." columns={[
+      {selected ? <DataTable loading={busy} rows={assignedRoster} emptyText={roster.length ? 'Todavía no hay estudiantes inscritos en esta práctica.' : 'No hay estudiantes pertenecientes al paralelo. Añádelos desde Estructura académica.'} columns={[
+        { key: 'name', header: 'Estudiante', render: row => [row.names, row.lastNames].filter(Boolean).join(' ') || row.institutionalEmail || 'Estudiante' },
+        { key: 'actions', header: 'Acciones', render: row => {
+          const enrollment = enrollments.find(item => String(item.practiceId) === String(selected.id) && item.student === row.username);
+          return <ActionMenu label={`Opciones de ${[row.names, row.lastNames].filter(Boolean).join(' ') || 'estudiante'}`} actions={[
+            { key: 'open-practice', label: 'Abrir práctica', disabled: !enrollment, disabledReason: 'No se encontró la inscripción de esta práctica.', onClick: () => enrollment && setHashRoute(workspaceRoute(enrollment.id)) },
+          ]} />;
+        } },
+      ]} detailsTitle="Ficha del estudiante" detailsDescription="Información de contacto y pertenencia académica." renderDetails={row => <StudentDetails student={row} />} /> : <DataTable loading={busy} rows={practices} emptyText="Todavía no hay prácticas en este paralelo." columns={[
         { key: 'name', header: 'Práctica' },
         { key: 'assignedStudents', header: 'Inscritos', render: row => `${row.assignedStudents}/${row.capacity}` },
         { key: 'state', header: 'Inscripciones', render: row => row.enrollmentOpen ? 'Abiertas' : 'Cerradas' },
         { key: 'actions', header: 'Acciones', render: row => <ActionMenu actions={[
+          { key: 'open', label: 'Abrir práctica', section: 'consult', onClick: () => { setPracticeId(String(row.id)); setError(''); setMessage(''); } },
           { key: 'students', label: 'Asignar estudiantes', onClick: () => { setPracticeId(String(row.id)); setError(''); setMessage(''); } },
           { key: 'enrollment', label: row.enrollmentOpen ? 'Cerrar inscripciones de la práctica' : 'Abrir inscripciones de la práctica', onClick: () => run(() => apiRequest(`/api/practice-offerings/${row.id}/enrollment?open=${!row.enrollmentOpen}`, { token, method: 'PATCH' }), 'Período de inscripciones actualizado.') },
+          { key: 'cover', label: 'Cambiar portada de la práctica', onClick: () => { setCoverPractice(row); setCoverFile(null); setError(''); } },
         ]} label={`Opciones de ${row.name}`} /> },
       ]} />}
     </SectionCard>
-    <Modal open={creating && canCreate} onClose={() => { if (!busy) { setCreating(false); setError(''); } }} title="Crear práctica" maxWidth="max-w-2xl">
+    <Modal open={Boolean(addingStudent && selected)} onClose={() => { if (!busy) { setAddingStudent(false); setError(''); } }} title="Inscribir estudiante" description={selected?.name || ''} maxWidth="max-w-xl">
       {error && <Alert tone="error">{error}</Alert>}
-      <form onSubmit={create} className="grid gap-4 sm:grid-cols-2">
-        <Field label="Nombre de la práctica"><Input required maxLength={160} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></Field>
-        <Field label="Cupos de la práctica"><Input required type="number" min="1" value={form.capacity} onChange={e => setForm({ ...form, capacity: e.target.value })} /></Field>
-        <Field label="Inicio de la práctica"><Input type="datetime-local" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value })} /></Field>
-        <Field label="Fin de la práctica"><Input type="datetime-local" min={form.startDate || undefined} value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} /></Field>
-        <PrimaryButton type="submit" disabled={busy}>Guardar práctica</PrimaryButton>
+      <form className="space-y-4" onSubmit={event => { event.preventDefault(); if (candidate) assign(candidate); }}>
+        <Field label="Estudiante"><EntitySelect rows={candidates} value={candidateId} onChange={value => setCandidateId(value)} placeholder="Seleccionar estudiante" getOptionLabel={row => `${[row.names, row.lastNames].filter(Boolean).join(' ') || row.username} · ${row.username}`} emptyText="Todos los estudiantes del paralelo ya están inscritos." /></Field>
+        <Field label="Grupo para el estudiante"><Select value={groupId} disabled={busy} onChange={e => setGroupId(e.target.value)}><option value="">Usar tutor institucional del paralelo</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</Select></Field>
+        <PrimaryButton type="submit" disabled={busy || !candidateId || !selected?.enrollmentOpen || atCapacity}>Inscribir estudiante</PrimaryButton>
       </form>
     </Modal>
-    <Modal open={Boolean(student && selected)} onClose={() => { if (!busy) { setStudent(null); setError(''); } }} title="Asignar práctica" description={student ? `${student.username} · ${selected?.name}` : ''} maxWidth="max-w-xl">
+    <Modal open={Boolean(coverPractice)} onClose={() => { if (!busy) { setCoverPractice(null); setCoverFile(null); } }} title="Portada de la práctica" description={`${coverPractice?.name || ''}. Esta imagen es independiente de la portada del paralelo.`} maxWidth="max-w-xl">
       {error && <Alert tone="error">{error}</Alert>}
-      <form className="space-y-4" onSubmit={event => { event.preventDefault(); assign(student); }}>
-        <Field label="Grupo para el estudiante"><Select value={groupId} disabled={busy} onChange={e => setGroupId(e.target.value)}><option value="">Usar tutor institucional del paralelo</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</Select></Field>
-        <PrimaryButton type="submit" disabled={busy || !selected?.enrollmentOpen}>Asignar práctica</PrimaryButton>
-      </form>
+      {coverPractice && <EntityImagePicker label="Imagen de la práctica" file={coverFile} onChange={setCoverFile} currentPath={coverPractice.coverImageUrl} helpText="JPG o PNG, máximo 4 MB. Se mostrará en las tarjetas de esta práctica." />}
+      <div className="mt-4 flex flex-wrap gap-2"><PrimaryButton disabled={!coverFile || busy} loading={busy} onClick={() => savePracticeCover()}>Guardar portada</PrimaryButton>{coverPractice?.coverImageUrl && <SecondaryButton disabled={busy} onClick={() => savePracticeCover(true)}>Quitar portada</SecondaryButton>}</div>
     </Modal>
   </>;
 }

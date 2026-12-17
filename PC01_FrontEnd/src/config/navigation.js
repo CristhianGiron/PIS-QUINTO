@@ -101,7 +101,7 @@ export const UNIVERSITY_NAV_ITEMS = [
     moduleId: resource.id,
     label: resource.title,
     Icon: GraduationCap,
-    roles: ['ROLE_ADMIN', 'ROLE_DIRECTOR_PRACTICAS'],
+    roles: ['ROLE_ADMIN'],
   })),
 ];
 
@@ -110,6 +110,7 @@ export const UNIVERSITY_NAV_ITEMS = [
  * El orden aquí define el orden en el menú de la aplicación
  */
 export const NAV_ITEMS = [
+  { id: 'my-institution-profile', label: 'Datos de mi institución', Icon: Building2, roles: ['ROLE_TUTOR_INSTITUCIONAL'] },
   { id: 'institution-work', label: 'Mis estudiantes institucionales', Icon: UsersRound, roles: ['ROLE_DIRECTORA_INSTITUCION'] },
   { id: 'practices', label: 'Prácticas', Icon: GraduationCap, roles: [] },
   { id: 'overview', label: 'Resumen de seguimiento', Icon: BarChart3, roles: ['ROLE_ADMIN', 'ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS', 'ROLE_TUTOR_INSTITUCIONAL'] },
@@ -158,7 +159,7 @@ export const NAV_ITEMS = [
   },
   {
     id: 'courses',
-    label: 'Paralelos y prácticas',
+    label: 'Organizar paralelos',
     Icon: GraduationCap,
     roles: ['ROLE_TUTOR_PRACTICAS', 'ROLE_ADMIN', 'ROLE_DIRECTOR_PRACTICAS'],
   },
@@ -219,7 +220,7 @@ export const NAV_ITEMS = [
   },
   {
     id: 'universities',
-    label: 'Universidades',
+    label: 'Estructura académica',
     Icon: University,
     ToggleIcon: ChevronDown,
     isGroupHeader: true,

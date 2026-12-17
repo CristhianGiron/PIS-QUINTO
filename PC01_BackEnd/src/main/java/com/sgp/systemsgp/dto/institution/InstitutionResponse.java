@@ -48,6 +48,12 @@ public class InstitutionResponse {
 
     private boolean agreementActive;
 
+    private boolean hasAgreementDocument;
+
+    private String agreementDocumentFilename;
+
+    private Long agreementDocumentSize;
+
     private boolean acceptsInterns;
 
     private boolean active;

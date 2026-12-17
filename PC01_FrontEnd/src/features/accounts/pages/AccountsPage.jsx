@@ -12,6 +12,7 @@
 
 import { fetchAllPages } from '../../../utils/pagination';
 import { WorkflowCard } from '../../../components/ui/WorkflowCard';
+import { StudentDetails } from '../components/StudentDetails';
 import { useInstitutionalContext } from '../../../contexts/InstitutionalContext';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Ban, CheckCircle2, Lock, RefreshCw, Unlock, UserPlus } from 'lucide-react';
@@ -43,6 +44,7 @@ const INITIAL_FORM = {
   phone: '',
   address: '',
   role: 'ROLE_ESTUDIANTE',
+  alsoPracticeRole: false,
   facultyId: '',
   careerId: '',
   academicCycleId: '',
@@ -66,7 +68,6 @@ export function AccountsPage() {
     institution: '',
   });
   const [activeView, setActiveView] = useState('roles');
-  const [selectedAccountId, setSelectedAccountId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -93,7 +94,7 @@ export function AccountsPage() {
   }, [loadAccounts]);
 
   function setFormField(name, value) {
-    setForm((current) => applyAccountFormChange(current, name, value));
+    setForm((current) => applyAccountFormChange(current, name, value, defaults));
   }
 
   async function createAccount(event) {
@@ -150,8 +151,7 @@ export function AccountsPage() {
   }
 
   const columns = [
-    { key: 'id', header: 'ID' },
-    { key: 'username', header: 'Usuario' },
+    { key: 'institutionalEmail', header: 'Correo institucional', render: row => row.institutionalEmail || 'Sin correo registrado' },
     {
       key: 'name',
       header: 'Nombre',
@@ -217,22 +217,13 @@ export function AccountsPage() {
     [filters, rows]
   );
 
-  const selectedAccount = rows.find(row => String(row.id) === String(selectedAccountId));
-  const renderAccountActions = columns.find(column => column.key === 'actions').render;
-  const accountColumns = columns.filter(column => column.key !== 'roles' || !filters.role || filteredRows.some(row => (row.roles || []).some(role => role !== filters.role))).map(column => column.key === 'actions' ? { ...column, header: 'Abrir cuenta', render: row => <SecondaryButton onClick={() => { setSelectedAccountId(row.id); setActiveView('detail'); }}>Abrir {row.username}</SecondaryButton> } : column);
+  const accountColumns = columns.filter(column => column.key !== 'roles' || !filters.role || filteredRows.some(row => (row.roles || []).some(role => role !== filters.role)));
   if (activeView === 'roles') return <>
     <PageHeader title="Gestionar usuarios" description="Selecciona el tipo de usuario y después abre una cuenta para consultar sus datos y gestionar su acceso." />
     {error && <Alert tone="error">{error}</Alert>}
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{ROLES.map(role => <WorkflowCard key={role} title={formatRole(role)} description={loading || error ? 'Consultar cuentas de este rol.' : `${rows.filter(row => (row.roles || []).includes(role)).length} cuenta(s) cargada(s)`} onClick={() => { setFilters(current => ({ ...current, role })); setActiveView('list'); }} />)}</div>
     <SecondaryButton onClick={loadAccounts}>Actualizar usuarios</SecondaryButton>
   </>;
-  if (activeView === 'detail') return <>
-    <SecondaryButton onClick={() => setActiveView('list')}>Volver a usuarios</SecondaryButton>
-    <PageHeader contentTitle={Boolean(selectedAccount)} title={selectedAccount ? joinText(selectedAccount.names, selectedAccount.lastNames) || selectedAccount.username : 'Cuenta no disponible'} description="Consulta los datos de esta cuenta antes de cambiar su acceso al sistema." />
-    {error && <Alert tone="error">{error}</Alert>}{message && <Alert tone="success">{message}</Alert>}
-    {selectedAccount && <SectionCard title="Cuenta seleccionada"><dl className="grid gap-4 sm:grid-cols-2">{[['Usuario', selectedAccount.username], ['Roles', (selectedAccount.roles || []).map(formatRole).join(', ')], ['Correo institucional', selectedAccount.institutionalEmail], ['Institución', selectedAccount.institution], ['Carrera', selectedAccount.career], ['Ciclo', selectedAccount.academicCycle]].map(([label, value]) => <div key={label}><dt className="text-xs text-muted">{label}</dt><dd className="mt-1 break-words text-sm text-heading">{value || 'Sin asignar'}</dd></div>)}</dl><div className="mt-5 flex flex-wrap items-center gap-3"><StatusBadge status={selectedAccount.enabled} /><span className="text-sm text-body">{selectedAccount.locked ? 'Cuenta bloqueada' : 'Cuenta sin bloqueo'}</span>{renderAccountActions(selectedAccount)}</div></SectionCard>}
-  </>;
-
   return (
     <>
       <PageHeader
@@ -253,7 +244,7 @@ export function AccountsPage() {
                 <SecondaryButton className="!w-auto" icon={RefreshCw} loading={loading} onClick={loadAccounts} type="button">
                   Actualizar
                 </SecondaryButton>
-                <PrimaryButton className="!w-auto" icon={UserPlus} onClick={() => { setForm({ ...INITIAL_FORM, role: filters.role || INITIAL_FORM.role, facultyId: defaults.facultyId || '', careerId: defaults.careerId || '' }); setActiveView('create'); }} type="button">
+                <PrimaryButton className="!w-auto" icon={UserPlus} onClick={() => { setForm(accountFormForRole(filters.role || INITIAL_FORM.role, defaults)); setActiveView('create'); }} type="button">
                   Crear usuario
                 </PrimaryButton>
               </div>
@@ -340,6 +331,9 @@ export function AccountsPage() {
               emptyText={Object.values(filters).some(Boolean) ? "No se encontraron usuarios para esta búsqueda." : "Aún no hay usuarios registrados."}
               loading={loading}
               rows={filteredRows}
+              detailsTitle="Ficha del usuario"
+              detailsDescription="Datos principales de contacto y pertenencia del usuario."
+              renderDetails={row => <StudentDetails student={row} />}
             />
           </SectionCard>
         </>
@@ -378,15 +372,75 @@ export function AccountsPage() {
               )}
             </Field>
           ))}
-          <Field label="Rol">
-            <Select value={form.role} onChange={(event) => setFormField('role', event.target.value)}>
-              {ROLES.map((role) => (
-                <option key={role} value={role}>
-                  {formatRole(role)}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          {filters.role ? (
+            <Field label="Rol">
+              <Input aria-readonly="true" readOnly value={formatRole(form.role)} />
+            </Field>
+          ) : (
+            <Field label="Rol">
+              <Select value={form.role} onChange={(event) => setFormField('role', event.target.value)}>
+                {ROLES.map((role) => (
+                  <option key={role} value={role}>
+                    {formatRole(role)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
+          {['ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS'].includes(form.role) && (
+            <label className="flex min-h-11 items-center gap-2 text-sm text-heading md:col-span-3">
+              <input
+                checked={form.alsoPracticeRole}
+                className="size-4 accent-primary"
+                onChange={(event) => setFormField('alsoPracticeRole', event.target.checked)}
+                type="checkbox"
+              />
+              {form.role === 'ROLE_DIRECTOR_PRACTICAS'
+                ? 'También será tutor de prácticas y podrá asignarse manualmente a cursos de esta carrera'
+                : 'También será director de prácticas de esta carrera'}
+            </label>
+          )}
+          {accountFormUsesInstitution(form) && (
+            <>
+              <Field label={accountInstitutionLabel(form.role)}>
+                <EntitySelect
+                  path={ENTITY_RELATIONS.institutionId.path}
+                  placeholder={accountInstitutionPlaceholder(form.role)}
+                  value={form.institutionId}
+                  rowFilter={accountInstitutionFilter(form.role)}
+                  onChange={(value) => setFormField('institutionId', value)}
+                  required
+                />
+              </Field>
+              {accountRoleUsesGrade(form.role) && (
+                <Field label="Grado">
+                  <EntitySelect
+                    disabled={!form.institutionId}
+                    path={ENTITY_RELATIONS.gradeId.path}
+                    placeholder={form.institutionId ? ENTITY_RELATIONS.gradeId.placeholder : 'Selecciona primero una institución educativa'}
+                    value={form.gradeId}
+                    rowFilter={(row) => hasMatchingId(row.institutionId, form.institutionId)}
+                    onChange={(value) => setFormField('gradeId', value)}
+                    required
+                  />
+                </Field>
+              )}
+              {accountRoleUsesGradeParallel(form.role) && (
+                <Field label="Paralelo">
+                  <EntitySelect
+                    disabled={!form.gradeId}
+                    path={ENTITY_RELATIONS.gradeParallelId.path}
+                    placeholder={form.gradeId ? ENTITY_RELATIONS.gradeParallelId.placeholder : 'Selecciona primero un grado'}
+                    value={form.gradeParallelId}
+                    getOptionLabel={(row) => row.letter || row.name || 'Paralelo'}
+                    rowFilter={(row) => hasMatchingId(row.gradeId, form.gradeId)}
+                    onChange={(value) => setFormField('gradeParallelId', value)}
+                    required
+                  />
+                </Field>
+              )}
+            </>
+          )}
           {accountRoleUsesAcademicPath(form.role) && (
             <>
               <Field label="Facultad">
@@ -424,46 +478,6 @@ export function AccountsPage() {
               )}
             </>
           )}
-          {accountRoleUsesInstitution(form.role) && (
-            <>
-              <Field label={accountInstitutionLabel(form.role)}>
-                <EntitySelect
-                  path={ENTITY_RELATIONS.institutionId.path}
-                  placeholder={accountInstitutionPlaceholder(form.role)}
-                  value={form.institutionId}
-                  rowFilter={accountInstitutionFilter(form.role)}
-                  onChange={(value) => setFormField('institutionId', value)}
-                  required
-                />
-              </Field>
-              {accountRoleUsesGrade(form.role) && (
-                <Field label="Grado">
-                  <EntitySelect
-                    disabled={!form.institutionId}
-                    path={ENTITY_RELATIONS.gradeId.path}
-                    placeholder={form.institutionId ? ENTITY_RELATIONS.gradeId.placeholder : 'Selecciona primero una institución educativa'}
-                    value={form.gradeId}
-                    rowFilter={(row) => hasMatchingId(row.institutionId, form.institutionId)}
-                    onChange={(value) => setFormField('gradeId', value)}
-                    required
-                  />
-                </Field>
-              )}
-              {accountRoleUsesGradeParallel(form.role) && (
-                <Field label="Paralelo">
-                  <EntitySelect
-                    disabled={!form.gradeId}
-                    path={ENTITY_RELATIONS.gradeParallelId.path}
-                    placeholder={form.gradeId ? ENTITY_RELATIONS.gradeParallelId.placeholder : 'Selecciona primero un grado'}
-                    value={form.gradeParallelId}
-                    rowFilter={(row) => hasMatchingId(row.gradeId, form.gradeId)}
-                    onChange={(value) => setFormField('gradeParallelId', value)}
-                    required
-                  />
-                </Field>
-              )}
-            </>
-          )}
           <div className="md:col-span-3">
             <PrimaryButton icon={UserPlus} loading={loading} type="submit">Crear usuario</PrimaryButton>
           </div>
@@ -473,24 +487,18 @@ export function AccountsPage() {
   );
 }
 
-function applyAccountFormChange(form, name, value) {
+function applyAccountFormChange(form, name, value, defaults = {}) {
   const next = { ...form, [name]: value };
 
   if (name === 'role') {
-    next.facultyId = '';
-    next.careerId = '';
-    next.academicCycleId = '';
-    next.institutionId = '';
-    next.gradeId = '';
-    next.gradeParallelId = '';
-    return next;
+    return accountFormForRole(value, defaults);
   }
 
   if (name === 'facultyId') {
     next.careerId = '';
     next.academicCycleId = '';
 
-    if (value) {
+    if (value && form.role !== 'ROLE_TUTOR_PRACTICAS') {
       next.institutionId = '';
     }
   }
@@ -498,7 +506,7 @@ function applyAccountFormChange(form, name, value) {
   if (name === 'careerId') {
     next.academicCycleId = '';
 
-    if (value) {
+    if (value && form.role !== 'ROLE_TUTOR_PRACTICAS') {
       next.institutionId = '';
     }
   }
@@ -522,12 +530,29 @@ function applyAccountFormChange(form, name, value) {
   return next;
 }
 
+function accountFormForRole(role, defaults = {}) {
+  const form = { ...INITIAL_FORM, role };
+  if (role === 'ROLE_TUTOR_PRACTICAS' || role === 'ROLE_DIRECTOR_PRACTICAS') {
+    form.facultyId = defaults.facultyId || '';
+    form.careerId = defaults.careerId || '';
+  }
+  if (['ROLE_TUTOR_PRACTICAS', 'ROLE_DIRECTOR_PRACTICAS'].includes(role)) {
+    form.institutionId = defaults.universityId || '';
+  }
+  return form;
+}
+
+function accountFormUsesInstitution(form) {
+  return accountRoleUsesInstitution(form.role)
+    || (form.role === 'ROLE_DIRECTOR_PRACTICAS' && form.alsoPracticeRole);
+}
+
 function accountRoleUsesAcademicCycle(role) {
   return role === 'ROLE_ESTUDIANTE';
 }
 
 function accountRoleUsesAcademicPath(role) {
-  return accountRoleUsesAcademicCycle(role) || role === 'ROLE_DIRECTOR_PRACTICAS';
+  return accountRoleUsesAcademicCycle(role) || ['ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS'].includes(role);
 }
 
 function accountRoleUsesInstitution(role) {
@@ -576,12 +601,13 @@ function hasMatchingId(left, right) {
 }
 
 function cleanAccountPayload(form) {
-  return Object.fromEntries(
+  const payload = Object.fromEntries(
     Object.entries(form)
-      .filter(([key]) => key !== 'facultyId')
-      .filter(([key]) => key !== 'careerId' || form.role === 'ROLE_DIRECTOR_PRACTICAS')
+      .filter(([key]) => key !== 'alsoPracticeRole')
+      .filter(([key]) => key !== 'facultyId' || ['ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS'].includes(form.role))
+      .filter(([key]) => key !== 'careerId' || ['ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS'].includes(form.role))
       .filter(([key]) => key !== 'academicCycleId' || accountRoleUsesAcademicCycle(form.role))
-      .filter(([key]) => key !== 'institutionId' || accountRoleUsesInstitution(form.role))
+      .filter(([key]) => key !== 'institutionId' || accountFormUsesInstitution(form))
       .filter(([key]) => key !== 'gradeId' || accountRoleSubmitsGrade(form.role))
       .filter(([key]) => key !== 'gradeParallelId' || accountRoleUsesGradeParallel(form.role))
       .map(([key, value]) => [
@@ -589,6 +615,15 @@ function cleanAccountPayload(form) {
         key.endsWith('Id') ? (value ? Number(value) : null) : value || null,
       ])
   );
+  const additionalPracticeRole = form.alsoPracticeRole
+    ? form.role === 'ROLE_DIRECTOR_PRACTICAS'
+      ? 'ROLE_TUTOR_PRACTICAS'
+      : form.role === 'ROLE_TUTOR_PRACTICAS'
+        ? 'ROLE_DIRECTOR_PRACTICAS'
+        : null
+    : null;
+  payload.roles = [...new Set([form.role, additionalPracticeRole].filter(Boolean))];
+  return payload;
 }
 
 function filterAccountRow(row, filters) {

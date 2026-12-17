@@ -20,9 +20,10 @@ import { SectionCard } from '../../../components/ui/SectionCard';
 import { Alert } from '../../../components/ui/Alert';
 import { PrimaryButton, SecondaryButton } from '../../../components/ui/ActionBar';
 import { DataTable } from '../../../components/ui/DataTable';
+import { StudentDetails } from '../../accounts/components/StudentDetails';
 import { Modal } from '../../../components/ui/Modal';
 
-export function CourseRoster({ courseId, courseName }) {
+export function CourseRoster({ courseId, courseName, compact = false }) {
   const { token } = useAuth();
   const confirm = useConfirm();
   const [rows, setRows] = useState([]);
@@ -41,7 +42,7 @@ export function CourseRoster({ courseId, courseName }) {
     }).catch(e => { if (active) setError(e.message); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [base, token, revision]);
-  const label = useCallback(row => [row.names, row.lastNames].filter(Boolean).join(' ') + ` (${row.username})`, []);
+  const label = useCallback(row => [row.names, row.lastNames].filter(Boolean).join(' ') || row.institutionalEmail || 'Estudiante', []);
   async function change(id, remove = false) {
     if (remove && !await confirm({ title: 'Retirar pertenencia al paralelo', description: 'El personal académico dejará de poder asignarle nuevas prácticas de este paralelo. Sus prácticas existentes y su historial se conservarán.', details: courseName, confirmLabel: 'Retirar pertenencia', tone: 'warning' })) return;
     setLoading(true);setError('');setMessage('');
@@ -52,7 +53,7 @@ export function CourseRoster({ courseId, courseName }) {
       setAdding(false);
     } catch(e) { setError(e.message); } finally { setLoading(false); }
   }
-  return <SectionCard title="Estudiantes del paralelo" action={<PrimaryButton disabled={loading} onClick={() => { setError(''); setAdding(true); }}>Añadir estudiante</PrimaryButton>}>
+  return <SectionCard title={compact ? 'Pertenencia al paralelo' : 'Estudiantes del paralelo'} collapsible={compact} defaultCollapsed={compact} action={<PrimaryButton disabled={loading} onClick={() => { setError(''); setAdding(true); }}>Añadir estudiante</PrimaryButton>}>
     {error && <Alert tone="error">{error}</Alert>}{message && <Alert tone="success">{message}</Alert>}
     <Modal open={adding} onClose={() => { if (!loading) { setAdding(false); setError(''); } }} title="Añadir estudiante al paralelo" description="Cada estudiante puede pertenecer a un paralelo por ciclo académico." maxWidth="max-w-xl">
       {error && <Alert tone="error">{error}</Alert>}
@@ -63,10 +64,9 @@ export function CourseRoster({ courseId, courseName }) {
     </Modal>
     <SecondaryButton type="button" disabled={loading} onClick={() => setRevision(value => value + 1)}>Actualizar pertenencias</SecondaryButton>
     <DataTable loading={loading} rows={rows} emptyText="Todavía no se han asignado estudiantes a este paralelo." columns={[
-      { key: 'username', header: 'Usuario' },
       { key: 'name', header: 'Estudiante', render: label },
       { key: 'active', header: 'Pertenencia', render: row => row.active ? 'Asignado' : 'Retirada' },
       { key: 'actions', header: 'Acciones', render: row => <SecondaryButton type="button" disabled={loading} onClick={() => change(row.id, row.active)}>{row.active ? 'Retirar pertenencia' : 'Restaurar pertenencia'}</SecondaryButton> },
-    ]} />
+    ]} detailsTitle="Ficha del estudiante" detailsDescription="Información de contacto y pertenencia académica." renderDetails={row => <StudentDetails student={row} />} />
   </SectionCard>;
 }

@@ -15,6 +15,7 @@ import { ImagePlus, ImageOff, GraduationCap } from 'lucide-react';
 import { apiBlob } from '../../api/client';
 import { useAuth } from '../../features/auth/context/AuthContext';
 import { SecondaryButton } from './ActionBar';
+import { FileInput } from './FormControls';
 
 export function entityImagePayload(data, image) {
   if (!image) return data;
@@ -59,7 +60,7 @@ export function EntityImagePicker({ label = 'Portada opcional', file, onChange, 
     <label htmlFor={id} className="block text-sm font-semibold text-heading">{label}</label>
     <p id={`${id}-help`} className="text-xs leading-5 text-body">{helpText || `${logo ? 'Identifica la institución con su logotipo.' : 'La imagen aparecerá en las tarjetas y el encabezado de estas prácticas.'} JPG o PNG, máximo 4 MB y 4096 px por lado. Puedes continuar sin imagen.`}</p>
     {preview ? <img src={preview} alt="Vista previa de la imagen elegida" className={`rounded-lg bg-panel ${contain ? 'h-36 w-full object-contain' : logo ? 'h-24 w-24 object-contain' : 'h-36 w-full object-cover'}`} /> : currentPath ? <EntityImage path={currentPath} logo={logo || contain} alt="Imagen actual" className={logo ? 'h-24 w-24 rounded-lg bg-panel' : 'h-36 w-full rounded-lg'} /> : <div aria-hidden="true" className="flex items-center gap-2 text-muted"><ImagePlus size={20} /><span className="text-xs">Sin imagen seleccionada</span></div>}
-    <input id={id} type="file" accept="image/jpeg,image/png" aria-describedby={`${id}-help`} className="block w-full min-w-0 text-sm text-body file:mr-3 file:rounded-md file:border file:border-line file:bg-panel file:px-3 file:py-2 file:text-heading" onChange={event => {
+    <FileInput id={id} type="file" accept="image/jpeg,image/png" aria-describedby={`${id}-help`} onChange={event => {
       const next = event.target.files?.[0] || null;const validation = imageValidation(next);setError(validation);
       onChange(validation ? null : next);if (validation) event.target.value = '';
     }} />

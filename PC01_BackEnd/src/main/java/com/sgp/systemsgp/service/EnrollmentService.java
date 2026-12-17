@@ -875,7 +875,7 @@ public class EnrollmentService {
         Account institutionDirector = getInstitutionDirector(educationalInstitution);
 
         return EnrollmentResponse.builder()
-                .coverImageUrl(EntityImageService.coverUrl(course))
+                .coverImageUrl(EntityImageService.practiceCoverUrl(enrollment.getPractice()))
                 .institutionLogoUrl(EntityImageService.logoUrl(educationalInstitution))
                 .id(enrollment.getId())
                 .student(student.getUsername())
@@ -883,6 +883,7 @@ public class EnrollmentService {
                         person != null
                                 ? joinNames(person.getNames(), person.getLastNames())
                                 : null)
+                .studentProfileImageUrl(student.getProfileImage() != null ? "/api/account/" + student.getId() + "/image" : null)
                 .studentIdentification(
                         person != null
                                 ? person.getCedula()
@@ -895,6 +896,7 @@ public class EnrollmentService {
                         person != null
                                 ? person.getPhone()
                                 : null)
+                .studentAddress(person != null ? person.getAddress() : null)
                 .courseId(course.getId())
                 .courseName(course.getName())
                 .practiceId(enrollment.getPractice()==null?null:enrollment.getPractice().getId())

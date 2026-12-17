@@ -28,6 +28,7 @@ import { clearStoredAuth, getStoredAuth, storeAuth } from '../authStorage';
 
 // Crear el contexto que se proporciona a toda la aplicación
 const AuthContext = createContext(null);
+const PRACTICE_ROLE_MODES = ['ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS'];
 
 /**
  * AuthProvider - Proveedor de autenticación
@@ -38,6 +39,16 @@ export function AuthProvider({ children }) {
   const [auth, setAuth] = useState(() => getStoredAuth());
   // Perfil del usuario (nombres, roles, email, etc)
   const [profile, setProfile] = useState(null);
+  const [activeRole, setActiveRoleState] = useState(() => {
+    const username = getStoredAuth()?.username;
+    if (!username) return '';
+    try {
+      const saved = sessionStorage.getItem(`sgp-practice-role:${username}`);
+      return PRACTICE_ROLE_MODES.includes(saved) ? saved : '';
+    } catch {
+      return '';
+    }
+  });
   // Indica si está cargando el perfil del backend
   const [loadingProfile, setLoadingProfile] = useState(false);
   // Errores al cargar el perfil
@@ -53,7 +64,32 @@ export function AuthProvider({ children }) {
   // Extraer el token del estado de autenticación
   const token = auth?.accessToken || '';
   // Extraer los roles del perfil del usuario (para control de acceso)
-  const roles = useMemo(() => profile?.roles || [], [profile]);
+  const allRoles = useMemo(() => profile?.roles || [], [profile]);
+  const needsPracticeRoleMode = PRACTICE_ROLE_MODES.every(role => allRoles.includes(role));
+  const roles = useMemo(
+    () => needsPracticeRoleMode ? (PRACTICE_ROLE_MODES.includes(activeRole) ? [activeRole] : []) : allRoles,
+    [activeRole, allRoles, needsPracticeRoleMode]
+  );
+
+  useEffect(() => {
+    if (!profile?.username) return;
+    if (!needsPracticeRoleMode) {
+      setActiveRoleState('');
+      return;
+    }
+    try {
+      const saved = sessionStorage.getItem(`sgp-practice-role:${profile.username}`);
+      setActiveRoleState(PRACTICE_ROLE_MODES.includes(saved) ? saved : '');
+    } catch {
+      setActiveRoleState('');
+    }
+  }, [needsPracticeRoleMode, profile?.username]);
+
+  const setActiveRole = useCallback((role) => {
+    if (!PRACTICE_ROLE_MODES.includes(role) || !profile?.username || !needsPracticeRoleMode) return;
+    setActiveRoleState(role);
+    try { sessionStorage.setItem(`sgp-practice-role:${profile.username}`, role); } catch { /* session storage may be unavailable */ }
+  }, [needsPracticeRoleMode, profile?.username]);
 
   /**
    * refreshProfile - Obtiene los datos del usuario desde el backend
@@ -170,8 +206,12 @@ export function AuthProvider({ children }) {
    * Limpia todos los datos de autenticación y perfil
    */
   const clearLocalSession = useCallback(() => {
+    if (profile?.username) {
+      try { sessionStorage.removeItem(`sgp-practice-role:${profile.username}`); } catch { /* ignore storage errors */ }
+    }
+    setActiveRoleState('');
     clearStoredAuth();setAuth(null);setProfile(null);setProfileError('');
-  }, []);
+  }, [profile?.username]);
   const logout = useCallback(async () => {
     setSessionNotice('');
     try { const saved=getStoredAuth();if(saved?.accessToken) await apiRequest('/api/auth/logout',{token:saved.accessToken,method:'POST'}); }
@@ -194,6 +234,10 @@ const value = useMemo(
     token,                          // Token de acceso actual
     profile,                        // Perfil del usuario
     roles,                          // Array de roles del usuario
+    allRoles,
+    activeRole: needsPracticeRoleMode ? activeRole : '',
+    needsPracticeRoleMode,
+    setActiveRole,
     loadingProfile,                 // Estado de carga
     profileError,                   // Errores al cargar perfil
     login,                          // Función para login
@@ -205,7 +249,7 @@ const value = useMemo(
     // Helper: verifica si el usuario tiene al menos uno de los roles
     hasRole: (...allowedRoles) => allowedRoles.some((role) => roles.includes(role)),
   }),
-  [auth, token, profile, roles, loadingProfile, profileError, sessionNotice, refreshProfile, logout, logoutAll]
+  [auth, token, profile, roles, allRoles, activeRole, needsPracticeRoleMode, setActiveRole, loadingProfile, profileError, sessionNotice, refreshProfile, logout, logoutAll]
 );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

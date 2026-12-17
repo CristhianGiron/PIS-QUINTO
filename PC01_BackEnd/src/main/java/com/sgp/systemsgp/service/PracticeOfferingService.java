@@ -45,6 +45,7 @@ public class PracticeOfferingService {
     private final EnrollmentRepository enrollments;
     private final CourseStudentMembershipRepository memberships;
     private final PracticeAccessService access;
+    private final CourseService courseService;
 
     public Course requireManager(String username, Long courseId) {
         var actor = accounts.findByUsernameAndDeletedFalse(username).orElseThrow(() -> new NotFoundException("Cuenta no encontrada"));
@@ -61,7 +62,7 @@ public class PracticeOfferingService {
         requireManager(username, courseId);
         return memberships.findByCourse_IdOrderByIdAsc(courseId).stream().filter(CourseStudentMembership::isActive).map(m -> {
             var s=m.getStudent();var p=s.getPerson();
-            return new CourseStudentResponse(s.getId(),s.getUsername(),p==null?null:p.getNames(),p==null?null:p.getLastNames(),true,m.getAssignedAt());
+            return new CourseStudentResponse(s.getId(),s.getUsername(),p==null?null:p.getNames(),p==null?null:p.getLastNames(),p==null?null:p.getInstitutionalEmail(),p==null?null:p.getCedula(),p==null?null:p.getPhone(),p==null?null:p.getAddress(),true,m.getAssignedAt(),s.getProfileImage()!=null?"/api/account/"+s.getId()+"/image":null);
         }).toList();
     }
     @Transactional
@@ -71,6 +72,11 @@ public class PracticeOfferingService {
         if (!access.isAdmin(actor) && !access.isDirectorForCourse(course,actor))
             throw new AccessDeniedException("Solo administración o dirección de la carrera puede crear prácticas");
         if (!course.isActive()) throw new BadRequestException("El paralelo debe estar activo");
+        if (request.practiceTutorId() != null) {
+            courseService.assignPracticeTutor(username, courseId, request.practiceTutorId());
+        } else if (course.getPracticeTutor() == null) {
+            throw new BadRequestException("Asigna un tutor de prácticas al paralelo antes de crear esta práctica");
+        }
         if (request.startDate()!=null && request.endDate()!=null && request.endDate().isBefore(request.startDate()))
             throw new BadRequestException("La fecha final no puede ser anterior al inicio");
         return response(practices.save(PracticeOffering.builder().course(course).name(request.name().strip()).capacity(request.capacity())
@@ -85,6 +91,6 @@ public class PracticeOfferingService {
     }
     private PracticeOfferingResponse response(PracticeOffering p) {
         return new PracticeOfferingResponse(p.getId(),p.getCourse().getId(),p.getName(),p.getCapacity(),p.getStartDate(),p.getEndDate(),p.isEnrollmentOpen(),
-            enrollments.countByPractice_IdAndStatus(p.getId(), EnrollmentStatus.APPROVED));
+            enrollments.countByPractice_IdAndStatus(p.getId(), EnrollmentStatus.APPROVED), EntityImageService.practiceCoverUrl(p));
     }
 }

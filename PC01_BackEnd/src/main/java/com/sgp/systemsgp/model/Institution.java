@@ -23,6 +23,7 @@ import com.sgp.systemsgp.model.listener.AuditEntityListener;
 import jakarta.persistence.*;
 
 import lombok.*;
+import org.hibernate.annotations.Formula;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -114,6 +115,12 @@ public class Institution {
      */
     @Builder.Default
     private boolean agreementActive = false;
+
+    @Formula("(SELECT d.original_filename FROM institution_agreement_documents d WHERE d.institution_id = id)")
+    private String agreementDocumentFilename;
+
+    @Formula("(SELECT d.file_size FROM institution_agreement_documents d WHERE d.institution_id = id)")
+    private Long agreementDocumentSize;
 
     /*
      * RECIBE PRACTICANTES

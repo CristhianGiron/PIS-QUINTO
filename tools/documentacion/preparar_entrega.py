@@ -24,7 +24,7 @@ PROJECT = Path(__file__).resolve().parents[2]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--jar', required=True, type=Path)
+    parser.add_argument('--war', required=True, type=Path)
     parser.add_argument('--frontend-build', required=True, type=Path)
     parser.add_argument('--output-dir', required=True, type=Path)
     args = parser.parse_args()
@@ -34,14 +34,14 @@ def main():
     package = args.output_dir.resolve()
     if package == PROJECT or PROJECT in package.parents or package.exists():
         raise SystemExit('Use una carpeta nueva fuera del repositorio')
-    if not args.jar.is_file() or not (args.frontend_build / 'index.html').is_file():
-        raise SystemExit('Se necesitan un JAR y un frontend ya compilados')
-    with zipfile.ZipFile(args.jar) as jar:
-        if f'Implementation-Version: {version}' not in jar.read('META-INF/MANIFEST.MF').decode():
-            raise SystemExit('La versión del JAR no corresponde a VERSION')
+    if not args.war.is_file() or not (args.frontend_build / 'index.html').is_file():
+        raise SystemExit('Se necesitan un WAR y un frontend ya compilados')
+    with zipfile.ZipFile(args.war) as war:
+        if f'Implementation-Version: {version}' not in war.read('META-INF/MANIFEST.MF').decode():
+            raise SystemExit('La versión del WAR no corresponde a VERSION')
     package.mkdir(parents=True)
     (package / 'backend').mkdir()
-    shutil.copy2(args.jar, package / 'backend' / args.jar.name)
+    shutil.copy2(args.war, package / 'backend' / args.war.name)
     shutil.copytree(args.frontend_build, package / 'frontend')
     shutil.copy2(PROJECT / 'VERSION', package / 'VERSION')
     shutil.copy2(PROJECT / 'PC01_BackEnd/.env.prod.example', package / '.env.prod.example')
@@ -50,13 +50,13 @@ def main():
         shutil.copy2(PROJECT / 'tools/documentacion' / name, package / 'herramientas' / name)
     (package / 'README.txt').write_text(
         f'SGP {version} — candidata para aceptación institucional\n\n'
-        'backend/: JAR ejecutable. frontend/: contenido para el servidor web.\n'
+        'backend/: WAR ejecutable, instalable en Tomcat 11. frontend/: contenido para el servidor web.\n'
         '.env.prod.example: plantilla sin credenciales; completar en una ubicación privada.\n'
         'herramientas/: iniciador productivo y comprobaciones de respaldo/restauración.\n'
         'No se incluye ninguna base de datos ni archivo de credenciales.\n\n'
-        'Requisitos: Java 25 LTS compatible con el JAR, MySQL configurado,\n'
+        'Requisitos: Java 25 LTS compatible con el WAR, MySQL configurado,\n'
         'y un servidor web para el frontend. El iniciador usa loopback de forma predeterminada.\n'
-        'Completar conexión, secreto JWT persistente y ruta SGP_JAR antes de iniciarlo.\n'
+        'Completar conexión, secreto JWT persistente y ruta SGP_WAR antes de iniciarlo.\n'
         'Flyway aplica migraciones al arrancar: respaldar, restaurar y ensayar antes de\n'
         'actualizar otra instalación. La base local de desarrollo ya se verificó en V27.\n\n'
         'Guía completa en el repositorio: tools/docs/operacion/despliegue-y-recuperacion.md\n'

@@ -12,6 +12,7 @@
 
 import { IconButton } from './IconButton';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 
 // Only transient success confirmations disappear automatically.
@@ -19,6 +20,7 @@ const ALERT_AUTO_HIDE_MS = 3000;
 
 export function Alert({ tone = 'info', children, dismissible = true }) {
   const [visible, setVisible] = useState(true);
+  const [dialogTarget, setDialogTarget] = useState(null);
   const styles = {
     error: 'border-danger bg-danger-soft text-danger-strong dark:border-danger/40 dark:bg-danger-soft dark:text-danger-strong',
     success: 'border-success bg-success-soft text-success-strong dark:border-success/40 dark:bg-success-soft dark:text-success-strong',
@@ -32,6 +34,25 @@ export function Alert({ tone = 'info', children, dismissible = true }) {
     warning: AlertTriangle,
   };
   const Icon = icons[tone] || Info;
+
+  useEffect(() => {
+    if (tone !== 'error' || !visible) {
+      setDialogTarget(null);
+      return undefined;
+    }
+
+    const syncDialogTarget = () => {
+      const dialogs = document.querySelectorAll('[role="dialog"]');
+      const topDialog = dialogs[dialogs.length - 1];
+      const target = topDialog?.querySelector('.sgp-dialog-content') || null;
+      setDialogTarget((current) => current === target ? current : target);
+    };
+
+    syncDialogTarget();
+    const observer = new MutationObserver(syncDialogTarget);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [tone, visible]);
 
   useEffect(() => {
     setVisible(true);
@@ -53,7 +74,7 @@ export function Alert({ tone = 'info', children, dismissible = true }) {
     return null;
   }
 
-  return (
+  const alert = (
     <div
       className={`sgp-alert flex w-full min-w-0 items-start gap-3 rounded-lg border p-3 text-sm leading-6 ${styles[tone] || styles.info}`}
       role={tone === 'error' ? 'alert' : 'status'}
@@ -66,4 +87,6 @@ export function Alert({ tone = 'info', children, dismissible = true }) {
       )}
     </div>
   );
+
+  return dialogTarget ? createPortal(alert, dialogTarget) : alert;
 }

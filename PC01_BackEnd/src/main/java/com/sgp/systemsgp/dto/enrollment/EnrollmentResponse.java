@@ -33,11 +33,15 @@ public class EnrollmentResponse {
 
     private String studentFullName;
 
+    private String studentProfileImageUrl;
+
     private String studentIdentification;
 
     private String studentEmail;
 
     private String studentPhone;
+
+    private String studentAddress;
 
     private Long practiceId;
 

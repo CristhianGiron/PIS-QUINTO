@@ -16,6 +16,11 @@ API REST de PIS-QUINTO implementada con Spring Boot y Maven. El proyecto requier
 un JDK 25 LTS completo y MySQL; la configuración de perfiles y base de datos está centralizada en la
 [guía de entornos](../tools/docs/operacion/configuracion-entornos.md).
 
+El paquete de despliegue es un WAR ejecutable: `./mvnw package` genera
+`target/PC01_BackEnd-1.0.0-rc.1.war`. Se puede instalar en un contenedor servlet
+compatible con Jakarta Servlet 6.1 (Tomcat 11) o arrancar directamente con
+`java -jar target/PC01_BackEnd-1.0.0-rc.1.war`.
+
 ## Ejecución y pruebas
 
 Desde `PC01_BackEnd`:

@@ -52,7 +52,7 @@ const messages = {
     'nav.photos': 'Evidencias',
     'nav.forms': 'Entrevistas',
     'nav.observation-forms': 'Fichas de observación',
-    'nav.courses': 'Paralelos y prácticas',
+    'nav.courses': 'Organizar paralelos',
     'nav.practice-archive': 'Archivo de prácticas',
     'nav.didactic-plans': 'Planificaciones didácticas',
     'nav.documents': 'Documentos de práctica',

@@ -111,7 +111,8 @@ public class Account {
     private AcademicCycle academicCycle;
 
     /*
-     * Carrera que delimita la gestión del director de prácticas.
+     * Carrera de adscripción para dirección y tutoría de prácticas.
+     * La asignación operativa del tutor a cada curso se conserva en Course.
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "career_id")

@@ -11,7 +11,7 @@
  */
 
 import { fieldClass } from './FormControls';
-import { useEffect, useMemo, useState } from 'react';
+import { Children, cloneElement, isValidElement, useEffect, useMemo, useState } from 'react';
 import { SecondaryButton } from './ActionBar';
 import { FilterPanel } from './FilterPanel';
 import { ListToolbar } from './ListToolbar';
@@ -22,11 +22,15 @@ import { usePracticeWorkspace } from '../../features/practices/context/PracticeW
 import { relevantTableColumns, isSecondaryColumn } from '../../utils/tablePresentation';
 import { useCompactViewport } from '../../hooks/useCompactViewport';
 import { UserContent, isInterfaceValueKey } from './UserContent';
+import { ActionMenu } from './ActionMenu';
+import { Avatar } from '../Avatar';
+import { useAuth } from '../../features/auth/context/AuthContext';
 
-function renderRecordValue(column, row) {
+function renderRecordValue(column, row, token, showAvatar = false) {
   const value = column.render ? column.render(row) : formatValue(row[column.key], column.key);
-  return column.key === 'actions' || isInterfaceValueKey(column.key)
-    ? value : <UserContent>{value}</UserContent>;
+  const picture = row.profileImageUrl || row.studentProfileImageUrl;
+  const content = column.key === 'actions' || isInterfaceValueKey(column.key) ? value : <UserContent>{value}</UserContent>;
+  return picture && showAvatar ? <span className="inline-flex min-w-0 items-center gap-2"><Avatar token={token} size="sm" className="!h-8 !w-8 !text-[0.65rem]" profile={{id:row.accountId||row.studentId||row.id,username:row.username||row.student,names:row.names||row.studentFullName,lastNames:row.lastNames,profileImageUrl:picture}}/><span className="min-w-0">{content}</span></span> : content;
 }
 
 const tableShellClass =
@@ -56,7 +60,11 @@ export function DataTable({
   toolbarActions,
   ownRecords = false,
   contextColumns = [],
+  renderDetails,
+  detailsTitle = 'Datos principales',
+  detailsDescription = 'Información completa del registro seleccionado.',
 }) {
+  const { token } = useAuth();
   const compact = useCompactViewport();
   const practice = usePracticeWorkspace();
   const visibleColumns = relevantTableColumns(columns, { practice, ownRecords, contextColumns });
@@ -70,14 +78,34 @@ export function DataTable({
   const [detailRow, setDetailRow] = useState(null);
   useEffect(() => { setDetailRow(null); }, [columnSignature, practice?.id]);
   const selectedColumns = visibleColumns.filter(column => !hiddenColumns.includes(column.key));
+  const avatarColumnKey = selectedColumns.find(column => ['username','student'].includes(column.key))?.key
+    || selectedColumns.find(column => ['name','studentFullName'].includes(column.key))?.key;
   const detailColumns = visibleColumns.filter(column => hiddenColumns.includes(column.key) && column.key !== 'actions');
   const actionColumn = selectedColumns.find(column => column.key === 'actions');
-  const showDetails = row => <SecondaryButton onClick={() => setDetailRow(row)}>Más datos</SecondaryButton>;
+  const renderActions = row => {
+    const rendered = actionColumn?.render
+      ? actionColumn.render(row)
+      : actionColumn ? formatValue(row.actions, 'actions') : null;
+    const showDetails = Boolean(renderDetails || detailColumns.length);
+    const detailsAction = { key: 'record-details', label: 'Ver más', section: 'consult', onClick: () => setDetailRow(row) };
+    if (isValidElement(rendered) && rendered.type === ActionMenu) {
+      const existingActions = (rendered.props.actions || []).map(action => ({ ...action, icon: undefined }));
+      if (!showDetails) return cloneElement(rendered, { actions: existingActions });
+      const groupedActions = existingActions.map(action => ({ ...action, section: action.section || 'manage' }));
+      const consultActions = groupedActions.filter(action => action.section === 'consult');
+      const manageActions = groupedActions.filter(action => action.section !== 'consult');
+      return cloneElement(rendered, { actions: [detailsAction, ...consultActions, ...manageActions] });
+    }
+    const actions = extractRowActions(rendered);
+    if (showDetails) actions.unshift(detailsAction);
+    if (actions.length) return <ActionMenu actions={actions} label={`Opciones de ${row.name || row.studentFullName || row.names || 'este registro'}`} />;
+    return rendered;
+  };
   const renderedColumns = [
     ...selectedColumns.filter(column => column.key !== 'actions'),
-    ...(actionColumn || detailColumns.length ? [{
+    ...(actionColumn || detailColumns.length || renderDetails ? [{
       ...(actionColumn || { key: 'actions', header: 'Detalle' }),
-      render: row => <div className="flex flex-wrap items-center justify-end gap-2">{detailColumns.length > 0 && showDetails(row)}{actionColumn && (actionColumn.render ? actionColumn.render(row) : formatValue(row.actions, 'actions'))}</div>,
+      render: renderActions,
     }] : []),
   ];
   const availableFilterFields = useMemo(
@@ -118,15 +146,15 @@ export function DataTable({
         />
       )}
 
-      <Modal open={Boolean(detailRow)} onClose={() => setDetailRow(null)} title="Más datos del registro" description="Información complementaria del registro seleccionado." maxWidth="max-w-2xl">
-        {detailRow && <dl className="grid gap-4 sm:grid-cols-2">{[...selectedColumns.filter(column => column.key !== 'actions').slice(0, 1), ...detailColumns].map(column => <div className="min-w-0" key={column.key}><dt className="text-sm text-muted">{column.header}</dt><dd className="mt-1 break-words text-heading">{renderRecordValue(column, detailRow)}</dd></div>)}</dl>}
+      <Modal open={Boolean(detailRow)} onClose={() => setDetailRow(null)} title={detailsTitle} description={detailsDescription} maxWidth={renderDetails ? 'max-w-3xl' : 'max-w-2xl'}>
+        {detailRow && (renderDetails ? renderDetails(detailRow) : <dl className="grid gap-4 sm:grid-cols-2">{[...selectedColumns.filter(column => column.key !== 'actions').slice(0, 1), ...detailColumns].map(column => <div className="min-w-0" key={column.key}><dt className="text-sm text-muted">{column.header}</dt><dd className="mt-1 break-words text-heading">{renderRecordValue(column, detailRow, token, column.key === avatarColumnKey)}</dd></div>)}</dl>)}
       </Modal>
       {!enableFilters && toolbarActions && <ListToolbar actions={toolbarActions} />}
       {loading && !effectiveRows?.length ? <TableSkeleton columns={visibleColumns} /> : !effectiveRows?.length ? (
         <EmptyState text={hasFilters ? 'No se encontraron resultados con los filtros aplicados.' : emptyText} />
       ) : (
         <div className={tableShellClass} aria-busy={loading || undefined}>
-          {compact ? <MobileRecords columns={renderedColumns} rows={pageRows} keyField={keyField} /> : <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
+          {compact ? <MobileRecords columns={renderedColumns} rows={pageRows} keyField={keyField} token={token} avatarColumnKey={avatarColumnKey} /> : <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
             <table className={tableClass}>
               <colgroup>
                 {renderedColumns.map((column) => (
@@ -157,7 +185,7 @@ export function DataTable({
                         className={`${getBodyCellClass(column.key)} ${getCellWrapClass(column.key)}`}
                         key={column.key}
                       >
-                        {renderRecordValue(column, row)}
+                        {renderRecordValue(column, row, token, column.key === avatarColumnKey)}
                       </td>
                     ))}
                   </tr>
@@ -176,13 +204,45 @@ export function DataTable({
   );
 }
 
-function MobileRecords({ columns, rows, keyField }) {
+function extractRowActions(node, actions = []) {
+  Children.forEach(node, child => {
+    if (!isValidElement(child)) return;
+    const props = child.props || {};
+    if (child.type === ActionMenu) {
+      actions.push(...(props.actions || []).map(action => ({ ...action, icon: undefined })));
+      return;
+    }
+    if (typeof props.onClick === 'function') {
+      const label = String(props['aria-label'] || props.title || textFromChildren(props.children)).replace(/\s+/g, ' ').trim();
+      if (label) actions.push({
+        key: `row-action-${actions.length}`,
+        label,
+        disabled: Boolean(props.disabled),
+        disabledReason: props.disabledReason,
+        section: 'manage',
+        onClick: props.onClick,
+      });
+      return;
+    }
+    extractRowActions(props.children, actions);
+  });
+  return actions;
+}
+
+function textFromChildren(children) {
+  return Children.toArray(children).map(child => {
+    if (typeof child === 'string' || typeof child === 'number') return String(child);
+    return isValidElement(child) ? textFromChildren(child.props?.children) : '';
+  }).filter(Boolean).join(' ');
+}
+
+function MobileRecords({ columns, rows, keyField, token, avatarColumnKey }) {
   const dataColumns = columns.filter(column => column.key !== 'actions');
   const primary = dataColumns.find(column => ['name','title','studentFullName','courseName'].includes(column.key)) || dataColumns[0];
   const status = dataColumns.find(column => ['status','enabled'].includes(column.key) && column !== primary);
   const rest = dataColumns.filter(column => column !== primary && column !== status);
   const actions = columns.find(column => column.key === 'actions');
-  const value = renderRecordValue;
+  const value = (column,row) => renderRecordValue(column,row,token,column.key===avatarColumnKey);
   const fields = (selected,row) => <dl className="grid gap-2 text-sm">{selected.map(column => <div key={column.key} className="min-w-0"><dt className="text-muted">{column.header}</dt><dd className="mt-0.5 break-words [overflow-wrap:anywhere] text-heading">{value(column,row)}</dd></div>)}</dl>;
   return <ul aria-label="Resultados del listado" className="divide-y divide-line">{rows.map((row,index) => <li key={row[keyField] || index} className="space-y-3 p-4">
     <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm text-muted">{primary?.header}</p><div className="mt-1 break-words font-semibold text-heading">{primary && value(primary,row)}</div></div>{status && <div className="flex-none">{value(status,row)}</div>}</div>

@@ -26,7 +26,7 @@ npm ci --prefix PC01_FrontEnd
 npm run build --prefix PC01_FrontEnd
 ```
 
-Entregables: `PC01_BackEnd/target/PC01_BackEnd-1.0.0-rc.1.jar` y el contenido completo de `PC01_FrontEnd/build/`. Copie ambos a una carpeta de versión fuera del repositorio y registre sus huellas SHA-256. El perfil predeterminado es de desarrollo; una instalación operativa debe usar explícitamente `prod`.
+Entregables: `PC01_BackEnd/target/PC01_BackEnd-1.0.0-rc.1.war` y el contenido completo de `PC01_FrontEnd/build/`. El WAR puede instalarse en Tomcat 11 o iniciarse con `java -jar`; la automatización de Loxasmart usa esta segunda modalidad con Java 25. Copie ambos a una carpeta de versión fuera del repositorio y registre sus huellas SHA-256. El perfil predeterminado es de desarrollo; una instalación operativa debe usar explícitamente `prod`.
 
 Prepare una copia privada de [la plantilla de variables](../../../PC01_BackEnd/.env.prod.example) fuera del repositorio, con permisos 0600. Complete la conexión y un secreto JWT de al menos 32 caracteres, generado aleatoriamente y mantenido entre reinicios. No publique ese archivo ni lo agregue a los paquetes de entrega. Spring no carga automáticamente archivos `.env`.
 

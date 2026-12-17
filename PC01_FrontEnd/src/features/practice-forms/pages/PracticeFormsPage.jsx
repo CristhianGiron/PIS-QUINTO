@@ -32,6 +32,7 @@ import { useConfirm } from "../../../components/ui/ConfirmDialog";
 import { usePracticeRequest, usePracticeWorkspace } from "../../practices/context/PracticeWorkspaceContext";
 import { useRecoverableDraft } from "../../../hooks/useRecoverableDraft";
 import { workflowCopy } from "../../../config/roleExperience";
+import { StudentDetails } from '../../accounts/components/StudentDetails';
 
 export function PracticeFormsPage({ mode = 'interviews' }) {
   const apiRequest = usePracticeRequest();
@@ -187,9 +188,9 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
     { key: 'title', header: config.singular[0].toUpperCase() + config.singular.slice(1) },
     { key: 'courseName', header: 'Paralelo' },
     activeView === 'assigned'
-      ? { key: 'studentFullName', header: 'Estudiante', render: (row) => row.studentFullName || row.student || '-' }
+      ? { key: 'studentFullName', header: 'Estudiante', render: (row) => row.studentFullName || row.studentEmail || 'Estudiante' }
       : activeView === 'managed'
-        ? { key: 'studentFullName', header: 'Estudiante', render: (row) => row.studentFullName || row.student || '-' }
+        ? { key: 'studentFullName', header: 'Estudiante', render: (row) => row.studentFullName || row.studentEmail || 'Estudiante' }
       : config.selfAnswered
         ? activeView === 'mine'
           ? null
@@ -602,6 +603,9 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
               emptyText={loading ? `Cargando ${config.plural}` : config.emptyText}
               loading={loading}
               rows={visibleForms}
+              detailsTitle="Ficha del estudiante"
+              detailsDescription="Datos principales del estudiante asociado a este formulario."
+              renderDetails={row => <StudentDetails student={row} />}
             />
           </SectionCard>
 

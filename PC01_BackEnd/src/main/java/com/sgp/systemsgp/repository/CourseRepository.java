@@ -36,6 +36,8 @@ public interface CourseRepository
 
     List<Course> findByPracticeTutor_UsernameAndDeletedFalse(String username);
 
+    List<Course> findByPracticeTutor_IdAndActiveTrueAndDeletedFalse(Long practiceTutorId);
+
     List<Course> findByInstitutionalTutor_UsernameAndDeletedFalse(String username);
 
     List<Course> findByAcademicCycle_IdAndDeletedFalse(Long academicCycleId);

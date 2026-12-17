@@ -41,6 +41,7 @@ import { PracticeFormsPage, ObservationFormsPage } from '../../practice-forms/pa
 import { DidacticPlansPage } from '../../documents/pages/DidacticPlansPage';
 import { DocumentsPage } from '../../documents/pages/DocumentsPage';
 import { SchedulesPage } from '../../schedules/pages/SchedulesPage';
+import { PracticeCatalogBoard } from '../components/PracticeCatalogBoard';
 
 const pages = { incidents: PracticeIncidentsPage, 'document-versions': PracticeDocumentVersionsPage, deadlines: PracticeDeadlinesPage, photos: PhotosPage, forms: PracticeFormsPage, 'observation-forms': ObservationFormsPage, 'didactic-plans': DidacticPlansPage, documents: DocumentsPage, schedules: SchedulesPage };
 const isStudentOnly = roles => roles.includes('ROLE_ESTUDIANTE') && !roles.some(role => ['ROLE_ADMIN', 'ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS', 'ROLE_TUTOR_INSTITUCIONAL', 'ROLE_DIRECTORA_INSTITUCION'].includes(role));
@@ -105,9 +106,10 @@ export function PracticeWorkspacePage({ route = 'dashboard' }) {
   });
   const groups = groupPractices(filtered);
   const currentGroup = groupPractices(rows).find(group => group.id === groupId);
+  const institutionalTutor = roles.includes('ROLE_TUTOR_INSTITUCIONAL') && !roles.some(role => ['ROLE_ADMIN','ROLE_DIRECTOR_PRACTICAS','ROLE_TUTOR_PRACTICAS','ROLE_ESTUDIANTE'].includes(role));
   const visibleRows = currentGroup ? filtered.filter(row => String(row.courseId ?? `practice-${row.id}`) === groupId) : student ? filtered : [];
   const queue = usePracticeQueue({ token, roles, revision: queueRevision,
-    enabled: !institutionalDirector && !practiceId && (student || Boolean(currentGroup)) && rows.some(row => row.status === 'APPROVED' && !row.archived && row.courseActive !== false) });
+    enabled: !institutionalDirector && !practiceId && (student || institutionalTutor || Boolean(currentGroup)) && rows.some(row => row.status === 'APPROVED' && !row.archived && row.courseActive !== false) });
   function openPractice(row) {
     lastListRoute.current = practiceListRoute({ status, courseId: groupId, query });
     setHashRoute(workspaceRoute(row.id));
@@ -122,9 +124,13 @@ export function PracticeWorkspacePage({ route = 'dashboard' }) {
     </div>
   </>;
 
+  if (!practiceId && roles.some(role => ['ROLE_ADMIN', 'ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS'].includes(role))) {
+    return <PracticeCatalogBoard />;
+  }
+
   if (!practiceId) return <>
     <PageHeader title={currentGroup?.label || title} contentTitle={Boolean(currentGroup)}
-      description={currentGroup ? <><UserContent>{currentGroup.cycle}</UserContent>{currentGroup.cycle && ' · '}{visibleRows.length} de {currentGroup.rows.length} prácticas visibles</> : student ? 'Abre tu práctica para ver qué debes hacer y acceder a tus documentos y actividades.' : 'Abre un paralelo y después la práctica de un estudiante para consultar o atender su trabajo.'}
+      description={currentGroup ? <><UserContent>{currentGroup.cycle}</UserContent>{currentGroup.cycle && ' · '}{visibleRows.length} de {currentGroup.rows.length} prácticas visibles</> : student ? 'Abre tu práctica para ver qué debes hacer y acceder a tus documentos y actividades.' : institutionalTutor ? 'Consulta directamente las prácticas de estudiantes asignados a tu institución.' : 'Abre un paralelo y después la práctica de un estudiante para consultar o atender su trabajo.'}
       helpText={currentGroup ? 'Consulta las prácticas de este paralelo. La búsqueda y el estado filtran esta lista sin cambiar el paralelo seleccionado.' : undefined} />
     {error && <Alert tone="error">{error}</Alert>}
     {groupId && <SecondaryButton icon={ArrowLeft} onClick={() => showList(status, '')}>Volver a paralelos</SecondaryButton>}
@@ -139,12 +145,21 @@ export function PracticeWorkspacePage({ route = 'dashboard' }) {
         <p className="text-sm text-body">{query ? 'No hay coincidencias. Prueba otra búsqueda.' : rows.length ? 'No hay prácticas con estos filtros. Puedes mostrar todas para encontrar la que buscas.' : student ? 'Aquí encontrarás las prácticas que te asigne el personal académico. Cuando tengas una asignada, podrás abrirla y comenzar a trabajar.' : 'No hay prácticas asignadas en esta vista. Puedes cambiar el estado o revisar la gestión de paralelos.'}</p>
         {rows.length > 0 && !query && <SecondaryButton onClick={() => showList('all', groupId, '')}>Mostrar todas las prácticas</SecondaryButton>}
       </SectionCard> : null}
-    {!student && !groupId && <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{groups.map(group => <WorkCard key={group.id} imagePath={group.rows.find(row => row.coverImageUrl)?.coverImageUrl} contentTitle title={group.label} description={<>{group.cycle && <><UserContent>{group.cycle}</UserContent> · </>}{`${group.rows.length} práctica(s)`}</>} onClick={() => showList(status, group.id)} />)}</div>}
-    {student && groupPractices(groupId ? visibleRows : filtered).map(group => <section key={group.id} className="space-y-3" aria-label={group.label}>
-      <div><h2 className="text-base font-semibold text-heading"><UserContent>{group.label}</UserContent></h2>{group.cycle && <p className="text-sm text-muted"><UserContent>{group.cycle}</UserContent></p>}</div>
-      <PracticeList rows={group.rows} student roles={roles} queue={queue} onOpen={openPractice} />
-    </section>)}
-    {!student && currentGroup && <PracticeList rows={visibleRows} roles={roles} queue={queue} onOpen={openPractice} />}
+    {!student && !institutionalTutor && !groupId && <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{groups.map(group => <WorkCard key={group.id} imagePath={group.rows.find(row => row.coverImageUrl)?.coverImageUrl} contentTitle title={group.label} description={<>{group.cycle && <><UserContent>{group.cycle}</UserContent> · </>}{`${group.rows.length} práctica(s)`}</>} onClick={() => showList(status, group.id)} />)}</div>}
+    {student && filtered.length > 0 && <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {filtered.map(row => <WorkCard key={row.id}
+        imagePath={row.coverImageUrl}
+        contentTitle
+        title={row.practiceName || row.courseName || 'Práctica asignada'}
+        description={<>
+          <span className="block"><UserContent>{row.courseName || row.groupName || 'Paralelo asignado'}</UserContent>{row.educationalInstitutionName && <> · <UserContent>{row.educationalInstitutionName}</UserContent></>}</span>
+          <span className="mt-1 block">{practiceQueueStep(row, roles, queue).title}</span>
+          <span className="mt-2 block"><PracticeStatusBadge practice={row} /></span>
+        </>}
+        onClick={() => openPractice(row)}
+      />)}
+    </div>}
+    {!student && (currentGroup || institutionalTutor) && <PracticeList rows={institutionalTutor ? filtered : visibleRows} roles={roles} queue={queue} onOpen={openPractice} />}
   </>;
 
   if (loading) return <p role="status">Cargando práctica…</p>;
