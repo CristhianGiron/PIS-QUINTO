@@ -227,6 +227,12 @@ public class PracticePhotoService {
                 photo.getFileSize());
     }
 
+    public PracticePhotoFileResponse getContentForEnrollment(Long id,Long enrollmentId,String username){
+        PracticePhoto photo=getPhoto(id);
+        if(!java.util.Objects.equals(photo.getEnrollment().getId(),enrollmentId))throw new org.springframework.security.access.AccessDeniedException("La evidencia no pertenece a esta práctica");
+        return getContent(id,username);
+    }
+
     @Transactional
     public PracticePhotoFileResponse getPublicContent(String publicToken) {
 

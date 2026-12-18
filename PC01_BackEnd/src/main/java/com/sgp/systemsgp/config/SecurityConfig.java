@@ -156,7 +156,7 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/enrollments/*/incidents", "/api/enrollments/*/incidents/**", "/api/incidents/**")
                                                 .hasAnyRole("ESTUDIANTE","TUTOR_INSTITUCIONAL","TUTOR_PRACTICAS","DIRECTOR_PRACTICAS","ADMIN")
                                                 .requestMatchers(HttpMethod.POST,"/api/enrollments/*/document-versions/baseline")
-                                                .hasAnyRole("TUTOR_INSTITUCIONAL","TUTOR_PRACTICAS","DIRECTOR_PRACTICAS","ADMIN")
+                                                .hasAnyRole("ESTUDIANTE","TUTOR_INSTITUCIONAL","TUTOR_PRACTICAS","DIRECTOR_PRACTICAS","ADMIN")
                                                 .requestMatchers(HttpMethod.GET,"/api/enrollments/*/document-versions", "/api/enrollments/*/document-versions/**")
                                                 .hasAnyRole("ESTUDIANTE","TUTOR_INSTITUCIONAL","TUTOR_PRACTICAS","DIRECTOR_PRACTICAS","ADMIN")
                                                 .requestMatchers("/api/enrollments/*/deadlines")
@@ -243,6 +243,9 @@ public class SecurityConfig {
                                                 .hasRole("ESTUDIANTE")
                                                 .requestMatchers(HttpMethod.PATCH, "/api/practice-reports/*/review")
                                                 .hasAnyRole("TUTOR_PRACTICAS", "DIRECTOR_PRACTICAS")
+                                                .requestMatchers(HttpMethod.GET, "/api/practice-reports/*/annex-options")
+                                                .hasAnyRole("ESTUDIANTE", "TUTOR_PRACTICAS", "DIRECTOR_PRACTICAS",
+                                                                "ADMIN")
                                                 .requestMatchers(HttpMethod.GET, "/api/practice-reports/*/pdf")
                                                 .hasAnyRole("ESTUDIANTE", "TUTOR_PRACTICAS", "DIRECTOR_PRACTICAS",
                                                                 "ADMIN")
@@ -297,7 +300,7 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.GET, "/api/activity-evaluations/me")
                                                 .hasRole("ESTUDIANTE")
                                                 .requestMatchers(HttpMethod.GET, "/api/activity-evaluations/managed")
-                                                .hasRole("TUTOR_PRACTICAS")
+                                                .hasAnyRole("TUTOR_PRACTICAS", "DIRECTOR_PRACTICAS", "ADMIN")
                                                 .requestMatchers(HttpMethod.PUT, "/api/activity-evaluations/*")
                                                 .hasRole("TUTOR_PRACTICAS")
                                                 .requestMatchers(HttpMethod.GET, "/api/activity-evaluations/*/pdf")
@@ -312,7 +315,7 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.GET, "/api/practice-follow-up-reports/me")
                                                 .hasRole("ESTUDIANTE")
                                                 .requestMatchers(HttpMethod.GET, "/api/practice-follow-up-reports/managed")
-                                                .hasRole("TUTOR_PRACTICAS")
+                                                .hasAnyRole("TUTOR_PRACTICAS", "DIRECTOR_PRACTICAS", "ADMIN")
                                                 .requestMatchers(HttpMethod.PUT, "/api/practice-follow-up-reports/*")
                                                 .hasRole("TUTOR_PRACTICAS")
                                                 .requestMatchers(HttpMethod.GET, "/api/practice-follow-up-reports/*/pdf")
@@ -445,6 +448,10 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.PATCH,
                                                                 "/api/practice-forms/*/questions/*/interpretation")
                                                 .hasRole("ESTUDIANTE")
+                                                .requestMatchers(HttpMethod.GET, "/api/practice-forms/*/pdf")
+                                                .hasAnyRole("ESTUDIANTE", "TUTOR_INSTITUCIONAL",
+                                                                "DIRECTORA_INSTITUCION", "TUTOR_PRACTICAS",
+                                                                "DIRECTOR_PRACTICAS", "ADMIN")
                                                 .requestMatchers(HttpMethod.GET, "/api/practice-forms/*")
                                                 .hasAnyRole("ESTUDIANTE", "TUTOR_INSTITUCIONAL",
                                                                 "DIRECTORA_INSTITUCION", "TUTOR_PRACTICAS",

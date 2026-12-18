@@ -179,7 +179,7 @@ export function getReviewSections(moduleId, record, reviewValue) {
         arrays: [],
         entryFeedback: true,
       },
-      section("Acreditacion", "accreditationFeedback", [
+      section("Acreditación", "accreditationFeedback", [
         "totalMinutes",
         "totalTime",
         "deliveryDate",

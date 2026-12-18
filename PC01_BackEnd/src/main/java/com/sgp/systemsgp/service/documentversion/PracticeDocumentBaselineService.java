@@ -56,8 +56,20 @@ public class PracticeDocumentBaselineService {
  public int capture(String username,Long id){
   var e=enrollments.findForUpdate(id).orElseThrow(()->new NotFoundException("Práctica no encontrada"));
   var a=accounts.findByUsernameAndDeletedFalse(username).orElseThrow(()->new AccessDeniedException("Cuenta no disponible"));
-  if(!access.canViewEnrollment(e,a)||!access.isAdmin(a)&&!access.isDirectorForCourse(e.getCourse(),a)&&!access.isPracticeTutorForEnrollment(e,a)&&!access.isInstitutionalTutorForEnrollment(e,a))throw new AccessDeniedException("No puedes conservar este expediente");
+  boolean ownStudent=access.isStudentForEnrollment(e,a);
+  if(!access.canViewEnrollment(e,a)||!ownStudent&&!access.isAdmin(a)&&!access.isDirectorForCourse(e.getCourse(),a)&&!access.isPracticeTutorForEnrollment(e,a)&&!access.isInstitutionalTutorForEnrollment(e,a))throw new AccessDeniedException("No puedes conservar este expediente");
   int before=versions.list(id,username).size();
+  if(ownStudent){
+   for(var doc:plans.findByEnrollment_IdAndDeletedFalseOrderByIdAsc(id)){
+    var snapshot=planService.getById(doc.getId(),username);
+    versions.baseline(PracticeDocumentKind.L2,doc.getId(),e,username,snapshot,()->planService.exportCurrentPdf(doc.getId(),username));
+   }
+   for(var doc:finals.findByEnrollment_IdAndDeletedFalseOrderByIdAsc(id)){
+    var snapshot=finalService.getById(doc.getId(),username);
+    versions.baseline(PracticeDocumentKind.L3,doc.getId(),e,username,snapshot,()->finalService.exportCurrentPdf(doc.getId(),username));
+   }
+   return versions.list(id,username).size()-before;
+  }
   for(var doc:reports.findByEnrollment_IdAndDeletedFalseOrderByIdAsc(id)){
    if(!"APPROVED".equals(doc.getStatus().name()))continue;
    try{var snapshot=reportService.getById(doc.getId(),username);versions.baseline(PracticeDocumentKind.L1,doc.getId(),e,username,snapshot,()->reportService.exportApprovedPdf(doc.getId(),username));}

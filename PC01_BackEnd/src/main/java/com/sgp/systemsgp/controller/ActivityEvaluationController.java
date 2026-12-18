@@ -59,7 +59,7 @@ public class ActivityEvaluationController {
     }
 
     @GetMapping("/managed")
-    @PreAuthorize("hasRole('TUTOR_PRACTICAS')")
+    @PreAuthorize("hasAnyRole('TUTOR_PRACTICAS','DIRECTOR_PRACTICAS','ADMIN')")
     public List<ActivityEvaluationResponse> managedEvaluations(
             Authentication authentication) {
 

@@ -855,6 +855,42 @@ final class PdfWriter extends PdfLayoutSupport {
         }
     }
 
+    void writeAnnexSeparators(List<String> titles) throws IOException {
+        for (String title : titles) {
+            addSeparatorPage();
+            writeSeparatorTitle(title);
+        }
+    }
+
+    private void addSeparatorPage() throws IOException {
+        if (contentStream != null) contentStream.close();
+        PDPage page = new PDPage(PDRectangle.A4);
+        document.addPage(page);
+        contentStream = new PDPageContentStream(document, page);
+        pageNumber++;
+        y = pageHeight() - MARGIN;
+        if (universityBranding && pageNumber > 1) writeAcademicHeader();
+        y = pageHeight() - 112F;
+    }
+
+    private void writeSeparatorTitle(String title) throws IOException {
+        float fontSize = 22F;
+        float leading = 27F;
+        List<String> lines = wrapText(safeText(title), boldFont, fontSize, pageWidth() - 36F);
+        float bandHeight = Math.max(56F, lines.size() * leading + 22F);
+        float bandY = (pageHeight() - bandHeight) / 2F;
+        contentStream.setNonStrokingColor(TABLE_HEADER_GRAY);
+        contentStream.addRect(0F, bandY, pageWidth(), bandHeight);
+        contentStream.fill();
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            float baseline = pageHeight() / 2F + ((lines.size() - 1) * leading / 2F) - i * leading - 8F;
+            writeTextAt(line, boldFont, fontSize, Color.WHITE,
+                    (pageWidth() - textWidth(line, boldFont, fontSize)) / 2F, baseline);
+        }
+        contentStream.setNonStrokingColor(Color.BLACK);
+    }
+
     private void addPage() throws IOException {
         addPage(false);
     }

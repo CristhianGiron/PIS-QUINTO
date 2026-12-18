@@ -11,6 +11,9 @@
  */
 
 import { UserContent } from '../../../../components/ui/UserContent';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Lightbulb, MessageCircle, X } from 'lucide-react';
 
 import { formatValue, labelFromKey } from "../../../../utils/format";
 import { getApiBaseUrl } from "../../../../api/client";
@@ -22,7 +25,7 @@ export const feedbackMetaClass = 'mt-2 text-xs leading-5 text-accent-strong dark
 export function SectionFeedbackThread({ entries }) {
   return (
     <div className="mt-4 rounded-lg border-l-[3px] border-accent bg-success-soft p-3 dark:border-accent dark:bg-accent-soft">
-      <h4 className="m-0 mb-2 text-xs font-semibold uppercase text-accent-strong dark:text-accent-strong">Retroalimentación de la seccion</h4>
+      <h4 className="m-0 mb-2 text-xs font-semibold uppercase text-accent-strong dark:text-accent-strong">Retroalimentación de la sección</h4>
       <ol className="grid list-none gap-2 p-0 m-0">
         {entries.map((entry) => (
           <li className="border-t border-success/15 pt-2 first:border-t-0 first:pt-0 dark:border-accent/20" key={entry.id}>
@@ -70,7 +73,7 @@ export function feedbackSectionLabel(key) {
     ? baseKey.charAt(0).toLowerCase() + baseKey.slice(1)
     : key;
   const labels = {
-    accreditation: 'Acreditacion',
+    accreditation: 'Acreditación',
     activities: 'Actividades',
     activity: 'Actividad',
     approval: 'Aprobación',
@@ -290,7 +293,7 @@ function orderedSectionKeys(section) {
 
 const DETAIL_SECTIONS = [
   {
-    title: 'Identificacion',
+    title: 'Identificación',
     matches: (key) => /^(code|name|studentFullName|studentIdentification|studentEmail|studentPhone|email|phone)$/i.test(key),
   },
   {
@@ -402,7 +405,7 @@ const MODULE_DETAIL_SECTIONS = {
   'completed-records': [
     detailSection('Datos generales', [...COMMON_GENERAL_FIELDS, 'deliveryDate'], ['generalInfoFeedback']),
     detailSection('Actividades', [], ['activitiesFeedback'], ['entries']),
-    detailSection('Acreditacion', ['totalMinutes', 'totalTime', 'deliveryDate'], ['accreditationFeedback']),
+      detailSection('Acreditación', ['totalMinutes', 'totalTime', 'deliveryDate'], ['accreditationFeedback']),
   ],
 };
 
@@ -430,6 +433,10 @@ function isFeedbackKey(key) {
 function feedbackLabel(key) {
   if (/suggestions/i.test(key)) {
     return 'Sugerencias';
+  }
+
+  if (/recommendations/i.test(key)) {
+    return 'Recomendaciones';
   }
 
   const source = finalFeedbackSource(key);
@@ -595,12 +602,63 @@ export function makeColumns(rows, parent, moduleId, token) {
   const visibleKeys = [...regularKeys, ...feedbackKeys]
     .filter((key, index, values) => values.indexOf(key) === index);
 
-  return visibleKeys.map((key) => ({
-    key,
-    secondary: !isFeedbackKey(key) && regularKeys.indexOf(key) >= regularLimit,
-    header: isFeedbackKey(key) ? feedbackLabel(key, moduleId) : labelFromKey(key),
-    render: (row) => renderTableValue(row, key, parent, moduleId, token),
-  }));
+  const preferredHost = regularKeys.find((key) => /developedActivities|activities|description|title|name/i.test(key));
+  const noteHostKey = (preferredHost && regularKeys.indexOf(preferredHost) < regularLimit ? preferredHost : null)
+    || regularKeys[0]
+    || feedbackKeys[0];
+  const columns = visibleKeys
+    .filter((key) => !isFeedbackKey(key))
+    .map((key) => ({
+      key,
+      secondary: regularKeys.indexOf(key) >= regularLimit,
+      header: labelFromKey(key),
+      ...collectionColumnSizing(key),
+      render: (row) => (
+        <div className="flex min-w-0 items-start gap-2">
+          <div className="min-w-0 flex-1">{renderTableValue(row, key, parent, moduleId, token)}</div>
+          {key === noteHostKey && <EntryNotes notes={feedbackKeys.map((noteKey) => ({ key: noteKey, label: feedbackLabel(noteKey), value: row[noteKey], meta: resolveFeedbackMeta(parent || {}, noteKey, row?.id || 0) }))} />}
+        </div>
+      ),
+      renderFull: (row) => (
+        <div className="space-y-3">
+          <div>{renderTableValue(row, key, parent, moduleId, token, { fullText: true })}</div>
+          {key === noteHostKey && feedbackKeys.map((noteKey) => row[noteKey] && (
+            <div className="rounded-lg border border-line bg-panel-soft p-3" key={noteKey}>
+              <p className="mb-1 text-xs font-semibold text-heading">{feedbackLabel(noteKey)}</p>
+              {resolveFeedbackMeta(parent || {}, noteKey, row?.id || 0) && <p className="mb-2 text-xs text-muted">{formatFeedbackMeta(resolveFeedbackMeta(parent || {}, noteKey, row?.id || 0))}</p>}
+              <p className="m-0 whitespace-pre-wrap break-words text-sm leading-6 text-body"><UserContent>{row[noteKey]}</UserContent></p>
+            </div>
+          ))}
+        </div>
+      ),
+    }));
+
+  if (columns.length === 0 && feedbackKeys.length > 0) {
+    columns.push({
+      key: 'observations',
+      header: 'Registro',
+      render: (row) => <EntryNotes notes={feedbackKeys.map((noteKey) => ({ key: noteKey, label: feedbackLabel(noteKey), value: row[noteKey], meta: resolveFeedbackMeta(parent || {}, noteKey, row?.id || 0) }))} />,
+    });
+  }
+
+  return columns;
+}
+
+function collectionColumnSizing(key) {
+  const normalized = key.toLowerCase();
+  if (normalized === 'activitydate' || normalized === 'supervisiondate' || normalized === 'startdate') {
+    return { width: '9rem', noWrap: true };
+  }
+  if (normalized === 'starttime' || normalized === 'endtime') {
+    return { width: '6.75rem', noWrap: true };
+  }
+  if (normalized === 'totaltime' || normalized === 'totalminutes') {
+    return { width: '7.25rem', noWrap: true };
+  }
+  if (normalized === 'developedactivities' || normalized === 'activities') {
+    return { flexible: true };
+  }
+  return {};
 }
 
 const COLLECTION_KEY_PRIORITY = [
@@ -636,8 +694,17 @@ function priorityIndex(key, keys) {
   return index >= 0 ? index : COLLECTION_KEY_PRIORITY.length + keys.indexOf(key);
 }
 
-function renderTableValue(row, key, parent, moduleId, token) {
+function renderTableValue(row, key, parent, moduleId, token, { fullText = false } = {}) {
   const value = formatValue(row[key], key);
+
+  if (isExpandableTextKey(key) && row[key]) {
+    if (fullText) {
+      return <div className="whitespace-pre-wrap break-words"><UserContent>{value}</UserContent></div>;
+    }
+    return (
+      <ExpandableText value={value} />
+    );
+  }
 
   if (key === 'evidenceLink' && row[key]) {
     return <EvidenceViewerLink url={row[key]} />;
@@ -653,6 +720,264 @@ function renderTableValue(row, key, parent, moduleId, token) {
     <div className="space-y-1">
       <div>{value}</div>
       {meta && <div className={feedbackMetaClass}>{formatFeedbackMeta(meta)}</div>}
+    </div>
+  );
+}
+
+function isExpandableTextKey(key) {
+  return /activities|description|presentation|objective|methodology|antecedents|conclusion|recommendation|observation|notes|resources|summary|result/i.test(key)
+    && !/evidence|feedback/i.test(key);
+}
+
+function anchorPopover(bounds, popoverHeight, preferredWidth) {
+  const gutter = 12;
+  const topbar = document.querySelector('.sgp-app-topbar')?.getBoundingClientRect();
+  const safeTop = topbar && topbar.bottom > 0 && topbar.top <= gutter
+    ? Math.max(gutter, topbar.bottom + 8)
+    : gutter;
+  const width = Math.min(preferredWidth, Math.max(1, window.innerWidth - gutter * 2));
+  const below = Math.max(0, window.innerHeight - bounds.bottom - 8 - gutter);
+  const above = Math.max(0, bounds.top - safeTop - 8);
+  const viewportSpace = Math.max(90, window.innerHeight - safeTop - gutter);
+  let top;
+  let maxHeight;
+  if (popoverHeight <= viewportSpace && below >= popoverHeight) {
+    top = bounds.bottom + 8;
+    maxHeight = popoverHeight;
+  } else if (popoverHeight <= viewportSpace && above >= popoverHeight) {
+    top = bounds.top - popoverHeight - 8;
+    maxHeight = popoverHeight;
+  } else if (popoverHeight <= viewportSpace) {
+    maxHeight = popoverHeight;
+    top = Math.max(safeTop, Math.min(bounds.top - Math.max(0, (popoverHeight - bounds.height) / 2), window.innerHeight - maxHeight - gutter));
+  } else {
+    top = safeTop;
+    maxHeight = viewportSpace;
+  }
+  const left = Math.max(gutter, Math.min(bounds.left, window.innerWidth - width - gutter));
+  return { top, left, maxHeight, scrollable: popoverHeight > viewportSpace };
+}
+
+function ExpandableText({ value }) {
+  const [hasOverflow, setHasOverflow] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState(null);
+  const previewRef = useRef(null);
+  const triggerRef = useRef(null);
+  const popoverRef = useRef(null);
+
+  useEffect(() => {
+    const element = previewRef.current;
+    if (!element) return undefined;
+    const measure = () => setHasOverflow(element.scrollHeight > element.clientHeight + 1);
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(element);
+    return () => observer?.disconnect();
+  }, [value]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const dismiss = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+      if (event.type === 'pointerdown' && !triggerRef.current?.contains(event.target) && !popoverRef.current?.contains(event.target)) setOpen(false);
+      if (event.type === 'focusin' && !triggerRef.current?.contains(event.target) && !popoverRef.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('keydown', dismiss);
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    return () => {
+      document.removeEventListener('keydown', dismiss);
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+    };
+  }, [open]);
+
+  const updatePosition = () => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const bounds = trigger.getBoundingClientRect();
+    if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) {
+      setOpen(false);
+      return;
+    }
+    setPosition(anchorPopover(bounds, popoverRef.current?.scrollHeight || 320, 400));
+  };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const reposition = () => updatePosition();
+    window.addEventListener('resize', reposition);
+    document.addEventListener('scroll', reposition, true);
+    return () => {
+      window.removeEventListener('resize', reposition);
+      document.removeEventListener('scroll', reposition, true);
+    };
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (open) {
+      updatePosition();
+      popoverRef.current?.querySelector('button')?.focus({ preventScroll: true });
+    }
+  }, [open]);
+
+  const showFullText = (event) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    setPosition(anchorPopover(bounds, 320, 400));
+    setOpen(true);
+  };
+
+  return (
+    <div className="min-w-0">
+      <div className="max-h-[4.5rem] min-w-0 overflow-hidden whitespace-pre-wrap break-words leading-6" ref={previewRef}>
+        <UserContent>{value}</UserContent>
+      </div>
+      {hasOverflow && (
+        <button
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          className="mt-0.5 inline-flex min-h-6 items-center text-sm font-semibold text-primary underline decoration-primary/50 underline-offset-2 hover:text-primary-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          onClick={(event) => (open ? setOpen(false) : showFullText(event))}
+          ref={triggerRef}
+          type="button"
+        >
+          Más
+        </button>
+      )}
+      {open && position && createPortal(
+        <div
+          aria-label="Texto completo"
+          className={`fixed z-[25] w-[min(25rem,calc(100vw-1.5rem))] ${position.scrollable ? 'overflow-y-auto' : 'overflow-y-visible'} rounded-xl border border-line bg-panel p-4 text-left shadow-xl`}
+          ref={popoverRef}
+          role="dialog"
+          style={{ top: position.top, left: position.left, maxHeight: position.scrollable ? position.maxHeight : undefined }}
+        >
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h4 className="m-0 text-sm font-semibold text-heading">Texto completo</h4>
+            <button aria-label="Cerrar texto completo" className="rounded p-1 text-muted hover:bg-panel-soft hover:text-heading" onClick={() => { setOpen(false); triggerRef.current?.focus(); }} type="button"><X aria-hidden="true" size={17} /></button>
+          </div>
+          <p className="m-0 whitespace-pre-wrap break-words text-sm leading-6 text-body"><UserContent>{value}</UserContent></p>
+        </div>,
+        document.body,
+      )}
+    </div>
+  );
+}
+
+function EntryNotes({ notes = [] }) {
+  const [openKey, setOpenKey] = useState(null);
+  const [position, setPosition] = useState(null);
+  const triggersRef = useRef(null);
+  const activeTriggerRef = useRef(null);
+  const popoverRef = useRef(null);
+  const messages = notes
+    .filter((item) => typeof item.value === 'string' && item.value.trim())
+    .map((item) => ({
+      ...item,
+      Icon: /suggestions|recommendations/i.test(item.key) ? Lightbulb : MessageCircle,
+    }));
+
+  useEffect(() => {
+    if (!openKey) return undefined;
+    const dismiss = (event) => {
+      if (event.key === 'Escape') {
+        setOpenKey(null);
+        activeTriggerRef.current?.focus();
+      }
+      if (event.type === 'pointerdown' && !triggersRef.current?.contains(event.target) && !popoverRef.current?.contains(event.target)) setOpenKey(null);
+      if (event.type === 'focusin' && !triggersRef.current?.contains(event.target) && !popoverRef.current?.contains(event.target)) setOpenKey(null);
+    };
+    document.addEventListener('keydown', dismiss);
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    return () => {
+      document.removeEventListener('keydown', dismiss);
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+    };
+  }, [openKey]);
+
+  const updatePosition = () => {
+    if (!activeTriggerRef.current) return;
+    const bounds = activeTriggerRef.current.getBoundingClientRect();
+    if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) {
+      setOpenKey(null);
+      return;
+    }
+    setPosition(anchorPopover(bounds, popoverRef.current?.scrollHeight || 220, 320));
+  };
+
+  useEffect(() => {
+    if (!openKey) return undefined;
+    const reposition = () => updatePosition();
+    window.addEventListener('resize', reposition);
+    document.addEventListener('scroll', reposition, true);
+    return () => {
+      window.removeEventListener('resize', reposition);
+      document.removeEventListener('scroll', reposition, true);
+    };
+  }, [openKey]);
+
+  useLayoutEffect(() => {
+    if (openKey) {
+      updatePosition();
+      popoverRef.current?.querySelector('button')?.focus({ preventScroll: true });
+    }
+  }, [openKey]);
+
+  if (!messages.length) return <span className="text-muted" aria-label="Sin recomendaciones">—</span>;
+
+  const toggle = (event, key) => {
+    if (openKey === key) {
+      setOpenKey(null);
+      return;
+    }
+    activeTriggerRef.current = event.currentTarget;
+    setPosition(anchorPopover(event.currentTarget.getBoundingClientRect(), 220, 320));
+    setOpenKey(key);
+  };
+  const active = messages.find((item) => item.key === openKey);
+
+  return (
+    <div className="inline-flex items-center gap-1" ref={triggersRef}>
+      {messages.map(({ key, label, Icon }) => (
+        <button
+          aria-label={`Ver ${label.toLowerCase()}`}
+          aria-expanded={openKey === key}
+          className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-panel-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${openKey === key ? 'bg-panel-soft text-primary' : 'text-body'}`}
+          key={key}
+          onClick={(event) => toggle(event, key)}
+          title={`Hay ${label.toLowerCase()}`}
+          type="button"
+        >
+          <Icon aria-hidden="true" size={18} />
+          <span aria-hidden="true" className="absolute right-1 top-1 h-2 w-2 rounded-full border border-panel bg-warning-strong" />
+        </button>
+      ))}
+      {active && position && createPortal(
+        <div
+          className={`fixed z-[25] w-[min(20rem,calc(100vw-1.5rem))] ${position.scrollable ? 'overflow-y-auto' : 'overflow-y-visible'} rounded-xl border border-line bg-panel p-4 text-left shadow-xl`}
+          ref={popoverRef}
+          role="dialog"
+          aria-label={active.label}
+          style={{ top: position.top, left: position.left, maxHeight: position.scrollable ? position.maxHeight : undefined }}
+        >
+          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-heading">
+            <active.Icon aria-hidden="true" size={17} />
+            {active.label}
+            <button aria-label="Cerrar observación" className="ml-auto rounded p-1 text-muted hover:bg-panel-soft hover:text-heading" onClick={() => { setOpenKey(null); activeTriggerRef.current?.focus(); }} type="button"><X aria-hidden="true" size={16} /></button>
+          </div>
+          {active.meta && <p className="mb-2 text-xs text-muted">{formatFeedbackMeta(active.meta)}</p>}
+          <ul className="m-0 list-disc space-y-2 pl-5 text-sm leading-5 text-body">
+            {active.value.split(/\r?\n/).map((line, index) => line.trim() && <li key={`${index}-${line.slice(0, 24)}`}><UserContent>{line.trim()}</UserContent></li>)}
+          </ul>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }

@@ -26,7 +26,7 @@ export function scopePracticePayload(path, payload, practice) {
   const segments = path.split('?')[0].split('/').filter(Boolean);
   const resource = segments[1];
   // History event IDs are not enrollment IDs; authorization is enforced by its endpoint.
-  if (resource === 'enrollments' && segments[3] === 'history') return payload;
+  if (resource === 'enrollments' && ['history', 'document-versions'].includes(segments[3])) return payload;
   if (resource !== 'enrollments' && !resources.has(resource)) return payload;
   const matches = row => resource === 'enrollments'
     ? same(row.id, practice.id)

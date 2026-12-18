@@ -562,7 +562,7 @@ export function InstitutionsPage({ scope = "practice", embedded = false, onOpen 
                   placeholder="Todos" emptyLabel="Todos" searchPlaceholder="Buscar cantón" />
               </Field>
               {!isUniversityScope && (
-                <Field label="Regimen">
+                <Field label="Régimen">
                   <Select
                     value={filters.regime}
                     onChange={(event) =>
@@ -813,7 +813,7 @@ export function InstitutionsPage({ scope = "practice", embedded = false, onOpen 
             </div>
             {!isUniversityScope && (
               <div className="grid grid-cols-2 gap-4">
-                <Field label="Regimen">
+                <Field label="Régimen">
                   <Select
                     value={form.regime || ""}
                     onChange={(event) => setField("regime", event.target.value)}
@@ -864,7 +864,7 @@ export function InstitutionsPage({ scope = "practice", embedded = false, onOpen 
                     }
                   />
                 </Field>
-                <Field className="md:col-span-2" label="Mision">
+                <Field className="md:col-span-2" label="Misión">
                   <Textarea
                     value={form.mission || ""}
                     onChange={(event) =>
@@ -872,7 +872,7 @@ export function InstitutionsPage({ scope = "practice", embedded = false, onOpen 
                     }
                   />
                 </Field>
-                <Field className="md:col-span-2" label="Vision">
+                <Field className="md:col-span-2" label="Visión">
                   <Textarea
                     value={form.vision || ""}
                     onChange={(event) => setField("vision", event.target.value)}

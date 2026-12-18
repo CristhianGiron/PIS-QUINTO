@@ -13,6 +13,7 @@
 package com.sgp.systemsgp.service;
 import com.sgp.systemsgp.service.documentversion.PracticeDocumentVersionService;
 import com.sgp.systemsgp.service.pdf.PdfExportService;
+import com.sgp.systemsgp.service.PracticePhotoService;
 
 import com.sgp.systemsgp.dto.practicereport.CreatePracticeReportRequest;
 import com.sgp.systemsgp.dto.practicereport.PracticeReportActivityWeekRequest;
@@ -50,10 +51,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.apache.pdfbox.multipdf.PDFMergerUtility;
+import org.apache.pdfbox.io.RandomAccessReadBuffer;
+import org.apache.pdfbox.io.IOUtils;
 
 @Service
 @RequiredArgsConstructor
@@ -72,6 +79,10 @@ public class PracticeReportService {
     private final NotificationService notificationService;
     private final FeedbackCommentService feedbackCommentService;
     private final PdfExportService pdfExportService;
+    private final PracticeFormService practiceFormService;
+    private final DidacticPlanService didacticPlanService;
+    private final PracticePhotoService practicePhotoService;
+    private final JdbcTemplate jdbcTemplate;
 
     @Transactional
     public PracticeReportResponse create(
@@ -203,18 +214,55 @@ public class PracticeReportService {
     }
 
     public byte[] exportApprovedPdf(Long id, String username) {
+        return exportApprovedPdf(id, username, List.of());
+    }
+
+    public byte[] exportApprovedPdf(Long id, String username, List<Long> annexVersionIds) {
+        return exportApprovedPdf(id,username,annexVersionIds,List.of(),List.of(),List.of(),false);
+    }
+
+    public byte[] exportApprovedPdf(Long id,String username,List<Long> annexVersionIds,List<Long> annexFormIds,List<Long> annexPlanIds,List<Long> annexPhotoIds,boolean includeAgreement){
         var document=getById(id,username);
         validateApprovedForExport(document.getStatus());
-        byte[] retained=documentVersions.retainedPdf(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L1,id);
-        return retained==null?renderPdf(id,username,true):retained;
+        // Keep retained versions as immutable history; downloads use the current
+        // renderer so new annex pages and layout fixes also reach existing reports.
+        return renderPdf(id,username,true,annexVersionIds,annexFormIds,annexPlanIds,annexPhotoIds,includeAgreement);
     }
 
     @Transactional
     public byte[] previewPdf(Long id, String username) {
-        return PdfPreview.mark(renderPdf(id, username, false));
+        return previewPdf(id, username, List.of());
+    }
+
+    @Transactional
+    public byte[] previewPdf(Long id,String username,List<Long> annexVersionIds){
+        return previewPdf(id,username,annexVersionIds,List.of(),List.of(),List.of(),false);
+    }
+
+    @Transactional
+    public byte[] previewPdf(Long id,String username,List<Long> annexVersionIds,List<Long> annexFormIds,List<Long> annexPlanIds,List<Long> annexPhotoIds,boolean includeAgreement){
+        return PdfPreview.mark(renderPdf(id,username,false,annexVersionIds,annexFormIds,annexPlanIds,annexPhotoIds,includeAgreement));
+    }
+
+    public L1AnnexOptions annexOptions(Long id,String username){
+        getById(id,username);
+        PracticeReport report=getReport(id);
+        Long institutionId=report.getEducationalInstitution()==null?null:report.getEducationalInstitution().getId();
+        boolean agreement=institutionId!=null&&jdbcTemplate.queryForObject("SELECT COUNT(*) FROM institution_agreement_documents WHERE institution_id = ?",Integer.class,institutionId)>0;
+        List<AnnexPhotoOption> photos=practicePhotoService.enrollmentPhotos(report.getEnrollment().getId(),username).stream()
+                .map(photo->new AnnexPhotoOption(photo.getId(),photo.getOriginalFilename(),photo.getPracticeDate(),photo.getDescription())).toList();
+        return new L1AnnexOptions(agreement,photos);
     }
 
     private byte[] renderPdf(Long id, String username, boolean requireApproved) {
+        return renderPdf(id,username,requireApproved,List.of(),List.of(),List.of(),List.of(),false);
+    }
+
+    private byte[] renderPdf(Long id, String username, boolean requireApproved,List<Long> annexVersionIds) {
+        return renderPdf(id,username,requireApproved,annexVersionIds,List.of(),List.of(),List.of(),false);
+    }
+
+    private byte[] renderPdf(Long id,String username,boolean requireApproved,List<Long> annexVersionIds,List<Long> annexFormIds,List<Long> annexPlanIds,List<Long> annexPhotoIds,boolean includeAgreement){
 
         PracticeReportResponse report = getById(id, username);
         if (requireApproved) validateApprovedForExport(report.getStatus());
@@ -235,7 +283,7 @@ public class PracticeReportService {
         general.addAll(DocumentPdfData.institution(pdfExportService, entity.getEducationalInstitution(),
                 report.getEducationalInstitutionName(), report.getEducationalInstitutionCode(),
                 report.getEducationalInstitutionAddress(), DocumentPdfData.institutionalTutor(entity.getEnrollment()), false));
-        return pdfExportService.createPdf("Informe de actividades cumplidas", List.of(
+        byte[] reportPdf=pdfExportService.createPdf("Informe de actividades cumplidas", List.of(
                 pdfExportService.section("Información general", general),
                 pdfExportService.section("Presentación", List.of(pdfExportService.field("@paragraph", report.getPresentation()))),
                 pdfExportService.section("Objetivos", List.of(
@@ -259,7 +307,64 @@ public class PracticeReportService {
                         pdfExportService.field("Estudiante", report.getStudentFullName()),
                         pdfExportService.field("Tutor Academico", DocumentPdfData.name(course.getPracticeTutor())),
                         pdfExportService.field("Rol", DocumentPdfData.tutorRole(course) + "\nTUTOR ACADÉMICO")))));
+        return appendAnnexPdfs(reportPdf,entity,annexVersionIds,annexFormIds,annexPlanIds,annexPhotoIds,includeAgreement,username);
     }
+
+    private byte[] appendAnnexPdfs(byte[] reportPdf,PracticeReport report,List<Long> versionIds,List<Long> formIds,List<Long> planIds,List<Long> photoIds,boolean includeAgreement,String username){
+        Long enrollmentId=report.getEnrollment().getId();
+        var annexes=documentVersions.annexPdfs(enrollmentId,versionIds,username);
+        List<AttachedAnnex> attached=new ArrayList<>();
+        for(var annex:annexes){
+            String title=switch(annex.kind()){
+                case L2 -> "Plan de Actividades"; case L3 -> "Informe Final del Tutor Institucional";
+                case L4 -> "Evaluación de Actividades"; case L5 -> "Reporte de Seguimiento";
+                case L6 -> "Registro de Actividades Cumplidas"; case L1 -> throw new IllegalArgumentException("L.1 no puede adjuntarse como anexo");
+            };
+            attached.add(new AttachedAnnex(annex.kind().ordinal()+1,title,annex.content()));
+        }
+        if(includeAgreement){
+            Long institutionId=report.getEducationalInstitution()==null?null:report.getEducationalInstitution().getId();
+            if(institutionId==null)throw new NotFoundException("La práctica no tiene una institución asociada para adjuntar comunicaciones.");
+            byte[] agreement=jdbcTemplate.query("SELECT data FROM institution_agreement_documents WHERE institution_id = ?",rs->rs.next()?rs.getBytes(1):null,institutionId);
+            if(agreement==null)throw new NotFoundException("La institución no tiene un convenio u oficio PDF disponible.");
+            attached.add(new AttachedAnnex(1,"Comunicaciones Interinstitucionales",agreement));
+        }
+        List<com.sgp.systemsgp.service.pdf.PdfExportService.PdfEvidenceImage> photos=new ArrayList<>();
+        for(Long photoId:new java.util.LinkedHashSet<>(photoIds==null?List.of():photoIds)){
+            var photo=practicePhotoService.getContentForEnrollment(photoId,enrollmentId,username);
+            String label=photo.getOriginalFilename();
+            photos.add(new PdfExportService.PdfEvidenceImage(label,photo.getData()));
+        }
+        if(!photos.isEmpty())attached.add(new AttachedAnnex(7,"Evidencias de la Práctica Preprofesional Realizada",pdfExportService.createEvidencePdf(photos)));
+        for(Long formId:new java.util.LinkedHashSet<>(formIds==null?List.of():formIds)){
+            var form=practiceFormService.getById(formId,username);
+            boolean observation=form.getFormKind()==com.sgp.systemsgp.enums.PracticeFormKind.OBSERVATION;
+            String title=observation ? "ANEXO 2: Instrumento de observación: Ficha de observación áulica" : "ANEXO 1: Instrumento de recolección de datos. Encuesta e entrevista";
+            attached.add(new AttachedAnnex(observation?9:8,title,practiceFormService.exportPdfForEnrollment(formId,enrollmentId,username)));
+        }
+        for(Long planId:new java.util.LinkedHashSet<>(planIds==null?List.of():planIds)){
+            var pdf=didacticPlanService.uploadedPdfForEnrollment(planId,enrollmentId,username);
+            attached.add(new AttachedAnnex(10,"ANEXO 3: Planificación Microcurricular",pdf.content()));
+        }
+        if(attached.isEmpty())return reportPdf;
+        attached.sort(Comparator.comparingInt(AttachedAnnex::order));
+        try(ByteArrayOutputStream output=new ByteArrayOutputStream()){
+            PDFMergerUtility merger=new PDFMergerUtility();
+            merger.addSource(new RandomAccessReadBuffer(reportPdf));
+            merger.addSource(new RandomAccessReadBuffer(pdfExportService.createAnnexSeparatorPdf("ANEXOS")));
+            for(var annex:attached){
+                merger.addSource(new RandomAccessReadBuffer(pdfExportService.createAnnexSeparatorPdf(annex.title())));
+                merger.addSource(new RandomAccessReadBuffer(annex.content()));
+            }
+            merger.setDestinationStream(output);
+            merger.mergeDocuments(IOUtils.createMemoryOnlyStreamCache());
+            return output.toByteArray();
+        }catch(IOException exception){throw new IllegalStateException("No se pudieron integrar los PDF seleccionados",exception);}
+    }
+
+    private record AttachedAnnex(int order,String title,byte[] content){}
+    public record AnnexPhotoOption(Long id,String filename,java.time.LocalDate practiceDate,String description){}
+    public record L1AnnexOptions(boolean agreementAvailable,List<AnnexPhotoOption> photos){}
 
     @Transactional
     public PracticeReportResponse update(

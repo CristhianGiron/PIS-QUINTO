@@ -97,7 +97,11 @@ class PracticeReportServiceTest {
                 institutionRepository,
                 notificationService,
                 feedbackCommentService,
-                pdfExportService);
+                pdfExportService,
+                org.mockito.Mockito.mock(PracticeFormService.class),
+                org.mockito.Mockito.mock(DidacticPlanService.class),
+                org.mockito.Mockito.mock(PracticePhotoService.class),
+                org.mockito.Mockito.mock(org.springframework.jdbc.core.JdbcTemplate.class));
     }
 
     @Test

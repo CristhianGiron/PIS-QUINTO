@@ -112,6 +112,16 @@ public class PracticeFormController {
                 authentication.getName());
     }
 
+    @GetMapping("/{id}/pdf")
+    @PreAuthorize("hasAnyRole('ESTUDIANTE','TUTOR_INSTITUCIONAL','DIRECTORA_INSTITUCION','TUTOR_PRACTICAS','DIRECTOR_PRACTICAS','ADMIN')")
+    public org.springframework.http.ResponseEntity<byte[]> exportPdf(
+            Authentication authentication,
+            @PathVariable Long id) {
+        return PdfResponseFactory.attachment(
+                practiceFormService.exportPdf(id, authentication.getName()),
+                "Instrumento de práctica " + id + ".pdf");
+    }
+
     @PostMapping("/{id}/duplicate")
     @PreAuthorize("hasRole('ESTUDIANTE')")
     public PracticeFormResponse duplicate(

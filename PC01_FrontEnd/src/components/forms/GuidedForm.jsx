@@ -50,18 +50,15 @@ export function GuidedForm(props) {
    {!all && <ol className="sgp-form-stepper mt-3 flex gap-2 overflow-x-auto" aria-label="Pasos del formulario">{[...groups,{label:'Revisión final'}].map((group,i) => <li className="flex-none" key={group.label}><button type="button" aria-current={index===i ? 'step' : undefined} onClick={() => setStep(i)} className={`min-h-11 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium ${index===i ? 'bg-primary text-inverse' : 'bg-panel text-body'}`}>{i+1}. {group.label}</button></li>)}</ol>}
   </div>
   {!all && review && <p className="text-sm text-body">Comprueba el documento antes de guardar. Puedes volver a cualquier sección para corregirlo. Guardar un borrador no lo envía a revisión.</p>}
-  <article className="sgp-document-editor mx-auto w-full max-w-5xl overflow-hidden rounded-sm border border-slate-300 bg-white text-slate-900 shadow-lg">
-   <header className="sgp-document-editor__masthead">
-    <div className="sgp-document-editor__brand"><span>UNIVERSIDAD NACIONAL DE LOJA</span><small>Sistema de Gestión de Prácticas</small></div>
-    <div className="sgp-document-editor__rule" />
-    <p className="sgp-document-editor__eyebrow">DOCUMENTO DE PRÁCTICAS</p>
+ <article className={`sgp-document-editor mx-auto w-full max-w-5xl overflow-hidden rounded-sm border border-slate-300 bg-white text-slate-900 shadow-lg${props.hideMasthead ? ' sgp-document-editor--without-masthead' : ''}`}>
+  {!props.hideMasthead && <header className="sgp-document-editor__masthead">
     <h1>{props.documentTitle || 'Registro de práctica'}</h1>
     <div className="sgp-document-editor__context">
      {props.value?.educationalInstitutionName && <span>{props.value.educationalInstitutionName}</span>}
      {props.value?.academicPeriod && <span>{props.value.academicPeriod}</span>}
      {props.value?.courseName && <span>{props.value.courseName}</span>}
     </div>
-   </header>
+  </header>}
    <section className="sgp-document-editor__body">
     <div className="sgp-document-editor__section-heading"><span>{all ? 'Contenido del documento' : documentHeading}</span><small>{all ? 'Todos los apartados' : review ? 'Verificación antes de guardar' : `Apartado ${index + 1}`}</small></div>
     <fieldset className="min-w-0" disabled={!all && review}><StructuredForm {...props} hiddenFields={hidden} readOnlyFields={props.readOnlyFields} /></fieldset>

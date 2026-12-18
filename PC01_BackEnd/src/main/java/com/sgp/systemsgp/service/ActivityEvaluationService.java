@@ -45,7 +45,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 @Service
@@ -111,10 +113,29 @@ public class ActivityEvaluationService {
     }
 
     public List<ActivityEvaluationResponse> managedEvaluations(String username) {
+        Account viewer = getAccount(username);
+        boolean admin = hasRole(viewer, RoleName.ROLE_ADMIN);
+        boolean tutor = hasRole(viewer, RoleName.ROLE_TUTOR_PRACTICAS);
+        boolean director = hasRole(viewer, RoleName.ROLE_DIRECTOR_PRACTICAS);
+        if (!admin && !tutor && !director) {
+            throw new AccessDeniedException("No puedes consultar las evaluaciones de actividades");
+        }
 
-        return activityEvaluationRepository
-                .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username)
-                .stream()
+        Map<Long, ActivityEvaluation> scoped = new LinkedHashMap<>();
+        if (admin) {
+            activityEvaluationRepository.findByDeletedFalse().forEach(item -> scoped.put(item.getId(), item));
+        } else {
+            if (tutor) {
+                activityEvaluationRepository.findByCourse_PracticeTutor_UsernameAndDeletedFalse(username)
+                        .forEach(item -> scoped.put(item.getId(), item));
+            }
+            if (director && viewer.getCareer() != null) {
+                activityEvaluationRepository.findByCourse_AcademicCycle_Career_IdAndDeletedFalse(viewer.getCareer().getId())
+                        .forEach(item -> scoped.put(item.getId(), item));
+            }
+        }
+
+        return scoped.values().stream()
                 .map(this::mapToResponse)
                 .toList();
     }
@@ -169,8 +190,9 @@ public class ActivityEvaluationService {
             Long id,
             String username) {
         getById(id,username);
-        byte[] retained=documentVersions.retainedPdf(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L4,id);
-        return retained==null?renderCurrentPdf(id,username):retained;
+        // Historical PDF snapshots remain available in the version history. Render the
+        // current document with the active template so layout fixes reach student previews.
+        return renderCurrentPdf(id,username);
     }
 
     private byte[] renderCurrentPdf(Long id,String username) {

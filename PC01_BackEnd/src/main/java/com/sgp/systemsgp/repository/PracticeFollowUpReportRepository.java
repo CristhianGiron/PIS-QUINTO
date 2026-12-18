@@ -32,4 +32,8 @@ public interface PracticeFollowUpReportRepository
 
     List<PracticeFollowUpReport> findByCourse_PracticeTutor_UsernameAndDeletedFalse(
             String username);
+
+    List<PracticeFollowUpReport> findByCourse_AcademicCycle_Career_IdAndDeletedFalse(Long careerId);
+
+    List<PracticeFollowUpReport> findByDeletedFalse();
 }

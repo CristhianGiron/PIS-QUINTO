@@ -51,7 +51,7 @@ public class PracticeDocumentVersionService {
   entityManager.refresh(current);
   var properties=new org.springframework.beans.BeanWrapperImpl(snapshot);
   String capturedStatus=properties.isReadableProperty("status")?String.valueOf(properties.getPropertyValue("status")):null;
-  boolean historicalCapture=event.equals("BASELINE")&&(kind==PracticeDocumentKind.L4||kind==PracticeDocumentKind.L5||"APPROVED".equals(capturedStatus));
+  boolean historicalCapture=event.equals("BASELINE")&&(kind==PracticeDocumentKind.L2||kind==PracticeDocumentKind.L3||kind==PracticeDocumentKind.L4||kind==PracticeDocumentKind.L5||"APPROVED".equals(capturedStatus));
   if(!historicalCapture)PracticeAccessService.requireOperationalEnrollment(current);
   var actor=accounts.findByUsernameAndDeletedFalse(username).orElseThrow(()->new NotFoundException("Cuenta no encontrada"));
   try{
@@ -66,7 +66,7 @@ public class PracticeDocumentVersionService {
  }
  @Transactional public void baseline(PracticeDocumentKind kind,Long id,Enrollment enrollment,String actor,Object snapshot,Supplier<byte[]> pdf) {
   enrollments.findForUpdate(enrollment.getId()).orElseThrow();
-  if(versions.countByKindAndDocumentId(kind,id)==0)record(kind,id,enrollment,actor,"BASELINE",snapshot,pdf);
+  if(!hasRetainedPdf(kind,id)&&pdf!=null)record(kind,id,enrollment,actor,"BASELINE",snapshot,pdf);
  }
  public byte[] retainedPdf(PracticeDocumentKind kind,Long documentId){
   var version=versions.findFirstByKindAndDocumentIdAndPdfHashIsNotNullOrderByIdDesc(kind,documentId).orElse(null);
@@ -75,6 +75,7 @@ public class PracticeDocumentVersionService {
   return version.getPdf();
  }
  public boolean hasApproved(PracticeDocumentKind kind,Long id){return versions.existsByKindAndDocumentIdAndDocumentStatus(kind,id,"APPROVED");}
+ public boolean hasRetainedPdf(PracticeDocumentKind kind,Long id){return versions.findFirstByKindAndDocumentIdAndPdfHashIsNotNullOrderByIdDesc(kind,id).isPresent();}
  private void requireView(Long id,String username){var a=accounts.findByUsernameAndDeletedFalse(username).orElseThrow(()->new AccessDeniedException("Cuenta no disponible"));var e=enrollments.findById(id).orElseThrow(()->new NotFoundException("Práctica no encontrada"));if(!access.canViewEnrollment(e,a))throw new AccessDeniedException("No puedes consultar este expediente");}
  private boolean allowed(Enrollment e,Account a,String kind,String status){
   if(access.isStudentForEnrollment(e,a))return true;
@@ -87,4 +88,18 @@ public class PracticeDocumentVersionService {
  private PracticeDocumentVersion version(Long enrollmentId,Long id,String username){requireView(enrollmentId,username);var v=versions.findByIdAndEnrollment_Id(id,enrollmentId).orElseThrow(()->new NotFoundException("Versión no encontrada"));var a=accounts.findByUsernameAndDeletedFalse(username).orElseThrow();if(!allowed(v.getEnrollment(),a,v.getKind().name(),v.getDocumentStatus()))throw new AccessDeniedException("No puedes consultar esta versión documental");return v;}
  public String snapshot(Long enrollmentId,Long id,String username){var v=version(enrollmentId,id,username);if(!hash(v.getSnapshotJson().getBytes(StandardCharsets.UTF_8)).equals(v.getSnapshotHash()))throw new IllegalStateException("La versión no supera la comprobación de integridad");return v.getSnapshotJson();}
  public byte[] pdf(Long enrollmentId,Long id,String username){var v=version(enrollmentId,id,username);if(v.getPdf()==null)throw new NotFoundException("Esta versión no tiene PDF conservado");if(!hash(v.getPdf()).equals(v.getPdfHash()))throw new IllegalStateException("El PDF no supera la comprobación de integridad");return v.getPdf();}
+ public List<AnnexPdf> annexPdfs(Long enrollmentId,List<Long> ids,String username){
+  if(ids==null||ids.isEmpty())return List.of();
+  var selected=new ArrayList<AnnexPdf>();var seen=new HashSet<PracticeDocumentKind>();
+  for(Long id:new LinkedHashSet<>(ids)){
+   var v=version(enrollmentId,id,username);
+   if(v.getKind()==PracticeDocumentKind.L1)throw new BadRequestException("El L.1 no puede adjuntarse a sí mismo");
+   if(!seen.add(v.getKind()))throw new BadRequestException("Selecciona una sola versión por tipo de documento");
+   if(v.getPdf()==null)throw new NotFoundException("La versión seleccionada no tiene PDF conservado");
+   selected.add(new AnnexPdf(v.getKind(),pdf(enrollmentId,id,username)));
+  }
+  selected.sort(Comparator.comparingInt(a->a.kind().ordinal()));
+  return List.copyOf(selected);
+ }
+ public record AnnexPdf(PracticeDocumentKind kind,byte[] content){}
 }

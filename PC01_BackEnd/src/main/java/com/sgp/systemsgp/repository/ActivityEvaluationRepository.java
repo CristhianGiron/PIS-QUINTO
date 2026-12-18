@@ -31,4 +31,8 @@ public interface ActivityEvaluationRepository
 
     List<ActivityEvaluation> findByCourse_PracticeTutor_UsernameAndDeletedFalse(
             String username);
+
+    List<ActivityEvaluation> findByCourse_AcademicCycle_Career_IdAndDeletedFalse(Long careerId);
+
+    List<ActivityEvaluation> findByDeletedFalse();
 }

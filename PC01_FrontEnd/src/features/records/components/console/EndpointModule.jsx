@@ -38,8 +38,21 @@ import { canEditRecord, canExportPdfRecord, canReviewRecord, canRunExtraAction, 
 import { enrollmentLabel, fillEnrollmentInstitutionFields, getOperationTitle, importantActionConfirmation, reviewDecisionConfirmation, secondaryLabel } from "./workspaceHelpers";
 import { formatValue } from "../../../../utils/format";
 import { useEndpointWorkspace } from "./useEndpointWorkspace";
+import { Modal } from "../../../../components/ui/Modal";
+import { apiBlob, apiRequest } from "../../../../api/client";
+import { getStoredAuth } from "../../../auth/authStorage";
+import { usePracticeRequest } from "../../../practices/context/PracticeWorkspaceContext";
+import { useState } from "react";
 
 export function EndpointModule({ module, roles, token, enableListFilters }) {
+  const scopedRequest = usePracticeRequest();
+  const [annexDialog, setAnnexDialog] = useState(null);
+  const [annexOptions, setAnnexOptions] = useState([]);
+  const [annexAvailability, setAnnexAvailability] = useState({ agreementAvailable: false, photos: [] });
+  const [selectedAnnexIds, setSelectedAnnexIds] = useState([]);
+  const [annexOptionsLoading, setAnnexOptionsLoading] = useState(false);
+  const [annexBusy, setAnnexBusy] = useState(false);
+  const [annexError, setAnnexError] = useState("");
   const {
     workspace,
     confirm,
@@ -105,6 +118,108 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
     openRecord,
     startCreate
   } = useEndpointWorkspace({ module, roles, token });
+
+  async function openL1PdfOptions(action, record) {
+    if (module.id !== "practice-reports") return false;
+    setAnnexDialog({ action, record });
+    setSelectedAnnexIds([]);
+    setAnnexOptions([]);
+    setAnnexAvailability({ agreementAvailable: false, photos: [] });
+    setAnnexError("");
+    if (!record?.enrollmentId) return true;
+    setAnnexOptionsLoading(true);
+    try {
+      const requestToken = token || getStoredAuth()?.accessToken;
+      if (isStudent) {
+        await apiRequest(`/api/enrollments/${record.enrollmentId}/document-versions/baseline`, { method: "POST", token: requestToken });
+      }
+      const [versions, availability] = await Promise.all([
+        scopedRequest(`/api/enrollments/${record.enrollmentId}/document-versions`, { token: requestToken }),
+        scopedRequest(`/api/practice-reports/${record.id}/annex-options`, { token: requestToken }),
+      ]);
+      setAnnexAvailability(availability || { agreementAvailable: false, photos: [] });
+      const latest = new Map();
+      for (const version of versions || []) {
+        if (version.hasPdf && ["L2", "L3", "L4", "L5", "L6"].includes(version.kind) && !latest.has(version.kind)) {
+          latest.set(version.kind, { ...version, source: "version", key: `version-${version.id}`, order: Number(version.kind.slice(1)) });
+        }
+      }
+      const available = [...latest.values()];
+      if (availability?.agreementAvailable) available.push({ source: "agreement", key: "agreement", order: 1, kind: "AGREEMENT", label: "Convenio u oficio institucional" });
+      if (availability?.photos?.length) available.push({ source: "photos", key: "photos", order: 7, kind: "PHOTOS", label: `Evidencias fotográficas (${availability.photos.length})` });
+      if (isStudent) {
+        const results = await Promise.allSettled([
+          scopedRequest("/api/practice-forms/me", { token: requestToken }),
+          scopedRequest("/api/practice-forms/observations/me", { token: requestToken }),
+          scopedRequest("/api/didactic-plans/me", { token: requestToken }),
+        ]);
+        const [interviewsResult, observationsResult, plansResult] = results;
+        const interviews = interviewsResult.status === "fulfilled" ? interviewsResult.value : [];
+        const observations = observationsResult.status === "fulfilled" ? observationsResult.value : [];
+        const plans = plansResult.status === "fulfilled" ? plansResult.value : [];
+        if (results.some((result) => result.status === "rejected")) setAnnexError("Algunos adjuntos no pudieron consultarse; puedes continuar solo con los disponibles.");
+        for (const form of interviews || []) if (Number(form.enrollmentId) === Number(record.enrollmentId)) available.push({ id: form.id, source: "form", key: `form-${form.id}`, order: 7, kind: "FORM", label: `Instrumento: ${form.title}` });
+        for (const form of observations || []) if (Number(form.enrollmentId) === Number(record.enrollmentId)) available.push({ id: form.id, source: "form", key: `form-${form.id}`, order: 8, kind: "OBSERVATION", label: `Observación: ${form.title}` });
+        for (const plan of plans || []) if (plan.hasUploadedPdf && Number(plan.enrollmentId) === Number(record.enrollmentId)) available.push({ id: plan.id, source: "plan", key: `plan-${plan.id}`, order: 9, kind: "DIDACTIC", label: `Planificación: ${plan.title || "PDF adjunto"}` });
+      }
+      setAnnexOptions(available.sort((a, b) => a.order - b.order));
+    } catch (requestError) {
+      setAnnexError(requestError.message || "No se pudieron consultar los documentos disponibles.");
+    } finally {
+      setAnnexOptionsLoading(false);
+    }
+    return true;
+  }
+
+  function annexQuery(keys = selectedAnnexIds) {
+    const selected = annexOptions.filter((option) => keys.includes(option.key));
+    const params = selected.flatMap((option) => {
+      if (option.source === "agreement") return ["includeAgreement=true"];
+      if (option.source === "photos") return (annexAvailability.photos || []).map((photo) => `annexPhotoIds=${encodeURIComponent(photo.id)}`);
+      const name = option.source === "version" ? "annexVersionIds" : option.source === "form" ? "annexFormIds" : "annexPlanIds";
+      return [`${name}=${encodeURIComponent(option.id)}`];
+    });
+    return params.length ? `?${params.join("&")}` : "";
+  }
+
+  async function continueL1Pdf() {
+    if (!annexDialog?.record?.id) return;
+    setAnnexBusy(true);
+    setAnnexError("");
+    const { action, record } = annexDialog;
+    const query = annexQuery();
+    const base = module.pdfPath(record.id);
+    try {
+      if (action === "preview") {
+        setPreviewPath(`${base}/preview${query}`);
+      } else {
+        const blob = await apiBlob(`${base}${query}`, token);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = module.pdfFilename || "L.1.pdf";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      setAnnexDialog(null);
+    } catch (requestError) {
+      setAnnexError(requestError.message || "No se pudo generar el PDF.");
+    } finally {
+      setAnnexBusy(false);
+    }
+  }
+
+  async function handlePreviewPdf(record) {
+    if (await openL1PdfOptions("preview", record)) return;
+    setPreviewPath(`${module.pdfPath(record.id)}/preview`);
+  }
+
+  async function handleDownloadPdf(record) {
+    if (await openL1PdfOptions("download", record)) return;
+    downloadPdf(record);
+  }
   const columns = [
     { key: "record", header: module.id === 'practice-schedules' ? 'Jornada' : 'Documento', render: row => row.title || row.planningUnitTitle || [module.title, row.startDate ? formatValue(row.startDate, 'startDate') : row.createdAt ? formatValue(row.createdAt, 'createdAt') : null].filter(Boolean).join(' · ') },
     { key: 'createdAt', header: 'Creado', render: row => formatValue(row.createdAt, 'createdAt') },
@@ -175,7 +290,7 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
                     key: "pdf",
                     label: "Descargar PDF",
                     icon: Download,
-                    onClick: () => downloadPdf(row),
+                    onClick: () => handleDownloadPdf(row),
                   },
                 ]
               : []),
@@ -233,7 +348,7 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
                   {module.pdfPath && (id ? canUpdate : canCreate) && <SecondaryButton disabled={loading || !studentEnrollmentResolved} icon={Eye} onClick={async () => {
                     const saved = await submitStructured(id ? module.updatePath(id) : module.createPath,
                       id ? (module.updateMethod || 'PUT') : 'POST', body, 'Borrador guardado para la vista previa.');
-                    if (saved?.id) { setActiveOperation('detail'); setPreviewPath(`${module.pdfPath(saved.id)}/preview`); }
+                    if (saved?.id) { setActiveOperation('detail'); await handlePreviewPdf(saved); }
                   }}>Guardar y ver PDF</SecondaryButton>}
                   {(id ? canUpdate : canCreate) && (
                     <PrimaryButton
@@ -279,6 +394,30 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
   return (
     <div className="sgp-document-workspace space-y-4">
       <PdfPreviewDialog path={previewPath} onClose={() => setPreviewPath('')} />
+      <Modal
+        open={Boolean(annexDialog)}
+        onClose={() => !annexBusy && setAnnexDialog(null)}
+        title="Adjuntos del L.1"
+        description="Elige documentos de esta práctica para añadirlos después del informe. Si no marcas ninguno, el PDF incluirá solo el L.1."
+        maxWidth="max-w-xl"
+        footer={<div className="flex justify-end gap-3"><SecondaryButton disabled={annexBusy} onClick={() => setAnnexDialog(null)}>Cancelar</SecondaryButton><PrimaryButton loading={annexBusy} onClick={continueL1Pdf}>{annexDialog?.action === "preview" ? "Ver vista previa" : "Descargar PDF"}</PrimaryButton></div>}
+      >
+        <div className="space-y-3">
+          {annexError && <Alert tone="error">{annexError}</Alert>}
+          {annexOptionsLoading && <p role="status" className="text-sm text-muted">Buscando documentos disponibles para esta práctica…</p>}
+          {!annexOptionsLoading && !annexError && annexOptions.length === 0 && <p className="rounded-lg border border-line bg-panel-soft p-4 text-sm text-body">No hay otros documentos de esta práctica con un PDF disponible. Puedes continuar para generar el L.1 solo.</p>}
+          <div className="grid gap-2 sm:grid-cols-2">
+          {annexOptions.map((version) => {
+            const labels = { L2: "Plan de actividades · L.2", L3: "Informe final del tutor institucional · L.3", L4: "Evaluación de actividades · L.4", L5: "Reporte de seguimiento · L.5", L6: "Registro de actividades cumplidas · L.6" };
+            const checked = selectedAnnexIds.includes(version.key);
+            return <label key={version.key} className="flex min-w-0 cursor-pointer items-center gap-2 rounded-md border border-line px-2.5 py-2 hover:bg-panel-soft">
+              <input type="checkbox" className="h-4 w-4 shrink-0 accent-primary" checked={checked} onChange={(event) => setSelectedAnnexIds((current) => event.target.checked ? [...current, version.key] : current.filter((key) => key !== version.key))} />
+              <span className="min-w-0"><span className="block truncate text-sm font-medium text-heading">{version.label || labels[version.kind]}</span><span className="block truncate text-xs text-muted">{version.source === "version" ? `Versión ${version.revisionNumber} · ${version.documentStatus === "APPROVED" ? "Aprobado" : version.documentStatus === "SUBMITTED" ? "En revisión" : "Borrador"}` : version.source === "plan" ? "PDF adjunto" : version.source === "agreement" ? "PDF de la institución" : version.source === "photos" ? `${annexAvailability.photos.length} fotografías` : "Formulario de esta práctica"}</span></span>
+            </label>;
+          })}
+          </div>
+        </div>
+      </Modal>
       <div className="flex min-w-0 items-center justify-between gap-3 border-b border-line">
         <ModuleTabs className="min-w-0 flex-1">
           {operationTabs.map((tab) => (
@@ -395,7 +534,7 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
                   (canSubmit && canSubmitRecord(selected)) ||
                   canExportPdf) && (
                   <ActionBar>
-                    {canExportPdf && selected?.id && <SecondaryButton disabled={loading} icon={Eye} onClick={() => setPreviewPath(`${module.pdfPath(selected.id)}/preview`)}>Vista previa del PDF</SecondaryButton>}
+                    {canExportPdf && selected?.id && <SecondaryButton disabled={loading} icon={Eye} onClick={() => handlePreviewPdf(selected)}>Vista previa del PDF</SecondaryButton>}
                     {canUpdate && canEditRecord(selected) && (
                       <SecondaryButton
                         disabled={
@@ -424,7 +563,7 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
                         disabled={loading || !id}
                         icon={Download}
                         loading={loading}
-                        onClick={() => downloadPdf(selected)}
+                        onClick={() => handleDownloadPdf(selected)}
                         type="button"
                       >
                         Descargar PDF
@@ -477,6 +616,7 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
                     <DraftRecovery draft={draft} disabled={loading} showStatus={false} />
                     <FormFeedback errors={fieldErrors} attempt={validationAttempt}><fieldset disabled={loading}><GuidedForm
                       documentTitle={module.title}
+                      hideMasthead
                       customFields={customFormFields}
                       hiddenFields={formHiddenFields}
                       readOnlyFields={module.readOnlyFields || []}

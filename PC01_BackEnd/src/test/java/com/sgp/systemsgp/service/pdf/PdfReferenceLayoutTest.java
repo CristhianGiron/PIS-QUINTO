@@ -45,11 +45,11 @@ class PdfReferenceLayoutTest {
                 pdf.createPdf("Plan de actividades", sections(true)),
                 pdf.createPdf("Informe final de prácticas preprofesionales", institutionalSections(), image),
                 pdf.createActivityEvaluationPdf(new PdfExportService.PdfActivityEvaluation(
-                        "Unidad Educativa de Ejemplo", "ELABORACION", "Estudiante de Ejemplo", "1100000000", "V",
+                        "Unidad Educativa de Ejemplo", "ELABORACION", "Estudiante de Ejemplo", "1100000000", "Séptimo ciclo — Prácticas 2026",
                         "septiembre 2026 – febrero 2027", "PRESENCIAL", 80, BigDecimal.valueOf(100), date,
                         "Docente de Ejemplo", "DOCENTE DE LA ASIGNATURA DE DISEÑO CURRICULAR EN INFORMÁTICA", aspects())),
                 pdf.createPracticeFollowUpReportPdf(new PdfExportService.PdfPracticeFollowUpReport(
-                        "Unidad Educativa de Ejemplo", "ELABORACION", "Estudiante de Ejemplo", "1100000000", "V",
+                        "Unidad Educativa de Ejemplo", "ELABORACION", "Estudiante de Ejemplo", "1100000000", "Séptimo ciclo — Prácticas 2026",
                         "septiembre 2026 – febrero 2027", "PRESENCIAL", 120, date, "Docente de Ejemplo",
                         "DOCENTE DE LA ASIGNATURA DE DISEÑO CURRICULAR EN INFORMÁTICA", List.of(
                         new PdfExportService.PdfPracticeFollowUpSession(date, LocalTime.of(8, 0), LocalTime.of(10, 0),
@@ -72,7 +72,15 @@ class PdfReferenceLayoutTest {
                     body.setStartPage(2); body.setEndPage(2);
                     assertThat(body.getText(document)).contains("INFORMACIÓN GENERAL");
                 }
-                if (i >= 3) assertThat(document.getPage(0).getMediaBox().getWidth()).isGreaterThan(800F);
+                if (i >= 3) {
+                    assertThat(document.getPage(0).getMediaBox().getWidth()).isGreaterThan(800F);
+                    if (i == 3 || i == 4) {
+                        String header = new PDFTextStripper().getText(document);
+                        assertThat(header).contains("Ciclo: VII");
+                        if (i == 3) assertThat(header).contains("EVALUACIÓN DE ACTIVIDADES", "REALIZADAS");
+                        if (i == 4) assertThat(header).contains("REPORTE DE SEGUIMIENTO DE", "PRÁCTICA PREPROFESIONAL");
+                    }
+                }
             }
             String output = System.getProperty("pdf.preview.dir");
             if (output != null) {

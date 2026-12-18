@@ -129,20 +129,36 @@ public class PracticeReportController {
 
     @GetMapping("/{id}/pdf/preview")
     @PreAuthorize("hasAnyRole('ESTUDIANTE','TUTOR_PRACTICAS','DIRECTOR_PRACTICAS','ADMIN')")
-    public ResponseEntity<byte[]> previewPdf(Authentication authentication, @PathVariable Long id) {
-        return PdfResponseFactory.inline(practiceReportService.previewPdf(id, authentication.getName()));
+    public ResponseEntity<byte[]> previewPdf(Authentication authentication, @PathVariable Long id,
+            @RequestParam(required = false) List<Long> annexVersionIds,
+            @RequestParam(required = false) List<Long> annexFormIds,
+            @RequestParam(required = false) List<Long> annexPlanIds,
+            @RequestParam(required = false) List<Long> annexPhotoIds,
+            @RequestParam(defaultValue = "false") boolean includeAgreement) {
+        return PdfResponseFactory.inline(practiceReportService.previewPdf(id, authentication.getName(), annexVersionIds, annexFormIds, annexPlanIds, annexPhotoIds, includeAgreement));
+    }
+
+    @GetMapping("/{id}/annex-options")
+    @PreAuthorize("hasAnyRole('ESTUDIANTE','TUTOR_PRACTICAS','DIRECTOR_PRACTICAS','ADMIN')")
+    public PracticeReportService.L1AnnexOptions annexOptions(Authentication authentication,@PathVariable Long id){
+        return practiceReportService.annexOptions(id,authentication.getName());
     }
 
     @GetMapping("/{id}/pdf")
     @PreAuthorize("hasAnyRole('ESTUDIANTE','TUTOR_PRACTICAS','DIRECTOR_PRACTICAS','ADMIN')")
     public ResponseEntity<byte[]> exportPdf(
             Authentication authentication,
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            @RequestParam(required = false) List<Long> annexVersionIds,
+            @RequestParam(required = false) List<Long> annexFormIds,
+            @RequestParam(required = false) List<Long> annexPlanIds,
+            @RequestParam(required = false) List<Long> annexPhotoIds,
+            @RequestParam(defaultValue = "false") boolean includeAgreement) {
 
         return PdfResponseFactory.attachment(
                 practiceReportService.exportApprovedPdf(
                         id,
-                        authentication.getName()),
+                        authentication.getName(), annexVersionIds, annexFormIds, annexPlanIds, annexPhotoIds, includeAgreement),
                 "L.1. Informe de Actividades Cumplidas.pdf");
     }
 

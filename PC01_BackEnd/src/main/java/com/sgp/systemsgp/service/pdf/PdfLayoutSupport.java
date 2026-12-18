@@ -168,13 +168,32 @@ abstract class PdfLayoutSupport {
         y -= 15F;
         landscapeLabel(stream, "Nombre del Estudiante: ", student, 70F, y, 440F);
         landscapeLabel(stream, "Cédula: ", identification, 525F, y, 145F);
-        landscapeLabel(stream, "Ciclo: ", cycle, width - 160F, y, 90F);
+        landscapeLabel(stream, "Ciclo: ", romanCycle(cycle), width - 160F, y, 90F);
         y -= 15F;
-        landscapeLabel(stream, "Periodo Académico: ", period, 70F, y, 340F);
+        landscapeLabel(stream, "Período Académico: ", period, 70F, y, 340F);
         landscapeLabel(stream, "Desarrollo de actividades: ", "", 418F, y, 155F);
-        fittedText(stream, "on line ( " + ("ONLINE".equals(mode) ? "X" : " ") + " )", regular, 10.5F, 583F, y, 73F);
-        fittedText(stream, "presencial ( " + ("PRESENCIAL".equals(mode) ? "X" : " ") + " )", regular, 10.5F, 662F, y, 110F);
+        fittedText(stream, "En línea ( " + ("ONLINE".equals(mode) ? "X" : " ") + " )", regular, 10.5F, 583F, y, 73F);
+        fittedText(stream, "Presencial ( " + ("PRESENCIAL".equals(mode) ? "X" : " ") + " )", regular, 10.5F, 662F, y, 110F);
         return y - 14F;
+    }
+
+    private String romanCycle(String value) {
+        if (value == null || value.isBlank()) return "—";
+        String normalized = Normalizer.normalize(value, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "")
+                .toLowerCase(Locale.ROOT);
+        String[] ordinals = {"primer(?:o)?", "segundo", "tercer(?:o)?", "cuarto", "quinto", "sexto", "septimo", "octavo"};
+        String[] romans = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII"};
+        for (int i = 0; i < ordinals.length; i++) {
+            if (normalized.matches(".*\\b" + ordinals[i] + "\\b.*")) return romans[i];
+        }
+        java.util.regex.Matcher numeric = java.util.regex.Pattern
+                .compile("\\b(?:ciclo\\s*[-:]?\\s*)?([1-8])\\b").matcher(normalized);
+        if (numeric.find()) return romans[Integer.parseInt(numeric.group(1)) - 1];
+        java.util.regex.Matcher roman = java.util.regex.Pattern
+                .compile("\\b(VIII|VII|VI|V|IV|III|II|I)\\b", java.util.regex.Pattern.CASE_INSENSITIVE)
+                .matcher(value);
+        return roman.find() ? roman.group(1).toUpperCase(Locale.ROOT) : "—";
     }
 
     protected void landscapeLabel(PDPageContentStream stream, String label, String value,

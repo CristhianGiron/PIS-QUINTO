@@ -219,6 +219,10 @@ public class ActivityPlanService {
         return retained==null?renderPdf(id,username,true):retained;
     }
 
+    public byte[] exportCurrentPdf(Long id, String username) {
+        return renderPdf(id, username, false);
+    }
+
     @Transactional
     public byte[] previewPdf(Long id, String username) {
         return PdfPreview.mark(renderPdf(id, username, false));

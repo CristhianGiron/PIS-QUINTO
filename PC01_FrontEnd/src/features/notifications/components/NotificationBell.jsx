@@ -65,13 +65,22 @@ export function NotificationBell() {
       }
     }
 
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') setOpen(false);
+    }
+
+    function handleFocusOutside(event) {
+      if (containerRef.current && !containerRef.current.contains(event.target)) setOpen(false);
+    }
+
     document.addEventListener('pointerdown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('focusin', handleFocusOutside);
 
     return () => {
-      document.removeEventListener(
-        'pointerdown',
-        handleOutsideClick
-      );
+      document.removeEventListener('pointerdown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('focusin', handleFocusOutside);
     };
   }, [open]);
 

@@ -20,10 +20,18 @@ import com.sgp.systemsgp.model.Institution;
 import com.sgp.systemsgp.service.pdf.PdfExportService;
 
 import com.sgp.systemsgp.model.*;
+import java.text.Normalizer;
 import java.util.*;
 
 /** Academic and institutional data shared by the six reference documents. */
 final class DocumentPdfData {
+    private static final List<String> ROMAN_CYCLE_NUMBERS = List.of("I", "II", "III", "IV", "V", "VI", "VII", "VIII");
+    private static final Map<String, Integer> CYCLE_ORDINALS = Map.ofEntries(
+            Map.entry("primer", 1), Map.entry("primero", 1),
+            Map.entry("segundo", 2), Map.entry("tercer", 3), Map.entry("tercero", 3),
+            Map.entry("cuarto", 4), Map.entry("quinto", 5), Map.entry("sexto", 6),
+            Map.entry("septimo", 7), Map.entry("octavo", 8));
+
     private DocumentPdfData() { }
 
     static AcademicCycle academicCycle(Course course, Account student) {
@@ -35,7 +43,29 @@ final class DocumentPdfData {
 
     static String cycle(Course course, Account student) {
         AcademicCycle cycle = academicCycle(course, student);
-        return cycle == null ? null : cycle.getName();
+        if (cycle == null) return null;
+
+        Integer orderNumber = cycle.getOrderNumber();
+        if (orderNumber != null && orderNumber >= 1 && orderNumber <= ROMAN_CYCLE_NUMBERS.size()) {
+            return ROMAN_CYCLE_NUMBERS.get(orderNumber - 1);
+        }
+
+        String name = cycle.getName();
+        if (name == null || name.isBlank()) return null;
+        String normalized = Normalizer.normalize(name, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "")
+                .toLowerCase(Locale.ROOT);
+        for (Map.Entry<String, Integer> ordinal : CYCLE_ORDINALS.entrySet()) {
+            if (normalized.matches(".*\\b" + ordinal.getKey() + "\\b.*")) {
+                return ROMAN_CYCLE_NUMBERS.get(ordinal.getValue() - 1);
+            }
+        }
+        java.util.regex.Matcher roman = java.util.regex.Pattern
+                .compile("\\b(VIII|VII|VI|V|IV|III|II|I)\\b", java.util.regex.Pattern.CASE_INSENSITIVE)
+                .matcher(name);
+        if (roman.find()) return roman.group(1).toUpperCase(Locale.ROOT);
+        java.util.regex.Matcher numeric = java.util.regex.Pattern.compile("\\bciclo\\s+([1-8])\\b").matcher(normalized);
+        return numeric.find() ? ROMAN_CYCLE_NUMBERS.get(Integer.parseInt(numeric.group(1)) - 1) : null;
     }
 
     static String period(Course course) {

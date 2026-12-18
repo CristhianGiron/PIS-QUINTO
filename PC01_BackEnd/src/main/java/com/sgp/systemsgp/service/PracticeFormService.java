@@ -43,6 +43,7 @@ import com.sgp.systemsgp.model.StudentPracticeFormAnswer;
 import com.sgp.systemsgp.model.StudentPracticeFormOption;
 import com.sgp.systemsgp.model.StudentPracticeFormQuestion;
 import com.sgp.systemsgp.model.StudentPracticeFormResponse;
+import com.sgp.systemsgp.service.pdf.PdfExportService;
 import com.sgp.systemsgp.repository.AccountRepository;
 import com.sgp.systemsgp.repository.EnrollmentRepository;
 import com.sgp.systemsgp.repository.StudentPracticeFormRepository;
@@ -80,6 +81,7 @@ public class PracticeFormService {
     private final EnrollmentRepository enrollmentRepository;
     private final AccountRepository accountRepository;
     private final PracticeAccessService practiceAccessService;
+    private final PdfExportService pdfExportService;
 
     @Transactional
     public PracticeFormResponse create(
@@ -187,6 +189,100 @@ public class PracticeFormService {
         validateCanView(form, account);
 
         return mapToResponse(form, true, isTargetAccount(form, account));
+    }
+
+    public byte[] exportPdf(Long id, String username) {
+        PracticeFormResponse form = getById(id, username);
+        return exportPdf(form);
+    }
+
+    public byte[] exportPdfForEnrollment(Long id,Long enrollmentId,String username){
+        PracticeFormResponse form=getById(id,username);
+        if(!Objects.equals(form.getEnrollmentId(),enrollmentId))throw new AccessDeniedException("El instrumento no pertenece a esta práctica");
+        return exportPdf(form);
+    }
+
+    private byte[] exportPdf(PracticeFormResponse form) {
+        String kind = form.getFormKind() == PracticeFormKind.OBSERVATION
+                ? "Ficha de observación" : "Entrevista";
+        List<PdfExportService.PdfField> general = new ArrayList<>();
+        general.add(pdfExportService.field("@subheading", "Datos del instrumento"));
+        general.add(pdfExportService.field("Tipo", kind));
+        general.add(pdfExportService.field("Título", form.getTitle()));
+        general.add(pdfExportService.field("Descripción", form.getDescription()));
+        general.add(pdfExportService.field("Estudiante", form.getStudentFullName()));
+        general.add(pdfExportService.field("Paralelo", form.getCourseName()));
+        general.add(pdfExportService.field("Institución", form.getEducationalInstitutionName()));
+        general.add(pdfExportService.field("Asignado a", form.getTarget()));
+        general.add(pdfExportService.field("Estado", readableFormStatus(form.getStatus())));
+        general.add(pdfExportService.field("Creado", form.getCreatedAt()));
+        if (form.getResponse() != null) {
+            general.add(pdfExportService.field("Respondido por", form.getResponse().getRespondent()));
+            general.add(pdfExportService.field("Respondido", form.getResponse().getSubmittedAt()));
+        }
+
+        List<PdfExportService.PdfSection> sections = new ArrayList<>();
+        sections.add(pdfExportService.section("Información general", general));
+        for (PracticeFormQuestionResponse question : form.getQuestions()) {
+            List<PdfExportService.PdfField> fields = new ArrayList<>();
+            fields.add(pdfExportService.field("@paragraph", question.getPrompt()));
+            fields.add(pdfExportService.field("Tipo de pregunta", readableQuestionType(question.getType())));
+            if (question.getOptions() != null && !question.getOptions().isEmpty()) {
+                fields.add(pdfExportService.field("Opciones", question.getOptions().stream()
+                        .map(PracticeFormOptionResponse::getLabel).collect(Collectors.joining("\n"))));
+            }
+            fields.add(pdfExportService.field("Respuesta", answerText(question.getAnswer())));
+            if (StringUtils.hasText(question.getStudentInterpretation())) {
+                fields.add(pdfExportService.field("Interpretación", question.getStudentInterpretation()));
+            }
+            PracticeFormQuestionTabulationResponse tabulation = question.getTabulation();
+            if (tabulation != null && tabulation.isTabulable()) {
+                if (tabulation.getCounts() != null && !tabulation.getCounts().isEmpty()) {
+                    fields.add(pdfExportService.field("Resultados", tabulation.getCounts().entrySet().stream()
+                            .map(entry -> entry.getKey() + ": " + entry.getValue())
+                            .collect(Collectors.joining("\n"))));
+                }
+                if (tabulation.getNumericAverage() != null) {
+                    fields.add(pdfExportService.field("Promedio", tabulation.getNumericAverage()));
+                }
+            }
+            int order = question.getOrder() == null ? sections.size() : question.getOrder();
+            sections.add(pdfExportService.section("Pregunta " + order, fields));
+        }
+        String title = StringUtils.hasText(form.getTitle()) ? form.getTitle() : kind;
+        return pdfExportService.createPdf(kind + ": " + title, sections);
+    }
+
+    private String answerText(PracticeFormAnswerResponse answer) {
+        if (answer == null) return "Sin respuesta registrada";
+        if (StringUtils.hasText(answer.getTextAnswer())) return answer.getTextAnswer();
+        if (answer.getNumberAnswer() != null) return answer.getNumberAnswer().toPlainString();
+        if (answer.getBooleanAnswer() != null) return answer.getBooleanAnswer() ? "Sí" : "No";
+        if (answer.getSelectedOptions() != null && !answer.getSelectedOptions().isEmpty()) {
+            return String.join("\n", answer.getSelectedOptions());
+        }
+        return "Sin respuesta registrada";
+    }
+
+    private String readableQuestionType(PracticeFormQuestionType type) {
+        if (type == null) return "Pregunta";
+        return switch (type) {
+            case OPEN_TEXT -> "Respuesta abierta";
+            case SINGLE_CHOICE -> "Opción única";
+            case MULTIPLE_CHOICE -> "Selección múltiple";
+            case YES_NO -> "Sí / No";
+            case SCALE -> "Escala";
+            case NUMBER -> "Número";
+        };
+    }
+
+    private String readableFormStatus(PracticeFormStatus status) {
+        if (status == null) return "Sin estado";
+        return switch (status) {
+            case DRAFT -> "Borrador";
+            case SENT -> "Enviada";
+            case ANSWERED -> "Respondida";
+        };
     }
 
     @Transactional

@@ -50,11 +50,14 @@ export function SearchableSelect({ options, value = '', onChange, placeholder = 
     function locate() {
       const rect = input.current?.getBoundingClientRect();
       if (!rect || rect.bottom < 0 || rect.top > window.innerHeight) { setOpen(false); return; }
-      const below = window.innerHeight - rect.bottom - 12, above = rect.top - 12;
+      const inDialog = Boolean(input.current?.closest('[role="dialog"]'));
+      const topbar = !inDialog ? document.querySelector('.sgp-app-topbar')?.getBoundingClientRect() : null;
+      const safeTop = topbar && topbar.bottom > 0 && topbar.top <= 8 ? topbar.bottom + 8 : 8;
+      const below = window.innerHeight - rect.bottom - 12, above = rect.top - safeTop;
       const up = below < 180 && above > below;
-      setPosition({ position: 'fixed', left: Math.max(8, Math.min(rect.left, window.innerWidth - rect.width - 8)), width: Math.min(rect.width, window.innerWidth - 16),
+      setPosition({ position: 'fixed', zIndex: 25, left: Math.max(8, Math.min(rect.left, window.innerWidth - rect.width - 8)), width: Math.min(rect.width, window.innerWidth - 16),
         maxHeight: Math.max(60, Math.min(288, up ? above - 6 : below - 6)),
-        ...(up ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }) });
+        ...(up ? { bottom: window.innerHeight - rect.top + 6 } : { top: Math.max(safeTop, rect.bottom + 6) }) });
     }
     locate();window.addEventListener('resize', locate);window.addEventListener('scroll', locate, true);
     return () => { window.removeEventListener('resize', locate);window.removeEventListener('scroll', locate, true); };

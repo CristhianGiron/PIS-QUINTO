@@ -546,7 +546,7 @@ function StudentPracticeFilePanel({ documents, overview }) {
             Icon={Image}
             label="Evidencias"
             value={overview?.photos?.length || 0}
-            detail="fotografias registradas"
+            detail="fotografías registradas"
             route="photos"
           />
           <PracticeFileMetric

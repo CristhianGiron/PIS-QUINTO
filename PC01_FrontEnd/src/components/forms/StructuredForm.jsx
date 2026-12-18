@@ -289,7 +289,7 @@ function ObjectEditor({ path, customFields, readOnlyFields, hiddenFields, relati
   const entries = Object.entries(value);
 
   if (entries.length === 0) {
-    return <p className="text-sm text-body">No hay campos configurados para esta seccion.</p>;
+    return <p className="text-sm text-body">No hay campos configurados para esta sección.</p>;
   }
 
   return (

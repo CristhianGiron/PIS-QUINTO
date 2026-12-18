@@ -314,7 +314,7 @@ export function PhotosPage() {
                   onChange={(event) => setPracticeDate(event.target.value)}
                 />
               </Field>
-              <Field label="Fotografia">
+              <Field label="Fotografía">
                 <FileInput
                   type="file"
                   accept="image/jpeg,image/jpg,image/png,image/webp,image/heic,image/heif"
@@ -515,8 +515,8 @@ function PhotoReviewFilters({ action, filters, leading, options, totalCount, vis
           />
         </Field>
       )}
-      summary={`${visibleCount} de ${totalCount} fotografias`}
-      title="Filtrar fotografias"
+      summary={`${visibleCount} de ${totalCount} fotografías`}
+      title="Filtrar fotografías"
     >
         {options.courses.length > 1 && <Field label="Paralelo">
           <SearchableSelect options={options.courses} value={filters.course} onChange={value => setFilter('course', value)} placeholder="Todos" emptyLabel="Todos" searchPlaceholder="Buscar paralelo" />
@@ -791,7 +791,7 @@ function PhotoPreview({ photo, token, onOpen }) {
       type="button"
     >
       <img
-        alt={photo.description || photo.originalFilename || 'Fotografia de práctica'}
+        alt={photo.description || photo.originalFilename || 'Fotografía de práctica'}
         className="aspect-[4/3] w-full object-cover"
         onError={() => setFailed(true)}
         src={source}
@@ -863,7 +863,7 @@ function PhotoFullscreen({ photo, token, onClose }) {
           </div>
         ) : (
           <img
-            alt={photo.description || photo.originalFilename || 'Fotografia de práctica'}
+            alt={photo.description || photo.originalFilename || 'Fotografía de práctica'}
             className="max-h-[88vh] max-w-[96vw] object-contain"
             onError={() => setFailed(true)}
             src={source}

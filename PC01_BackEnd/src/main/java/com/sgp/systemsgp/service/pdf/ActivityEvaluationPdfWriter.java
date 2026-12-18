@@ -102,7 +102,7 @@ final class ActivityEvaluationPdfWriter extends PdfLayoutSupport {
 
         drawSectionRow(columns, "Aspectos Generales");
         drawAspectRows(columns, generalAspects);
-        drawSectionRow(columns, "Aspectos Especificos");
+        drawSectionRow(columns, "Aspectos Específicos");
         drawAspectRows(columns, specificAspects);
         drawAccreditationRows(columns, evaluation);
     }

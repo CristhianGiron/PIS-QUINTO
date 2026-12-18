@@ -12,6 +12,7 @@
 
 const STUDENT_ROLES = ['ROLE_ESTUDIANTE'];
 const PRACTICE_TUTOR_ROLES = ['ROLE_TUTOR_PRACTICAS'];
+const PRACTICE_DOCUMENT_READ_ROLES = [...PRACTICE_TUTOR_ROLES, 'ROLE_DIRECTOR_PRACTICAS', 'ROLE_ADMIN'];
 const PRACTICE_REVIEW_ROLES = ['ROLE_TUTOR_PRACTICAS'];
 const INSTITUTIONAL_TUTOR_ROLES = ['ROLE_TUTOR_INSTITUCIONAL'];
 const INSTITUTION_DIRECTOR_ROLES = ['ROLE_DIRECTORA_INSTITUCION'];
@@ -227,10 +228,10 @@ export const DOCUMENT_MODULES = [
     title: 'L.4. Evaluación de Actividades',
     documentOrder: 4,
     pdfFilename: 'L.4. Evaluación de Actividades.pdf',
-    roles: ['ROLE_ESTUDIANTE', 'ROLE_TUTOR_PRACTICAS'],
+    roles: ['ROLE_ESTUDIANTE', ...PRACTICE_DOCUMENT_READ_ROLES],
     listPath: '/api/activity-evaluations/me',
     listRoles: STUDENT_ROLES,
-    altLists: [{ label: 'Mis evaluaciones', path: '/api/activity-evaluations/managed', roles: PRACTICE_TUTOR_ROLES }],
+    altLists: [{ label: 'Evaluaciones de prácticas', path: '/api/activity-evaluations/managed', roles: PRACTICE_DOCUMENT_READ_ROLES }],
     createPath: '/api/activity-evaluations',
     createRoles: PRACTICE_TUTOR_ROLES,
     prefillFromEnrollment: true,
@@ -279,10 +280,10 @@ export const DOCUMENT_MODULES = [
     title: 'L.5. Reporte de Seguimiento',
     documentOrder: 5,
     pdfFilename: 'L.5. Reporte de Seguimiento.pdf',
-    roles: ['ROLE_ESTUDIANTE', 'ROLE_TUTOR_PRACTICAS'],
+    roles: ['ROLE_ESTUDIANTE', ...PRACTICE_DOCUMENT_READ_ROLES],
     listPath: '/api/practice-follow-up-reports/me',
     listRoles: STUDENT_ROLES,
-    altLists: [{ label: 'Mis seguimientos', path: '/api/practice-follow-up-reports/managed', roles: PRACTICE_TUTOR_ROLES }],
+    altLists: [{ label: 'Seguimientos de prácticas', path: '/api/practice-follow-up-reports/managed', roles: PRACTICE_DOCUMENT_READ_ROLES }],
     createPath: '/api/practice-follow-up-reports',
     createRoles: PRACTICE_TUTOR_ROLES,
     prefillFromEnrollment: true,

@@ -60,7 +60,7 @@ public class PracticeFollowUpReportController {
     }
 
     @GetMapping("/managed")
-    @PreAuthorize("hasRole('TUTOR_PRACTICAS')")
+    @PreAuthorize("hasAnyRole('TUTOR_PRACTICAS','DIRECTOR_PRACTICAS','ADMIN')")
     public List<PracticeFollowUpReportResponse> managedReports(
             Authentication authentication) {
 

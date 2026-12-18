@@ -13,7 +13,7 @@
 import { UserContent } from '../../../components/ui/UserContent';
 
 import { ActionBar, PrimaryButton, SecondaryButton } from "../../../components/ui/ActionBar";
-import { Copy, Printer, Save, Send } from "lucide-react";
+import { Copy, Download, Printer, Save, Send } from "lucide-react";
 import { EmptyState } from "../../../components/ui/EmptyState";
 import { Field, Input, Select, Textarea } from "../../../components/ui/FormControls";
 import { InfoLine } from "./FormInfo";
@@ -45,6 +45,7 @@ export function PracticeFormDetail({
   setResponseDraft,
   onEditDraft,
   onPrint,
+  onDownloadPdf,
   onDuplicate,
   onSendDraft,
   onSaveResponseDraft,
@@ -119,6 +120,9 @@ export function PracticeFormDetail({
           )}
           <SecondaryButton className="print:hidden" icon={Printer} onClick={onPrint} type="button">
             Imprimir
+          </SecondaryButton>
+          <SecondaryButton className="print:hidden" icon={Download} onClick={onDownloadPdf} type="button">
+            Descargar PDF
           </SecondaryButton>
         </ActionBar>
       }

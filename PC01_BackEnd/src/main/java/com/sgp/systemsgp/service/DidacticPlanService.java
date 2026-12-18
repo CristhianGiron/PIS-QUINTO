@@ -291,6 +291,12 @@ public class DidacticPlanService {
                         : "application/pdf");
     }
 
+    public UploadedPdf uploadedPdfForEnrollment(Long id,Long enrollmentId,String username){
+        DidacticPlan plan=getPlan(id);
+        if(!java.util.Objects.equals(plan.getEnrollment().getId(),enrollmentId))throw new org.springframework.security.access.AccessDeniedException("La planificación no pertenece a esta práctica");
+        return uploadedPdf(id,username);
+    }
+
     @Transactional
     public void delete(Long id, String username) {
 

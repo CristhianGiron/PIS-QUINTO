@@ -69,8 +69,8 @@ export function EndpointConsole({
     <div className="min-w-0 max-w-full space-y-5">
       {showModuleSwitcher && availableModules.length > 1 && (
         <SectionCard
-          description="Elige la seccion que necesitas revisar o completar."
-          title="Seccion activa"
+          description="Elige la sección que necesitas revisar o completar."
+          title="Sección activa"
         >
           <ModuleTabs>
             {availableModules.map((module) => (

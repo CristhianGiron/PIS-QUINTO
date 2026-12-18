@@ -154,6 +154,60 @@ public class PdfExportService extends PdfLayoutSupport {
         }
     }
 
+    public byte[] createAnnexSeparatorPdf(String title) {
+        try (PDDocument document = new PDDocument();
+             ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+            PdfWriter writer = new PdfWriter(document,
+                    new PDType1Font(Standard14Fonts.FontName.TIMES_ROMAN),
+                    new PDType1Font(Standard14Fonts.FontName.TIMES_BOLD));
+            writer.universityBranding = true;
+            writer.writeAnnexSeparators(List.of(title));
+            writer.close();
+            document.save(outputStream);
+            return outputStream.toByteArray();
+        } catch (IOException exception) {
+            throw new IllegalStateException("No se pudo generar el separador del anexo", exception);
+        }
+    }
+
+    public byte[] createEvidencePdf(List<PdfEvidenceImage> images) {
+        try (PDDocument document = new PDDocument(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            for (PdfEvidenceImage evidence : images) {
+                BufferedImage image = ImageIO.read(new java.io.ByteArrayInputStream(evidence.content()));
+                if (image == null) throw new IllegalArgumentException("Una evidencia no está en un formato de imagen compatible.");
+                PDPage page = new PDPage(PDRectangle.A4);
+                document.addPage(page);
+                PDImageXObject pdfImage = LosslessFactory.createFromImage(document, image);
+                float maxWidth = page.getMediaBox().getWidth() - 72F;
+                float maxHeight = page.getMediaBox().getHeight() - 150F;
+                float scale = Math.min(maxWidth / pdfImage.getWidth(), maxHeight / pdfImage.getHeight());
+                float width = pdfImage.getWidth() * scale;
+                float height = pdfImage.getHeight() * scale;
+                try (PDPageContentStream stream = new PDPageContentStream(document, page)) {
+                    stream.beginText();
+                    stream.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 12F);
+                    stream.newLineAtOffset(36F, page.getMediaBox().getHeight() - 42F);
+                    stream.showText(safePdfText(evidence.label()));
+                    stream.endText();
+                    stream.drawImage(pdfImage, (page.getMediaBox().getWidth() - width) / 2F,
+                            64F + (maxHeight - height) / 2F, width, height);
+                }
+            }
+            document.save(output);
+            return output.toByteArray();
+        } catch (IOException exception) {
+            throw new IllegalStateException("No se pudieron integrar las evidencias fotográficas en el PDF", exception);
+        }
+    }
+
+    private String safePdfText(String value) {
+        if (value == null || value.isBlank()) return "Evidencia fotográfica";
+        String normalized = Normalizer.normalize(value, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        return normalized.replaceAll("[^\\x20-\\x7E]", " ").replaceAll("\\s+", " ").trim();
+    }
+
+    public record PdfEvidenceImage(String label, byte[] content) {}
+
     public byte[] createCompletedActivityRecordPdf(PdfCompletedActivityRecord record) {
 
         try (PDDocument document = new PDDocument();

@@ -119,6 +119,7 @@ export function DataTable({
       render: renderActions,
     }] : []),
   ];
+  const useFixedColumnLayout = renderedColumns.some((column) => column.width || column.flexible);
   const availableFilterFields = useMemo(
     () => (filterFields || buildDefaultFilterFields(rows)).filter((field) => fieldHasOptions(rows, field)),
     [filterFields, rows]
@@ -158,7 +159,7 @@ export function DataTable({
       )}
 
       <Modal open={Boolean(detailRow)} onClose={() => setDetailRow(null)} title={detailsTitle} description={detailsDescription} maxWidth={renderDetails ? 'max-w-3xl' : 'max-w-2xl'}>
-        {detailRow && (renderDetails ? renderDetails(detailRow) : <dl className="grid gap-4 sm:grid-cols-2">{visibleColumns.filter(column => column.key !== 'actions').map(column => <div className="min-w-0" key={column.key}><dt className="text-sm text-muted">{column.header}</dt><dd className="mt-1 break-words text-heading">{renderRecordValue(column, detailRow, token, column.key === avatarColumnKey)}</dd></div>)}</dl>)}
+        {detailRow && (renderDetails ? renderDetails(detailRow) : <dl className="grid gap-4 sm:grid-cols-2">{visibleColumns.filter(column => column.key !== 'actions').map(column => <div className="min-w-0" key={column.key}><dt className="text-sm text-muted">{column.header}</dt><dd className="mt-1 break-words text-heading">{column.renderFull ? column.renderFull(detailRow) : renderRecordValue(column, detailRow, token, column.key === avatarColumnKey)}</dd></div>)}</dl>)}
       </Modal>
       {!enableFilters && toolbarActions && <ListToolbar actions={toolbarActions} />}
       {loading && !effectiveRows?.length ? <TableSkeleton columns={visibleColumns} /> : !effectiveRows?.length ? (
@@ -166,17 +167,17 @@ export function DataTable({
       ) : (
         <div className={tableShellClass} aria-busy={loading || undefined}>
           {compact ? <MobileRecords columns={renderedColumns} rows={pageRows} keyField={keyField} token={token} avatarColumnKey={avatarColumnKey} onRowClick={openRow} canOpenRow={canOpenRow} /> : <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
-            <table className={tableClass}>
+            <table className={`${tableClass} ${useFixedColumnLayout ? '!table-fixed' : ''}`}>
               <colgroup>
                 {renderedColumns.map((column) => (
-                  <col key={column.key} style={getColumnStyle(column.key)} />
+                  <col key={column.key} style={getColumnStyle(column.key, column)} />
                 ))}
               </colgroup>
               <thead className={tableHeadClass}>
                 <tr>
                   {renderedColumns.map((column) => (
                     <th
-                      className={`${getHeaderCellClass(column.key)} ${getHeaderWrapClass(column.key)}`}
+                      className={`${getHeaderCellClass(column.key)} ${getHeaderWrapClass(column)}`}
                       key={column.key}
                       scope="col"
                     >
@@ -204,7 +205,7 @@ export function DataTable({
                   >
                     {renderedColumns.map((column) => (
                       <td
-                        className={`${getBodyCellClass(column.key)} ${getCellWrapClass(column.key)}`}
+                        className={`${getBodyCellClass(column.key)} ${getCellWrapClass(column)}`}
                         data-row-click-ignore={column.key === 'actions' ? '' : undefined}
                         key={column.key}
                       >
@@ -423,7 +424,14 @@ function isCompactColumn(key = '') {
     || /(status|state|date|at|count|total|number|code|cedula|phone|role)$/i.test(key);
 }
 
-function getColumnStyle(key = '') {
+function getColumnStyle(key = '', column = {}) {
+  if (column.flexible) {
+    return {};
+  }
+  if (column.width) {
+    return { width: column.width };
+  }
+
   if (key === 'actions') {
     return { width: '5.25rem' };
   }
@@ -467,7 +475,12 @@ function getBodyCellClass(key = '') {
   return `${tableCellClass} min-w-0 ${stickyClass}`;
 }
 
-function getHeaderWrapClass(key = '') {
+function getHeaderWrapClass(column = {}) {
+  const key = column.key || '';
+  if (column.width || column.flexible) {
+    return 'min-w-0 max-w-none whitespace-normal break-words [overflow-wrap:anywhere]';
+  }
+
   if (isCompactColumn(key)) {
     return 'whitespace-nowrap';
   }
@@ -479,7 +492,18 @@ function getHeaderWrapClass(key = '') {
   return 'min-w-[10rem] max-w-[18rem] whitespace-normal break-words [overflow-wrap:anywhere]';
 }
 
-function getCellWrapClass(key = '') {
+function getCellWrapClass(column = {}) {
+  const key = column.key || '';
+  if (column.noWrap) {
+    return 'min-w-0 whitespace-nowrap';
+  }
+  if (column.flexible) {
+    return 'min-w-0 whitespace-normal break-words [overflow-wrap:anywhere]';
+  }
+  if (column.width) {
+    return 'min-w-0 whitespace-normal break-words [overflow-wrap:anywhere]';
+  }
+
   if (isCompactColumn(key)) {
     return 'whitespace-nowrap';
   }

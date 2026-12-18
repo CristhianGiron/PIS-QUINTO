@@ -25,7 +25,7 @@ import { SectionCard } from "../../../components/ui/SectionCard";
 import { StatusBadge } from "../../../components/ui/StatusBadge";
 import { buildCreatePayload, buildResponsePayload, emptyDraft, formToDraft, isApprovedEnrollment, responseDraftFromQuestions, targetRoleLabel } from "../model/formPayloads";
 import { formatDateTime } from "../../../utils/format";
-import { unwrapPage } from "../../../api/client";
+import { apiBlob, unwrapPage } from "../../../api/client";
 import { useAuth } from "../../auth/context/AuthContext";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useConfirm } from "../../../components/ui/ConfirmDialog";
@@ -421,6 +421,23 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
     }
   }
 
+  async function handleDownloadPdf() {
+    if (!selectedForm?.id) return;
+    try {
+      const blob = await apiBlob(`/api/practice-forms/${selectedForm.id}/pdf`, token);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Instrumento de práctica ${selectedForm.id}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (requestError) {
+      setError(requestError.message || 'No se pudo descargar el PDF.');
+    }
+  }
+
   async function persistResponseDraft(asDraft) {
     if (!selectedForm) {
       return null;
@@ -637,6 +654,7 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
               setResponseDraft={setResponseDraft}
               onEditDraft={handleEditDraft}
               onPrint={() => window.print()}
+              onDownloadPdf={handleDownloadPdf}
               onDuplicate={handleDuplicate}
               onSendDraft={handleSendSelectedDraft}
               onSaveResponseDraft={handleSaveResponseDraft}

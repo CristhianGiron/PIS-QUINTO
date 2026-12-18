@@ -21,14 +21,19 @@ export function ActivityPlanScheduleMatrix({ weeks = [] }) {
     return <EmptyState text="Aún no hay información agregada en el cronograma." />;
   }
 
+  const weekColumnWidth = schedule.weekColumns.length > 24 ? 24 : 25.6;
+  const weekColumnsWidth = schedule.weekColumns.length * weekColumnWidth;
+  const tableMinWidth = Math.max(608, 160 + weekColumnsWidth);
+  const activityColumnWidth = `calc(100% - ${weekColumnsWidth}px)`;
+
   return (
     <div className="min-w-0 max-w-full overflow-hidden rounded-sm border border-table-border bg-panel dark:border-line dark:bg-surface">
       <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
-        <table className="w-max min-w-full border-collapse text-[11px] leading-tight text-table-ink dark:text-heading">
+        <table className="w-full table-fixed border-collapse text-[11px] leading-tight text-table-ink dark:text-heading" style={{ minWidth: `${tableMinWidth}px` }}>
           <colgroup>
-            <col className="w-[52%]" />
+            <col style={{ width: activityColumnWidth, minWidth: '10rem' }} />
             {schedule.weekColumns.map((week) => (
-              <col key={week.key} />
+              <col key={week.key} style={{ width: `${weekColumnWidth}px` }} />
             ))}
           </colgroup>
           <thead>
@@ -60,7 +65,7 @@ export function ActivityPlanScheduleMatrix({ weeks = [] }) {
               </th>
               {schedule.weekColumns.map((week) => (
                 <th
-                  className="border border-table-border bg-table-header px-1 py-1.5 text-center font-serif font-medium text-table-ink dark:border-line dark:bg-table-header"
+                  className="whitespace-nowrap border border-table-border bg-table-header px-0.5 py-1.5 text-center font-serif text-[10px] font-medium text-table-ink dark:border-line dark:bg-table-header"
                   key={week.key}
                 >
                   {week.weekNumber}

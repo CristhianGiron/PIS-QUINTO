@@ -48,12 +48,20 @@ export function ActionMenu({ actions, label = 'Acciones' }) {
       }
     };
 
+    const handleFocusOutside = (event) => {
+      const focusedTrigger = ref.current?.contains(event.target);
+      const focusedPopover = popoverRef.current?.contains(event.target);
+      if (!focusedTrigger && !focusedPopover) setOpen(false);
+    };
+
     document.addEventListener('pointerdown', handleOutsideClick);
     document.addEventListener('keydown', handleEsc);
+    document.addEventListener('focusin', handleFocusOutside);
 
     return () => {
       document.removeEventListener('pointerdown', handleOutsideClick);
       document.removeEventListener('keydown', handleEsc);
+      document.removeEventListener('focusin', handleFocusOutside);
     };
   }, []);
 
@@ -85,7 +93,7 @@ export function ActionMenu({ actions, label = 'Acciones' }) {
         return;
       }
 
-      const nextPosition = getPopoverPosition(triggerRect, popover);
+      const nextPosition = getPopoverPosition(triggerRect, popover, !trigger.closest('[role="dialog"]'));
 
       setPopoverStyle(nextPosition.style);
     };
@@ -177,18 +185,22 @@ function getHiddenPopoverStyle() {
   };
 }
 
-function getPopoverPosition(triggerRect, popover) {
+function getPopoverPosition(triggerRect, popover, avoidTopbar = true) {
   const viewportWidth = window.innerWidth;
   const viewportHeight = window.innerHeight;
+  const topbar = avoidTopbar ? document.querySelector('.sgp-app-topbar')?.getBoundingClientRect() : null;
+  const safeTop = topbar && topbar.bottom > 0 && topbar.top <= VIEWPORT_GAP
+    ? topbar.bottom + VIEWPORT_GAP
+    : VIEWPORT_GAP;
   const availableBelow = viewportHeight - triggerRect.bottom - MENU_GAP - VIEWPORT_GAP;
-  const availableAbove = triggerRect.top - MENU_GAP - VIEWPORT_GAP;
+  const availableAbove = triggerRect.top - MENU_GAP - safeTop;
   const naturalHeight = popover.scrollHeight || popover.offsetHeight || MIN_VISIBLE_HEIGHT;
   const naturalWidth = popover.offsetWidth || MIN_MENU_WIDTH;
   const placement = availableBelow >= naturalHeight || availableBelow >= availableAbove
     ? 'bottom'
     : 'top';
   const availableHeight = placement === 'bottom' ? availableBelow : availableAbove;
-  const maxViewportHeight = Math.max(48, viewportHeight - VIEWPORT_GAP * 2);
+  const maxViewportHeight = Math.max(48, viewportHeight - safeTop - VIEWPORT_GAP);
   const maxViewportWidth = Math.max(48, viewportWidth - VIEWPORT_GAP * 2);
   const maxHeight = Math.min(maxViewportHeight, Math.max(MIN_VISIBLE_HEIGHT, availableHeight));
   const minWidth = Math.max(MIN_MENU_WIDTH, Math.ceil(triggerRect.width));
@@ -209,7 +221,7 @@ function getPopoverPosition(triggerRect, popover) {
   return {
     style: {
       left: clamp(left, VIEWPORT_GAP, viewportWidth - popoverWidth - VIEWPORT_GAP),
-      top: clamp(topCandidate, VIEWPORT_GAP, viewportHeight - popoverHeight - VIEWPORT_GAP),
+      top: clamp(topCandidate, safeTop, viewportHeight - popoverHeight - VIEWPORT_GAP),
       maxHeight,
       minWidth,
       visibility: 'visible',
