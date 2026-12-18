@@ -20,6 +20,7 @@ import { entryLabel } from "./workspaceHelpers";
 import { formatValue, labelFromKey } from "../../../../utils/format";
 import { getReviewSections } from "./reviewModel";
 import { useEffect, useState } from "react";
+import { apiRequest } from "../../../../api/client";
 
 export function cx(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -62,11 +63,33 @@ const feedbackIconActiveClass =
 const feedbackIconNewClass =
   "after:absolute after:left-[1.4rem] after:top-[0.4rem] after:h-2 after:w-2 after:rounded-full after:bg-danger after:ring-2 after:ring-panel dark:after:ring-surface";
 
-export function ReviewWorkspace({ record, children }) {
+export function ReviewWorkspace({ record, children, module, roles = [], token }) {
+ const directorClosure = module?.id === 'final-reports' && roles.includes('ROLE_DIRECTOR_PRACTICAS');
  return <div className="grid items-start gap-5 xl:grid-cols-2">
-  <SectionCard title="Documento a revisar" description="Consulta el contenido mientras escribes tus observaciones."><DataInspector data={record} /></SectionCard>
+  <div className="space-y-4">
+   {directorClosure && <PracticeClosureChecklist enrollmentId={record?.enrollmentId} token={token} />}
+   <SectionCard title={directorClosure ? "Expediente de la práctica" : "Documento a revisar"} description={directorClosure ? "Revisa el expediente y los requisitos antes de aprobar el cierre." : "Consulta el contenido mientras escribes tus observaciones."}><DataInspector data={record} /></SectionCard>
+  </div>
   <div className="space-y-4 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto xl:pr-1">{children}</div>
  </div>;
+}
+
+function PracticeClosureChecklist({ enrollmentId, token }) {
+ const [summary, setSummary] = useState(null);
+ const [error, setError] = useState('');
+ useEffect(() => {
+  let active = true;
+  if (!enrollmentId || !token) return () => { active = false; };
+  apiRequest(`/api/enrollments/${enrollmentId}/completion-summary`, { token })
+   .then(value => { if (active) setSummary(value); })
+   .catch(reason => { if (active) setError(reason.message || 'No se pudo consultar el expediente.'); });
+  return () => { active = false; };
+ }, [enrollmentId, token]);
+ if (error) return <Alert tone="warning">{error}</Alert>;
+ if (!summary) return <Alert tone="info">Consultando requisitos del cierre…</Alert>;
+ return summary.warnings?.length
+  ? <Alert tone="warning"><strong>Antes de aprobar, completa estos requisitos:</strong><ul className="mt-2 list-disc space-y-1 pl-5">{summary.warnings.map((warning, index) => <li key={`${index}-${warning}`}>{warning}</li>)}</ul></Alert>
+  : <Alert tone="success">Expediente completo. Al aprobar, la práctica se marcará como aprobada y pasará al historial.</Alert>;
 }
 
 export function ReviewFeedbackForm({
@@ -76,6 +99,8 @@ export function ReviewFeedbackForm({
   onChange,
   onSendFeedback,
   onSubmitDecision,
+  allowDecision = true,
+  finalClosure = false,
 }) {
   if (!record) {
     return <Alert tone="info">Selecciona un registro para revisar.</Alert>;
@@ -111,21 +136,32 @@ export function ReviewFeedbackForm({
   return (
     <div className="grid gap-4">
       <div className="grid gap-2">
-        <div className="flex flex-wrap gap-2" aria-label="Decision de revisión">
+        {allowDecision && <div className="flex flex-wrap gap-2" aria-label="Decisión de revisión">
           <button
             aria-pressed={reviewValue.approved === true}
             data-intent="success"
             className={`sgp-action sgp-action-soft ${reviewChoiceBaseClass} ${reviewValue.approved === true ? reviewChoiceActiveClass : ""}`}
             onClick={() => submitDecision(true)}
-            title="Aprobar documento"
+            title={finalClosure ? "Aprobar y archivar la práctica" : "Aprobar documento"}
             type="button"
           >
             <CheckCircle2 size={16} />
-            Aprobar
+            {finalClosure ? "Aprobar y archivar" : "Aprobar"}
           </button>
-        </div>
+          <button
+            aria-pressed={reviewValue.approved === false}
+            data-intent="danger"
+            className={`sgp-action sgp-action-soft ${reviewChoiceBaseClass} ${reviewValue.approved === false ? reviewChoiceActiveClass : ""}`}
+            onClick={() => submitDecision(false)}
+            title="Devolver al estudiante con observaciones"
+            type="button"
+          >
+            <MessageCircle size={16} />
+            Devolver con observaciones
+          </button>
+        </div>}
 
-        <div
+      {allowDecision && <div
           aria-live="polite"
           className={cx(
             "rounded-lg border px-3 py-2 text-sm leading-5",
@@ -140,7 +176,7 @@ export function ReviewFeedbackForm({
         >
           <p className="font-semibold">{decisionState.title}</p>
           <p className="mt-0.5">{decisionState.description}</p>
-        </div>
+        </div>}
       </div>
 
       {sections.map((section) => (

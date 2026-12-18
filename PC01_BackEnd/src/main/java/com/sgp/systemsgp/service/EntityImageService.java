@@ -176,7 +176,12 @@ public class EntityImageService {
     }
     private PracticeOffering managedPractice(String username, Long id) {
         PracticeOffering practice = practiceOfferings.findById(id).orElseThrow(() -> new NotFoundException("Práctica no encontrada"));
-        practiceOfferingService.requireManager(username, practice.getCourse().getId());
+        Course course = practice.getCourse();
+        practiceOfferingService.requireManager(username, course.getId());
+        Account actor = accounts.findByUsernameAndDeletedFalse(username)
+                .orElseThrow(() -> new NotFoundException("Cuenta no encontrada"));
+        if (!access.isAdmin(actor) && !access.isDirectorForCourse(course, actor))
+            throw new AccessDeniedException("Solo administración o dirección de la carrera puede cambiar la portada de esta práctica");
         return practice;
     }
     private Course course(Long id) { return courses.findByIdAndDeletedFalse(id).orElseThrow(() -> new NotFoundException("Paralelo no encontrado")); }

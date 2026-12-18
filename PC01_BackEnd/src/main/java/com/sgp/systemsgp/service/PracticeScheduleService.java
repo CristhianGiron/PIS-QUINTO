@@ -767,6 +767,8 @@ public class PracticeScheduleService {
                 .enrollmentId(schedule.getEnrollment().getId())
                 .courseId(schedule.getCourse().getId())
                 .courseName(schedule.getCourse().getName())
+                .practiceName(schedule.getEnrollment() != null && schedule.getEnrollment().getPractice() != null ? schedule.getEnrollment().getPractice().getName() : null)
+                .coverImageUrl(EntityImageService.practiceCoverUrl(schedule.getEnrollment() != null ? schedule.getEnrollment().getPractice() : null))
                 .studentId(schedule.getStudent().getId())
                 .studentUsername(schedule.getStudent().getUsername())
                 .studentFullName(

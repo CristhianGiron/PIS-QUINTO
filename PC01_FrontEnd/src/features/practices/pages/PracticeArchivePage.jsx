@@ -22,14 +22,18 @@ import { ActionMenu } from '../../../components/ui/ActionMenu';
 import { Alert } from '../../../components/ui/Alert';
 import { DataTable } from '../../../components/ui/DataTable';
 import { Field, Input, Select } from '../../../components/ui/FormControls';
+import { SearchableSelect } from '../../../components/ui/SearchableSelect';
 import { FilterPanel } from '../../../components/ui/FilterPanel';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { SectionCard } from '../../../components/ui/SectionCard';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { PracticeStatusBadge } from '../components/PracticeStatusBadge';
 import { StudentDetails } from '../../accounts/components/StudentDetails';
+import { PersonCell } from '../../../components/PersonCell';
 import { useConfirm } from '../../../components/ui/ConfirmDialog';
 import { formatDateTime } from '../../../utils/format';
+import { workspaceRoute } from '../../../config/practiceWorkflow';
+import { setHashRoute } from '../../../utils/routes';
 
 export function PracticeArchivePage() {
   const { token, roles, profile } = useAuth();
@@ -157,7 +161,7 @@ export function PracticeArchivePage() {
 
     { key: 'practiceName', header: 'Práctica', render: row => row.practiceName || row.courseName || '-' },
     { key: 'courseName', header: 'Paralelo', render: row => row.courseName || '-' },
-    !hideStudentColumn && { key: 'studentFullName', header: 'Estudiante', render: (row) => row.studentFullName || row.studentEmail || 'Estudiante' },
+    !hideStudentColumn && { key: 'studentIdentity', header: 'Estudiante', render: row => <PersonCell person={row} fallback="Estudiante" /> },
     { key: 'groupName', header: 'Grupo', render: (row) => row.groupName || '-' },
     { key: 'practiceTutor', secondary: true, header: 'Tutor de prácticas', render: (row) => row.practiceTutor || '-' },
     { key: 'institutionalTutor', secondary: true, header: 'Tutor institucional', render: (row) => row.institutionalTutor || '-' },
@@ -179,26 +183,6 @@ export function PracticeArchivePage() {
       header: 'Acciones',
       render: (row) => {
         const actions = [];
-
-        if (canComplete && row.status === 'APPROVED') {
-          actions.push({
-            key: 'complete',
-            label: 'Concluir práctica',
-            icon: CheckCircle2,
-            onClick: () =>
-              runPracticeAction(
-                `/api/enrollments/${row.id}/complete`,
-                {
-                  title: 'Concluir práctica',
-                  description: 'La práctica quedará marcada como concluida y luego podrá archivarse.',
-                  details: row.studentFullName || row.studentEmail || row.courseName,
-                  confirmLabel: 'Concluir',
-                  tone: 'warning',
-                },
-                'Práctica concluida'
-              ),
-          });
-        }
 
         if (canArchive && row.status === 'COMPLETED' && !row.archived) {
           actions.push({
@@ -461,72 +445,24 @@ export function PracticeArchivePage() {
           title="Filtrar prácticas"
         >
           {!careerScoped && <Field label="Facultad">
-            <Select
-              value={filters.faculty}
-              onChange={(event) =>
-                setFilters((current) => ({
-                  ...current,
-                  faculty: event.target.value,
-                  career: '',
-                  academicCycle: '',
-                  course: '',
-                }))
-              }
-            >
-              <option value="">Todas</option>
-              {filterOptions.faculties.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </Select>
+            <SearchableSelect options={filterOptions.faculties} value={filters.faculty}
+              onChange={value => setFilters(current => ({ ...current, faculty: value, career: '', academicCycle: '', course: '' }))}
+              placeholder="Todas" emptyLabel="Todas" searchPlaceholder="Buscar facultad" />
           </Field>}
           {!careerScoped && <Field label="Carrera">
-            <Select
-              disabled={!filterOptions.careers.length}
-              value={filters.career}
-              onChange={(event) =>
-                setFilters((current) => ({
-                  ...current,
-                  career: event.target.value,
-                  academicCycle: '',
-                  course: '',
-                }))
-              }
-            >
-              <option value="">Todas</option>
-              {filterOptions.careers.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </Select>
+            <SearchableSelect options={filterOptions.careers} value={filters.career} disabled={!filterOptions.careers.length}
+              onChange={value => setFilters(current => ({ ...current, career: value, academicCycle: '', course: '' }))}
+              placeholder="Todas" emptyLabel="Todas" searchPlaceholder="Buscar carrera" />
           </Field>}
           <Field label="Ciclo">
-            <Select
-              disabled={!filterOptions.academicCycles.length}
-              value={filters.academicCycle}
-              onChange={(event) =>
-                setFilters((current) => ({
-                  ...current,
-                  academicCycle: event.target.value,
-                  course: '',
-                }))
-              }
-            >
-              <option value="">Todos</option>
-              {filterOptions.academicCycles.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </Select>
+            <SearchableSelect options={filterOptions.academicCycles} value={filters.academicCycle} disabled={!filterOptions.academicCycles.length}
+              onChange={value => setFilters(current => ({ ...current, academicCycle: value, course: '' }))}
+              placeholder="Todos" emptyLabel="Todos" searchPlaceholder="Buscar ciclo" />
           </Field>
           <Field label="Paralelo">
-            <Select
-              disabled={!filterOptions.courses.length}
-              value={filters.course}
-              onChange={(event) => setFilters((current) => ({ ...current, course: event.target.value }))}
-            >
-              <option value="">Todos</option>
-              {filterOptions.courses.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </Select>
+            <SearchableSelect options={filterOptions.courses} value={filters.course} disabled={!filterOptions.courses.length}
+              onChange={value => setFilters(current => ({ ...current, course: value }))}
+              placeholder="Todos" emptyLabel="Todos" searchPlaceholder="Buscar paralelo" />
           </Field>
           <Field label="Estado">
             <Select
@@ -567,6 +503,7 @@ export function PracticeArchivePage() {
               detailsTitle="Ficha del estudiante"
               detailsDescription="Datos principales de contacto, pertenencia y práctica."
               renderDetails={row => <StudentDetails student={row} />}
+              onRowClick={row => setHashRoute(workspaceRoute(row.id))}
             />
           )}
         </div>

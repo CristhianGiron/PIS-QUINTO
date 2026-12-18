@@ -1,0 +1,35 @@
+.sgp-avatar-crop-hint {
+  position:absolute;
+  right:17px;
+  bottom:17px;
+  width:44px;
+  height:36px;
+  color:#eff6ff;
+  pointer-events:none;
+}
+.sgp-avatar-crop-pointer {
+  position:absolute;
+  top:7px;
+  left:12px;
+  opacity:.5;
+  filter:drop-shadow(0 1px 2px rgb(15 30 50 / .34));
+  animation:sgpAvatarCropDrag 1.9s ease-in-out infinite;
+}
+.sgp-avatar-crop-pointer-ghost {
+  opacity:.28;
+  animation-delay:-.32s;
+}
+.sgp-avatar-crop-pointer-trail {
+  opacity:.14;
+  animation-delay:-.64s;
+}
+
+@keyframes sgpAvatarCropDrag {
+  0%, 100% { transform:translate(0, 0) rotate(-8deg); }
+  35% { transform:translate(-10px, -5px) rotate(-3deg); }
+  70% { transform:translate(8px, 5px) rotate(5deg); }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .sgp-avatar-crop-pointer { animation:none; }
+}

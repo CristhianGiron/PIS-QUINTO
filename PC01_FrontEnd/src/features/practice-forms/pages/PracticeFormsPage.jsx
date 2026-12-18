@@ -33,6 +33,7 @@ import { usePracticeRequest, usePracticeWorkspace } from "../../practices/contex
 import { useRecoverableDraft } from "../../../hooks/useRecoverableDraft";
 import { workflowCopy } from "../../../config/roleExperience";
 import { StudentDetails } from '../../accounts/components/StudentDetails';
+import { PersonCell } from '../../../components/PersonCell';
 
 export function PracticeFormsPage({ mode = 'interviews' }) {
   const apiRequest = usePracticeRequest();
@@ -188,9 +189,9 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
     { key: 'title', header: config.singular[0].toUpperCase() + config.singular.slice(1) },
     { key: 'courseName', header: 'Paralelo' },
     activeView === 'assigned'
-      ? { key: 'studentFullName', header: 'Estudiante', render: (row) => row.studentFullName || row.studentEmail || 'Estudiante' }
+      ? { key: 'studentIdentity', header: 'Estudiante', render: row => <PersonCell person={row} fallback="Estudiante" /> }
       : activeView === 'managed'
-        ? { key: 'studentFullName', header: 'Estudiante', render: (row) => row.studentFullName || row.studentEmail || 'Estudiante' }
+        ? { key: 'studentIdentity', header: 'Estudiante', render: row => <PersonCell person={row} fallback="Estudiante" /> }
       : config.selfAnswered
         ? activeView === 'mine'
           ? null
@@ -606,6 +607,7 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
               detailsTitle="Ficha del estudiante"
               detailsDescription="Datos principales del estudiante asociado a este formulario."
               renderDetails={row => <StudentDetails student={row} />}
+              onRowClick={row => handleViewForm(row.id)}
             />
           </SectionCard>
 

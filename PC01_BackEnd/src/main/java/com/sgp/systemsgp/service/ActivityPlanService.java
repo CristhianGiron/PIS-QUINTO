@@ -134,6 +134,7 @@ public class ActivityPlanService {
                 .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username)
                 .stream()
                 .filter(plan -> isVisibleToReviewers(plan.getStatus()))
+                .filter(plan -> !plan.isPracticeTutorApproved())
                 .toList();
 
         return mapPlansToResponses(plans);
@@ -145,33 +146,20 @@ public class ActivityPlanService {
                 .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username)
                 .stream()
                 .filter(plan -> isVisibleToReviewers(plan.getStatus()))
+                .filter(plan -> !plan.isPracticeTutorApproved())
                 .toList();
 
         return mapPlansToSummaries(plans);
     }
 
     public List<ActivityPlanResponse> submittedDocuments(String username) {
-
-        Account account = getAccount(username);
-        List<ActivityPlan> plans = activityPlanRepository
-                .findByStatusInAndDeletedFalse(REVIEWER_VISIBLE_STATUSES)
-                .stream()
-                .filter(plan -> canViewDirectorQueue(plan.getCourse(), account))
-                .toList();
-
-        return mapPlansToResponses(plans);
+        getAccount(username);
+        return List.of();
     }
 
     public List<ReviewableDocumentSummaryResponse> submittedDocumentSummaries(String username) {
-
-        Account account = getAccount(username);
-        List<ActivityPlan> plans = activityPlanRepository
-                .findByStatusInAndDeletedFalse(REVIEWER_VISIBLE_STATUSES)
-                .stream()
-                .filter(plan -> canViewDirectorQueue(plan.getCourse(), account))
-                .toList();
-
-        return mapPlansToSummaries(plans);
+        getAccount(username);
+        return List.of();
     }
 
     public ActivityPlanResponse getDefaults(
@@ -363,6 +351,9 @@ public class ActivityPlanService {
         ReviewWorkflowStateMachine.ensureReviewable(
                 plan.getStatus(),
                 "Solo se pueden revisar planes enviados");
+        if (Boolean.FALSE.equals(request.getApproved()) && !hasReviewFeedback(request)) {
+            throw new BadRequestException("Escribe al menos una recomendación antes de devolver el plan al estudiante");
+        }
 
         applyReviewFeedback(plan, request);
         saveReviewFeedbackComments(plan, request, tutor);
@@ -489,17 +480,13 @@ public class ActivityPlanService {
             ActivityPlan plan,
             Account reviewer) {
 
-        if (isDirectorForCourse(plan.getCourse(), reviewer)) {
-            return;
-        }
-
         if (hasRole(reviewer, RoleName.ROLE_TUTOR_PRACTICAS)
                 && isAssignedPracticeTutor(plan, reviewer)) {
             return;
         }
 
         throw new AccessDeniedException(
-                "Solo el tutor de prácticas asignado o el director de prácticas puede revisar este plan");
+                "Solo el tutor de prácticas asignado puede revisar este plan");
     }
 
     private void validatePracticeTutorCanReview(
@@ -684,15 +671,9 @@ public class ActivityPlanService {
             Account reviewer,
             boolean approved) {
 
-        if (hasRole(reviewer, RoleName.ROLE_DIRECTOR_PRACTICAS)) {
-            plan.setDirectorApproved(approved);
-            plan.setDirectorReviewedBy(reviewer);
-            plan.setDirectorReviewedAt(LocalDateTime.now());
-        } else {
-            plan.setPracticeTutorApproved(approved);
-            plan.setReviewedBy(reviewer);
-            plan.setReviewedAt(LocalDateTime.now());
-        }
+        plan.setPracticeTutorApproved(approved);
+        plan.setReviewedBy(reviewer);
+        plan.setReviewedAt(LocalDateTime.now());
 
         if (!approved) {
             plan.setStatus(ReviewWorkflowStateMachine.transition(
@@ -703,20 +684,11 @@ public class ActivityPlanService {
             return;
         }
 
-        if (plan.isPracticeTutorApproved() && plan.isDirectorApproved()) {
-            plan.setStatus(ReviewWorkflowStateMachine.transition(
-                    plan.getStatus(),
-                    ActivityPlanStatus.APPROVED,
-                    "plan de actividades"));
-            plan.setApprovedAt(LocalDateTime.now());
-            return;
-        }
-
         plan.setStatus(ReviewWorkflowStateMachine.transition(
                 plan.getStatus(),
-                ActivityPlanStatus.SUBMITTED,
+                ActivityPlanStatus.APPROVED,
                 "plan de actividades"));
-        plan.setApprovedAt(null);
+        plan.setApprovedAt(LocalDateTime.now());
     }
 
     private Institution resolveEducationalInstitution(

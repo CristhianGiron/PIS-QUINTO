@@ -11,6 +11,7 @@
  */
 
 import { fieldClass } from './FormControls';
+import { SearchableSelect } from './SearchableSelect';
 import { Children, cloneElement, isValidElement, useEffect, useMemo, useState } from 'react';
 import { SecondaryButton } from './ActionBar';
 import { FilterPanel } from './FilterPanel';
@@ -34,7 +35,7 @@ function renderRecordValue(column, row, token, showAvatar = false) {
 }
 
 const tableShellClass =
-  'sgp-table-shell min-w-0 max-w-full overflow-hidden rounded-lg border border-line bg-panel shadow-card dark:border-line dark:bg-surface';
+  'sgp-table-shell min-w-0 max-w-full overflow-hidden rounded-[var(--sgp-radius-surface)] border border-line bg-panel shadow-card dark:border-line dark:bg-surface';
 
 const tableClass =
   'w-max min-w-full table-auto border-separate border-spacing-0 text-sm lg:w-full';
@@ -63,6 +64,7 @@ export function DataTable({
   renderDetails,
   detailsTitle = 'Datos principales',
   detailsDescription = 'Información completa del registro seleccionado.',
+  onRowClick,
 }) {
   const { token } = useAuth();
   const compact = useCompactViewport();
@@ -82,6 +84,15 @@ export function DataTable({
     || selectedColumns.find(column => ['name','studentFullName'].includes(column.key))?.key;
   const detailColumns = visibleColumns.filter(column => hiddenColumns.includes(column.key) && column.key !== 'actions');
   const actionColumn = selectedColumns.find(column => column.key === 'actions');
+  const rowHasDetails = Boolean(renderDetails || detailColumns.length);
+  const canOpenRow = () => true;
+  const openRow = row => {
+    if (onRowClick) return onRowClick(row);
+    const primaryAction = getPrimaryRowAction(actionColumn, row);
+    if (primaryAction) return primaryAction.onClick?.();
+    if (rowHasDetails) return setDetailRow(row);
+    setDetailRow(row);
+  };
   const renderActions = row => {
     const rendered = actionColumn?.render
       ? actionColumn.render(row)
@@ -147,14 +158,14 @@ export function DataTable({
       )}
 
       <Modal open={Boolean(detailRow)} onClose={() => setDetailRow(null)} title={detailsTitle} description={detailsDescription} maxWidth={renderDetails ? 'max-w-3xl' : 'max-w-2xl'}>
-        {detailRow && (renderDetails ? renderDetails(detailRow) : <dl className="grid gap-4 sm:grid-cols-2">{[...selectedColumns.filter(column => column.key !== 'actions').slice(0, 1), ...detailColumns].map(column => <div className="min-w-0" key={column.key}><dt className="text-sm text-muted">{column.header}</dt><dd className="mt-1 break-words text-heading">{renderRecordValue(column, detailRow, token, column.key === avatarColumnKey)}</dd></div>)}</dl>)}
+        {detailRow && (renderDetails ? renderDetails(detailRow) : <dl className="grid gap-4 sm:grid-cols-2">{visibleColumns.filter(column => column.key !== 'actions').map(column => <div className="min-w-0" key={column.key}><dt className="text-sm text-muted">{column.header}</dt><dd className="mt-1 break-words text-heading">{renderRecordValue(column, detailRow, token, column.key === avatarColumnKey)}</dd></div>)}</dl>)}
       </Modal>
       {!enableFilters && toolbarActions && <ListToolbar actions={toolbarActions} />}
       {loading && !effectiveRows?.length ? <TableSkeleton columns={visibleColumns} /> : !effectiveRows?.length ? (
         <EmptyState text={hasFilters ? 'No se encontraron resultados con los filtros aplicados.' : emptyText} />
       ) : (
         <div className={tableShellClass} aria-busy={loading || undefined}>
-          {compact ? <MobileRecords columns={renderedColumns} rows={pageRows} keyField={keyField} token={token} avatarColumnKey={avatarColumnKey} /> : <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
+          {compact ? <MobileRecords columns={renderedColumns} rows={pageRows} keyField={keyField} token={token} avatarColumnKey={avatarColumnKey} onRowClick={openRow} canOpenRow={canOpenRow} /> : <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
             <table className={tableClass}>
               <colgroup>
                 {renderedColumns.map((column) => (
@@ -177,12 +188,24 @@ export function DataTable({
               <tbody>
                 {pageRows.map((row, rowIndex) => (
                   <tr
-                    className={`${rowIndex % 2 === 1 ? 'bg-panel-soft dark:bg-page/40' : 'bg-panel dark:bg-surface'} hover:bg-info-soft dark:hover:bg-info-soft`}
+                    aria-label={canOpenRow(row) ? `Abrir ${getRowLabel(row, renderedColumns)}` : undefined}
+                    className={`${rowIndex % 2 === 1 ? 'bg-panel-soft dark:bg-page/40' : 'bg-panel dark:bg-surface'} hover:bg-info-soft dark:hover:bg-info-soft ${canOpenRow(row) ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-soft' : ''}`}
                     key={row[keyField] || `${keyField}-${rowIndex}`}
+                    onClick={canOpenRow(row) ? event => { if (!isInteractiveTarget(event.target)) openRow(row); } : undefined}
+                    onKeyDown={canOpenRow(row) ? event => {
+                      if (isInteractiveTarget(event.target)) return;
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        openRow(row);
+                      }
+                    } : undefined}
+                    tabIndex={canOpenRow(row) ? 0 : undefined}
+                    title={canOpenRow(row) ? `Abrir ${getRowLabel(row, renderedColumns)}` : undefined}
                   >
                     {renderedColumns.map((column) => (
                       <td
                         className={`${getBodyCellClass(column.key)} ${getCellWrapClass(column.key)}`}
+                        data-row-click-ignore={column.key === 'actions' ? '' : undefined}
                         key={column.key}
                       >
                         {renderRecordValue(column, row, token, column.key === avatarColumnKey)}
@@ -236,7 +259,28 @@ function textFromChildren(children) {
   }).filter(Boolean).join(' ');
 }
 
-function MobileRecords({ columns, rows, keyField, token, avatarColumnKey }) {
+function isInteractiveTarget(target) {
+  return Boolean(target?.closest?.('button, a, input, select, textarea, summary, [role="menu"], [data-row-click-ignore]'));
+}
+
+function getPrimaryRowAction(actionColumn, row) {
+  if (!actionColumn?.render) return null;
+  const rendered = actionColumn.render(row);
+  const available = isValidElement(rendered) && rendered.type === ActionMenu
+    ? rendered.props.actions || []
+    : extractRowActions(rendered);
+  return available.find(action => !action.disabled && action.section === 'consult')
+    || available.find(action => !action.disabled && /^(abrir|ver|consultar|revisar|responder|continuar|gestionar)\b/i.test(action.label || ''));
+}
+
+function getRowLabel(row, columns = []) {
+  const candidate = row?.name || row?.studentFullName || row?.title || row?.practiceName || row?.courseName || row?.institutionalEmail;
+  if (candidate) return String(candidate);
+  const primary = columns.find(column => column.key !== 'actions');
+  return String(primary?.render ? textFromChildren(primary.render(row)) : row?.[primary?.key] || 'registro');
+}
+
+function MobileRecords({ columns, rows, keyField, token, avatarColumnKey, onRowClick, canOpenRow }) {
   const dataColumns = columns.filter(column => column.key !== 'actions');
   const primary = dataColumns.find(column => ['name','title','studentFullName','courseName'].includes(column.key)) || dataColumns[0];
   const status = dataColumns.find(column => ['status','enabled'].includes(column.key) && column !== primary);
@@ -244,12 +288,14 @@ function MobileRecords({ columns, rows, keyField, token, avatarColumnKey }) {
   const actions = columns.find(column => column.key === 'actions');
   const value = (column,row) => renderRecordValue(column,row,token,column.key===avatarColumnKey);
   const fields = (selected,row) => <dl className="grid gap-2 text-sm">{selected.map(column => <div key={column.key} className="min-w-0"><dt className="text-muted">{column.header}</dt><dd className="mt-0.5 break-words [overflow-wrap:anywhere] text-heading">{value(column,row)}</dd></div>)}</dl>;
-  return <ul aria-label="Resultados del listado" className="divide-y divide-line">{rows.map((row,index) => <li key={row[keyField] || index} className="space-y-3 p-4">
-    <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm text-muted">{primary?.header}</p><div className="mt-1 break-words font-semibold text-heading">{primary && value(primary,row)}</div></div>{status && <div className="flex-none">{value(status,row)}</div>}</div>
+  return <ul aria-label="Resultados del listado" className="divide-y divide-line">{rows.map((row,index) => {
+    const clickable = canOpenRow(row);
+    return <li key={row[keyField] || index} className={`space-y-3 p-4 ${clickable ? 'cursor-pointer transition-colors hover:bg-info-soft focus-within:bg-info-soft' : ''}`} onClick={clickable ? event => { if (!isInteractiveTarget(event.target)) onRowClick(row); } : undefined}>
+    <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm text-muted">{primary?.header}</p>{primary && (clickable ? <button type="button" className="mt-1 min-h-10 max-w-full break-words text-left font-semibold text-heading underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-soft" aria-label={`Abrir ${getRowLabel(row, columns)}`} onClick={event => { event.stopPropagation(); onRowClick(row); }}>{value(primary,row)}</button> : <div className="mt-1 break-words font-semibold text-heading">{value(primary,row)}</div>)}</div>{status && <div className="flex-none">{value(status,row)}</div>}</div>
     {fields(rest.slice(0,2),row)}
     {rest.length > 2 && <details className="text-sm"><summary className="min-h-11 cursor-pointer py-2 font-medium text-primary">Más datos del registro</summary>{fields(rest.slice(2),row)}</details>}
-    {actions && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-2">{value(actions,row)}</div>}
-  </li>)}</ul>;
+    {actions && <div data-row-click-ignore="" className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-2">{value(actions,row)}</div>}
+  </li>;})}</ul>;
 }
 
 function TableFilters({ columns, hiddenColumns, onColumnsChange, action, fields, filters, rows, totalCount, visibleCount, onChange }) {
@@ -284,7 +330,7 @@ function TableFilters({ columns, hiddenColumns, onColumnsChange, action, fields,
     hasActiveFilters={hasFilters} onClear={clearFilters} summary={`${visibleCount} de ${totalCount} resultados`}
     search={<label className="block"><span className={fieldLabelClass}>Buscar</span><input className={fieldClass} placeholder="Buscar en el listado" type="search" value={filters.search} onChange={event => setSearch(event.target.value)} /></label>}>
     <fieldset className="space-y-2 sm:col-span-2 lg:col-span-3"><legend className="mb-2 text-sm font-semibold text-heading">Columnas visibles</legend><div className="flex flex-wrap gap-4">{columns.filter(column => column.key!=='actions').map(column => <label className="flex items-center gap-2 text-sm text-body" key={column.key}><input type="checkbox" checked={!hiddenColumns.includes(column.key)} disabled={!hiddenColumns.includes(column.key) && columns.filter(item => item.key!=='actions' && !hiddenColumns.includes(item.key)).length===1} onChange={event => onColumnsChange(event.target.checked ? hiddenColumns.filter(key => key!==column.key) : [...hiddenColumns,column.key])} />{column.header}</label>)}</div></fieldset>
-    {fields.map(field => <label className="block" key={field.key}><span className={fieldLabelClass}>{field.label}</span><select className={fieldClass} value={filters.fields?.[field.key] || ''} onChange={event => setFieldFilter(field.key, event.target.value)}><option value="">Todos</option>{buildFilterOptions(rows, field).map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>)}
+    {fields.map(field => <label className="block" key={field.key}><span className={fieldLabelClass}>{field.label}</span><SearchableSelect options={buildFilterOptions(rows, field)} value={filters.fields?.[field.key] || ''} onChange={value => setFieldFilter(field.key, value)} placeholder="Todos" emptyLabel="Todos" searchPlaceholder={`Buscar ${field.label.toLocaleLowerCase()}`} /></label>)}
   </FilterPanel>;
 }
 

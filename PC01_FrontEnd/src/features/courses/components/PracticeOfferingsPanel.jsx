@@ -14,7 +14,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../auth/context/AuthContext';
 import { apiRequest, unwrapPage } from '../../../api/client';
 import { SectionCard } from '../../../components/ui/SectionCard';
-import { Field, Select } from '../../../components/ui/FormControls';
+import { Field } from '../../../components/ui/FormControls';
+import { SearchableSelect } from '../../../components/ui/SearchableSelect';
 import { PrimaryButton, SecondaryButton } from '../../../components/ui/ActionBar';
 import { Alert } from '../../../components/ui/Alert';
 import { DataTable } from '../../../components/ui/DataTable';
@@ -26,8 +27,9 @@ import { setHashRoute } from '../../../utils/routes';
 import { workspaceRoute } from '../../../config/practiceWorkflow';
 import { EntityImagePicker } from '../../../components/ui/EntityImage';
 import { StudentDetails } from '../../accounts/components/StudentDetails';
+import { PersonCell } from '../../../components/PersonCell';
 
-export function PracticeOfferingsPanel({ courseId, initialPracticeId = '', onAssigned }) {
+export function PracticeOfferingsPanel({ courseId, initialPracticeId = '', onAssigned, onPracticeSelected }) {
   const { token } = useAuth();
   const confirm = useConfirm();
   const [practices, setPractices] = useState([]);
@@ -59,6 +61,7 @@ export function PracticeOfferingsPanel({ courseId, initialPracticeId = '', onAss
     return () => { active = false; };
   }, [load, apply]);
   const selected = practices.find(p => String(p.id) === String(practiceId));
+  useEffect(() => { onPracticeSelected?.(selected || null); }, [onPracticeSelected, selected]);
   const isAssigned = row => enrollments.some(e => String(e.practiceId) === String(selected?.id) && e.student === row.username);
   const assignedRoster = roster.filter(isAssigned);
   const candidates = roster.filter(row => !isAssigned(row));
@@ -87,20 +90,20 @@ export function PracticeOfferingsPanel({ courseId, initialPracticeId = '', onAss
   const candidate = candidates.find(row => String(row.id) === String(candidateId));
   const atCapacity = Boolean(selected && Number(selected.assignedStudents) >= Number(selected.capacity));
   return <>
-    <SectionCard title={selected ? `Inscritos · ${selected.name}` : 'Prácticas del paralelo'} contentTitle={Boolean(selected)} action={selected
+    <SectionCard title={selected ? 'Estudiantes inscritos' : 'Prácticas del paralelo'} description={selected ? 'Gestiona aquí las personas asignadas a esta práctica.' : undefined} contentTitle={Boolean(selected)} action={selected
       ? <div className="flex flex-wrap gap-2"><PrimaryButton disabled={busy || atCapacity || !selected.enrollmentOpen} onClick={() => { setCandidateId(''); setGroupId(''); setAddingStudent(true); }}>Inscribir estudiante</PrimaryButton><SecondaryButton onClick={() => { if (initialPracticeId) setHashRoute('practices'); else setPracticeId(''); setError(''); setMessage(''); }}>Volver a prácticas</SecondaryButton></div>
       : null}>
       {selected && <p className="mb-3 text-sm text-body">{assignedRoster.length} de {selected.capacity} inscritos{!selected.enrollmentOpen ? ' · inscripciones cerradas' : ''}</p>}
       {error && <Alert tone="error">{error}</Alert>}{message && <Alert tone="success">{message}</Alert>}
       {selected ? <DataTable loading={busy} rows={assignedRoster} emptyText={roster.length ? 'Todavía no hay estudiantes inscritos en esta práctica.' : 'No hay estudiantes pertenecientes al paralelo. Añádelos desde Estructura académica.'} columns={[
-        { key: 'name', header: 'Estudiante', render: row => [row.names, row.lastNames].filter(Boolean).join(' ') || row.institutionalEmail || 'Estudiante' },
+        { key: 'studentIdentity', header: 'Estudiante', render: row => <PersonCell person={row} fallback="Estudiante" /> },
         { key: 'actions', header: 'Acciones', render: row => {
           const enrollment = enrollments.find(item => String(item.practiceId) === String(selected.id) && item.student === row.username);
           return <ActionMenu label={`Opciones de ${[row.names, row.lastNames].filter(Boolean).join(' ') || 'estudiante'}`} actions={[
             { key: 'open-practice', label: 'Abrir práctica', disabled: !enrollment, disabledReason: 'No se encontró la inscripción de esta práctica.', onClick: () => enrollment && setHashRoute(workspaceRoute(enrollment.id)) },
           ]} />;
         } },
-      ]} detailsTitle="Ficha del estudiante" detailsDescription="Información de contacto y pertenencia académica." renderDetails={row => <StudentDetails student={row} />} /> : <DataTable loading={busy} rows={practices} emptyText="Todavía no hay prácticas en este paralelo." columns={[
+      ]} detailsTitle="Ficha del estudiante" detailsDescription="Información de contacto, pertenencia académica y práctica asignada." renderDetails={row => <StudentDetails student={{ ...row, practiceName: selected?.name }} />} /> : <DataTable loading={busy} rows={practices} emptyText="Todavía no hay prácticas en este paralelo." onRowClick={row => { setPracticeId(String(row.id)); setError(''); setMessage(''); }} columns={[
         { key: 'name', header: 'Práctica' },
         { key: 'assignedStudents', header: 'Inscritos', render: row => `${row.assignedStudents}/${row.capacity}` },
         { key: 'state', header: 'Inscripciones', render: row => row.enrollmentOpen ? 'Abiertas' : 'Cerradas' },
@@ -115,8 +118,8 @@ export function PracticeOfferingsPanel({ courseId, initialPracticeId = '', onAss
     <Modal open={Boolean(addingStudent && selected)} onClose={() => { if (!busy) { setAddingStudent(false); setError(''); } }} title="Inscribir estudiante" description={selected?.name || ''} maxWidth="max-w-xl">
       {error && <Alert tone="error">{error}</Alert>}
       <form className="space-y-4" onSubmit={event => { event.preventDefault(); if (candidate) assign(candidate); }}>
-        <Field label="Estudiante"><EntitySelect rows={candidates} value={candidateId} onChange={value => setCandidateId(value)} placeholder="Seleccionar estudiante" getOptionLabel={row => `${[row.names, row.lastNames].filter(Boolean).join(' ') || row.username} · ${row.username}`} emptyText="Todos los estudiantes del paralelo ya están inscritos." /></Field>
-        <Field label="Grupo para el estudiante"><Select value={groupId} disabled={busy} onChange={e => setGroupId(e.target.value)}><option value="">Usar tutor institucional del paralelo</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</Select></Field>
+        <Field label="Estudiante"><EntitySelect rows={candidates} value={candidateId} onChange={value => setCandidateId(value)} placeholder="Seleccionar estudiante" getOptionLabel={row => { const name = [row.names, row.lastNames].filter(Boolean).join(' '); return name && row.institutionalEmail ? `${name} · ${row.institutionalEmail}` : name || row.institutionalEmail || 'Estudiante'; }} emptyText="Todos los estudiantes del paralelo ya están inscritos." /></Field>
+        <Field label="Grupo para el estudiante"><SearchableSelect options={groups.map(group => ({ value: group.id, label: group.name }))} value={groupId} disabled={busy} onChange={setGroupId} placeholder="Usar tutor institucional del paralelo" searchPlaceholder="Buscar grupo" /></Field>
         <PrimaryButton type="submit" disabled={busy || !candidateId || !selected?.enrollmentOpen || atCapacity}>Inscribir estudiante</PrimaryButton>
       </form>
     </Modal>

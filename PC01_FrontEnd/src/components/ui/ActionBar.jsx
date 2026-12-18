@@ -14,7 +14,7 @@ import { resolveActionIntent } from '../../utils/actionIntent';
 import { Loader2 } from 'lucide-react';
 
 const baseButton =
-  'inline-flex justify-self-start min-h-11 items-center justify-center rounded-lg border px-4 py-2 text-sm font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/35 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 max-sm:w-full';
+  'inline-flex justify-self-start min-h-11 items-center justify-center rounded-[var(--sgp-radius-control)] border px-4 py-2 text-sm font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/35 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 max-sm:w-full';
 
 const primaryButton =
   'sgp-button-primary border-primary bg-primary text-inverse hover:border-primary-strong hover:bg-primary-strong';

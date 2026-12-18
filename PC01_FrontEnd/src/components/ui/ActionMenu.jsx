@@ -136,7 +136,7 @@ export function ActionMenu({ actions, label = 'Acciones' }) {
         createPortal(
           <div
             ref={popoverRef}
-            className="sgp-popover fixed z-[100000] max-w-[calc(100vw-1.5rem)] overflow-auto rounded-lg border border-line bg-panel shadow-soft dark:border-line dark:bg-surface dark:text-ink"
+            className="sgp-popover fixed z-[100000] max-w-[calc(100vw-1.5rem)] overflow-auto rounded-[var(--sgp-radius-popover)] border border-line bg-panel shadow-soft dark:border-line dark:bg-surface dark:text-ink"
             role="menu"
             aria-label={label}
             style={popoverStyle}

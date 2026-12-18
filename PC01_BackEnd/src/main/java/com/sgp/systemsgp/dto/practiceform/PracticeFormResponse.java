@@ -33,6 +33,10 @@ public class PracticeFormResponse {
 
     private String courseName;
 
+    private String practiceName;
+
+    private String coverImageUrl;
+
     private String student;
 
     private String studentFullName;

@@ -26,6 +26,7 @@ public class CourseStudentMembership {
     @ManyToOne(fetch=FetchType.LAZY,optional=false) @JoinColumn(name="course_id",nullable=false) private Course course;
     @ManyToOne(fetch=FetchType.LAZY,optional=false) @JoinColumn(name="student_id",nullable=false) private Account student;
     @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="active_cycle_id") private AcademicCycle activeCycle;
+    @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="active_period_id") private AcademicPeriod activePeriod;
     @Builder.Default @Column(nullable=false) private boolean active=true;
     @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="assigned_by") private Account assignedBy;
     @Column(nullable=false) private LocalDateTime assignedAt;

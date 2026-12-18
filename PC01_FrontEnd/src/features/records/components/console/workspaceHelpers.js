@@ -12,16 +12,16 @@
 
 import { cloneStructuredValue } from "../../../../components/forms/StructuredForm";
 
-export function reviewDecisionConfirmation(approved, module) {
+export function reviewDecisionConfirmation(approved, module, finalClosure = false) {
   const approving = approved === true;
 
   return {
-    title: approving ? "Aprobar documento" : "Solicitar correcciones",
+    title: approving ? (finalClosure ? "Aprobar y archivar la práctica" : "Aprobar documento") : "Devolver al estudiante",
     description: approving
-      ? "Esta decision marcara tu aprobación sobre el documento seleccionado."
-      : "Esta decision devolvera el documento para que el estudiante realice correcciones.",
-    details: module?.title || "Documento de práctica",
-    confirmLabel: approving ? "Confirmar aprobación" : "Confirmar correcciones",
+      ? (finalClosure ? "La práctica quedará aprobada, concluida y disponible en el historial." : "El documento quedará aprobado por el tutor de prácticas.")
+      : "El estudiante recibirá tus observaciones y podrá corregir el documento.",
+    details: finalClosure ? "Cierre de práctica" : module?.title || "Documento de práctica",
+    confirmLabel: approving ? (finalClosure ? "Aprobar y archivar" : "Aprobar") : "Devolver con observaciones",
     tone: approving ? "success" : "danger",
   };
 }

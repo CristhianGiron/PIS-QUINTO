@@ -374,7 +374,7 @@ export const CATALOG_RESOURCES = [
         filterBy: { field: 'gradeId', rowKey: 'gradeId' },
         requiredWhen: (form) => Boolean(form.gradeId),
       },
-      { name: 'credits', label: 'Creditos', type: 'number' },
+      { name: 'credits', label: 'Créditos', type: 'number', step: '0.01' },
       { name: 'hours', label: 'Horas', type: 'number' },
       { name: 'active', label: 'Activo', type: 'checkbox', defaultValue: true },
       { name: 'description', label: 'Descripción', type: 'textarea' },
@@ -382,6 +382,9 @@ export const CATALOG_RESOURCES = [
     columns: [
       { key: 'name', header: 'Nombre' },
       { key: 'code', header: 'Código' },
+      { key: 'credits', header: 'Créditos', secondary: true },
+      { key: 'hours', header: 'Horas académicas', secondary: true },
+      { key: 'description', header: 'Descripción', secondary: true },
       { key: 'academicCycle', header: 'Ciclo' },
       { key: 'course', header: 'Paralelo' },
       { key: 'grade', header: 'Grado' },

@@ -12,12 +12,12 @@
 
 import { PracticeOfferingsPanel } from '../components/PracticeOfferingsPanel';
 import { StudentDetails } from '../../accounts/components/StudentDetails';
+import { PersonCell } from '../../../components/PersonCell';
 import { practiceCompletionConfirmation } from '../../../utils/practiceCompletion';
 import { fetchAllPages } from '../../../utils/pagination';
-import { EntityImage, EntityImagePicker, entityImagePayload } from '../../../components/ui/EntityImage';
+import { EntityImage, EntityImagePicker } from '../../../components/ui/EntityImage';
 import { workspaceRoute } from '../../../config/practiceWorkflow';
 import { setHashRoute } from '../../../utils/routes';
-import { useInstitutionalContext } from '../../../contexts/InstitutionalContext';
 import { workflowCopy } from '../../../config/roleExperience';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -35,13 +35,13 @@ import {
 } from 'lucide-react';
 import { apiRequest, toQuery, unwrapPage } from '../../../api/client';
 import { useAuth } from '../../auth/context/AuthContext';
-import { ENTITY_RELATIONS } from '../../../config/resources';
 import { Alert } from '../../../components/ui/Alert';
 import { ActionBar, PrimaryButton, SecondaryButton } from '../../../components/ui/ActionBar';
 import { ActionMenu } from '../../../components/ui/ActionMenu';
 import { useConfirm } from '../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../components/ui/DataTable';
 import { EntitySelect } from '../../../components/ui/EntitySelect';
+import { SearchableSelect } from '../../../components/ui/SearchableSelect';
 import { FilterPanel } from '../../../components/ui/FilterPanel';
 import { Field, Input, Select, Textarea } from '../../../components/ui/FormControls';
 import { Modal } from '../../../components/ui/Modal';
@@ -53,7 +53,6 @@ import { booleanSelectValue, buildSelectOptions, matchesOpenSearch } from '../..
 import { filterInactiveForNonAdmin } from '../../../utils/visibility';
 
 export function CoursesPage() {
-  const defaults = useInstitutionalContext();
   const { token, roles, profile } = useAuth();
   const confirm = useConfirm();
   const isAdmin = roles.includes('ROLE_ADMIN');
@@ -63,12 +62,9 @@ export function CoursesPage() {
   const canManageGroups = isAdmin || canPracticeTutor;
   const canUseCourse = canManage || canPracticeTutor;
   const isStudent = roles.includes('ROLE_ESTUDIANTE') && !canUseCourse;
-  function defaultCourseForm() {
-    return { ...emptyCourseForm(), facultyId: isAdmin ? defaults.facultyId || '' : profile?.facultyId || '', careerId: isAdmin ? defaults.careerId || '' : profile?.careerId || '' };
-  }
-  const [coverFile, setCoverFile] = useState(null);
   const [editCoverFile, setEditCoverFile] = useState(null);
   const [courses, setCourses] = useState([]);
+  const [activePractice, setActivePractice] = useState(null);
   const [enrollments, setEnrollments] = useState([]);
   const [courseId, setCourseId] = useState('');
   useEffect(() => { setEditCoverFile(null); }, [courseId]);
@@ -84,7 +80,6 @@ export function CoursesPage() {
     institutionalTutorId: '',
   });
   const [courseProfileForm, setCourseProfileForm] = useState(emptyCoursePracticeProfile());
-  const [form, setForm] = useState(() => defaultCourseForm());
   const [courseFilters, setCourseFilters] = useState({
     query: '',
     course: '',
@@ -103,6 +98,7 @@ export function CoursesPage() {
   const [loading, setLoading] = useState(false);
   const [hashValue, setHashValue] = useState(() => window.location.hash);
   const initialPracticeId = getHashParams(hashValue).get('practiceId') || '';
+  useEffect(() => { setActivePractice(null); }, [courseId, initialPracticeId]);
   const pendingEnrollmentsByCourse = useMemo(() => {
     const map = new Map();
     enrollments.forEach((enrollment) => {
@@ -202,41 +198,6 @@ export function CoursesPage() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hashValue, courses, isStudent, canUseCourse, token]);
-
-  async function createCourse(event) {
-    event.preventDefault();
-
-    if (!form.academicCycleId) {
-      setError('Selecciona la carrera y el ciclo académico del paralelo');
-      setMessage('');
-      return;
-    }
-
-    setLoading(true);
-    setError('');
-    setMessage('');
-
-    try {
-      await apiRequest('/api/courses', {
-        method: 'POST',
-        token,
-        body: entityImagePayload(cleanCoursePayload(form), coverFile),
-      });
-      setForm(defaultCourseForm());
-      await loadData();
-      setActiveView('courses');
-      setCoverFile(null);
-      setMessage('Paralelo creado');
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function setCourseFormField(name, value) {
-    setForm((current) => applyCourseFormChange(current, name, value));
-  }
 
   async function runCourseAction(path, method = 'PATCH', confirmation = courseActionConfirmation()) {
     try {
@@ -396,7 +357,6 @@ export function CoursesPage() {
   const showActionsColumn = courses.length > 0 && canUseCourse;
 
   const columns = [
-    !isStudent && { key: 'id', header: 'ID' },
     { key: 'name', header: 'Paralelo', render: row => <div className="flex items-center gap-3"><EntityImage path={row.coverImageUrl} className="h-12 w-20 shrink-0 rounded-lg" /><span>{row.name}</span></div> },
     { key: 'code', header: 'Código' },
     { key: 'capacity', header: 'Cupos' },
@@ -526,7 +486,7 @@ export function CoursesPage() {
   );
 
   const enrollmentColumns = [
-    !isStudent && { key: 'studentFullName', header: 'Estudiante', render: row => row.studentFullName || row.studentEmail || 'Estudiante' },
+    !isStudent && { key: 'studentIdentity', header: 'Estudiante', render: row => <PersonCell person={row} fallback="Estudiante" /> },
     { key: 'practiceName', header: 'Práctica', render: row => row.practiceName || row.courseName || '-' },
     { key: 'courseName', header: 'Paralelo' },
     { key: 'groupName', header: 'Grupo', render: (row) => row.groupName || '-' },
@@ -697,7 +657,7 @@ export function CoursesPage() {
   const selectedGroup = groups.find((group) => String(group.id) === String(groupId));
   const selectedCourseIsActive = selectedCourse?.active !== false;
   const selectedCourseIsLocked = selectedCourse?.locked === true;
-  const showCourseFilters = activeView === 'courses' || activeView === 'create';
+  const showCourseFilters = activeView === 'courses';
   const inCourseWorkspace = Boolean(courseId && canUseCourse && !showCourseFilters);
   const sections = [
     ['enrollments', 'Inscritos'],
@@ -724,12 +684,12 @@ export function CoursesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Organización académica"
+        eyebrow="Gestión de prácticas"
         bannerPlacement={null}
-        title={inCourseWorkspace ? selectedCourse?.name || 'Gestión del paralelo' : isStudent ? 'Mis prácticas' : 'Organizar paralelos'}
+        title={activePractice?.name || (initialPracticeId ? 'Práctica' : inCourseWorkspace ? selectedCourse?.name || 'Gestión del paralelo' : isStudent ? 'Mis prácticas' : 'Asignaciones y grupos')}
         contentTitle={inCourseWorkspace}
-        action={inCourseWorkspace ? initialPracticeId ? null : <SecondaryButton icon={ArrowLeft} onClick={() => { setActiveView('courses'); setCourseId(''); setError(''); setMessage(''); setHashRoute('courses'); }}>Volver a paralelos</SecondaryButton> : canManage ? <PrimaryButton icon={Plus} onClick={() => { setCoverFile(null); setError(''); setForm(current => !current.facultyId && !current.careerId ? { ...current, facultyId: defaultCourseForm().facultyId, careerId: defaultCourseForm().careerId } : current); setActiveView('create'); }}>Crear paralelo</PrimaryButton> : null}
-        description={initialPracticeId ? 'Inscribe en esta práctica únicamente a estudiantes que ya pertenecen al paralelo.' : workflowCopy('courses', roles)}
+        action={inCourseWorkspace ? initialPracticeId ? null : <SecondaryButton icon={ArrowLeft} onClick={() => { setActiveView('courses'); setCourseId(''); setError(''); setMessage(''); setHashRoute('courses'); }}>Volver a grupos</SecondaryButton> : null}
+        description={activePractice || initialPracticeId ? `Gestiona las personas inscritas en esta práctica. Paralelo: ${selectedCourse?.name || 'asignado'}.` : workflowCopy('courses', roles)}
         helpText={workflowCopy('courses', roles)}
       />
 
@@ -784,59 +744,27 @@ export function CoursesPage() {
             title={isStudent ? 'Buscar paralelos disponibles' : 'Filtrar paralelos'}
           >
               <Field label="Paralelo">
-                <Select
-                  value={courseFilters.course}
-                  onChange={(event) => setCourseFilters((current) => ({ ...current, course: event.target.value }))}
-                >
-                  <option value="">Todos</option>
-                  {courseFilterOptions.courses.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
+                <SearchableSelect options={courseFilterOptions.courses} value={courseFilters.course}
+                  onChange={value => setCourseFilters(current => ({ ...current, course: value }))}
+                  placeholder="Todos" emptyLabel="Todos" searchPlaceholder="Buscar paralelo" />
               </Field>
               <Field label="Asignatura">
-                <Select
-                  value={courseFilters.subject}
-                  onChange={(event) => setCourseFilters((current) => ({ ...current, subject: event.target.value }))}
-                >
-                  <option value="">Todas</option>
-                  {courseFilterOptions.subjects.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
+                <SearchableSelect options={courseFilterOptions.subjects} value={courseFilters.subject}
+                  onChange={value => setCourseFilters(current => ({ ...current, subject: value }))}
+                  placeholder="Todas" emptyLabel="Todas" searchPlaceholder="Buscar asignatura" />
               </Field>
               {canManage && (
                 <Field label="Tutor de prácticas">
-                  <Select
-                    value={courseFilters.practiceTutor}
-                    onChange={(event) => setCourseFilters((current) => ({ ...current, practiceTutor: event.target.value }))}
-                  >
-                    <option value="">Todos</option>
-                    {courseFilterOptions.practiceTutors.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </Select>
+                  <SearchableSelect options={courseFilterOptions.practiceTutors} value={courseFilters.practiceTutor}
+                    onChange={value => setCourseFilters(current => ({ ...current, practiceTutor: value }))}
+                    placeholder="Todos" emptyLabel="Todos" searchPlaceholder="Buscar tutor" />
                 </Field>
               )}
               {canManage && (
                 <Field label="Tutor institucional">
-                  <Select
-                    value={courseFilters.institutionalTutor}
-                    onChange={(event) => setCourseFilters((current) => ({ ...current, institutionalTutor: event.target.value }))}
-                  >
-                    <option value="">Todos</option>
-                    {courseFilterOptions.institutionalTutors.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </Select>
+                  <SearchableSelect options={courseFilterOptions.institutionalTutors} value={courseFilters.institutionalTutor}
+                    onChange={value => setCourseFilters(current => ({ ...current, institutionalTutor: value }))}
+                    placeholder="Todos" emptyLabel="Todos" searchPlaceholder="Buscar tutor institucional" />
                 </Field>
               )}
               {!isStudent && <Field label="Estado">
@@ -864,100 +792,16 @@ export function CoursesPage() {
               )}
           </FilterPanel>
 
-          <SectionCard title={isStudent ? 'Paralelos disponibles' : 'Paralelos'}>
-            <DataTable columns={columns} loading={loading} rows={filteredCourses} emptyText="No hay paralelos para mostrar." />
+          <SectionCard title={isStudent ? 'Paralelos disponibles' : 'Prácticas por paralelo'}>
+            <DataTable columns={columns} loading={loading} rows={filteredCourses} emptyText="No hay paralelos para mostrar." onRowClick={canUseCourse ? row => viewCourseAndEnrollments(row.id) : undefined} />
           </SectionCard>
         </>
       )}
 
-      <Modal
-        description={isAdmin ? 'Completa la información básica del paralelo sin salir del listado.' : `Se creará dentro de ${profile?.career || 'tu carrera asignada'}. Selecciona el ciclo académico correspondiente.`}
-        maxWidth="max-w-5xl"
-        onClose={() => setActiveView('courses')}
-        open={activeView === 'create' && canManage}
-        title="Crear paralelo"
-      >
-          {error && <Alert tone="error">{error}</Alert>}
-          <form className="grid gap-4 md:grid-cols-3" onSubmit={createCourse}>
-            <Field label="Nombre">
-              <Input
-                value={form.name}
-                onChange={(event) => setCourseFormField('name', event.target.value)}
-                required
-              />
-            </Field>
-            <Field label="Cupos">
-              <Input
-                type="number"
-                value={form.capacity}
-                onChange={(event) => setCourseFormField('capacity', event.target.value)}
-                required
-              />
-            </Field>
-            {isAdmin ? <>
-              <Field label="Facultad">
-                <EntitySelect
-                  path={ENTITY_RELATIONS.facultyId.path}
-                  placeholder={ENTITY_RELATIONS.facultyId.placeholder}
-                  value={form.facultyId}
-                  onChange={(value) => setCourseFormField('facultyId', value)}
-                />
-              </Field>
-              <Field label="Carrera">
-                <EntitySelect
-                  disabled={!form.facultyId}
-                  path={ENTITY_RELATIONS.careerId.path}
-                  placeholder={form.facultyId ? ENTITY_RELATIONS.careerId.placeholder : 'Selecciona primero una facultad'}
-                  value={form.careerId}
-                  rowFilter={(row) => hasMatchingId(row.facultyId, form.facultyId)}
-                  onChange={(value) => setCourseFormField('careerId', value)}
-                />
-              </Field>
-            </> : <div className="md:col-span-2 rounded-lg border border-line bg-surface-soft px-3 py-3 text-sm text-body">
-              Carrera asignada: <strong className="text-heading">{profile?.career || 'No hay una carrera vinculada a tu cuenta'}</strong>
-            </div>}
-            <Field label="Ciclo académico">
-              <EntitySelect
-                disabled={!form.careerId}
-                path={ENTITY_RELATIONS.academicCycleId.path}
-                placeholder={form.careerId ? ENTITY_RELATIONS.academicCycleId.placeholder : 'Selecciona primero una carrera'}
-                value={form.academicCycleId}
-                rowFilter={(row) => hasMatchingId(row.careerId, form.careerId)}
-                onChange={(value) => setCourseFormField('academicCycleId', value)}
-              />
-            </Field>
-            <Field label="Inicio">
-              <Input
-                type="datetime-local"
-                value={form.startDate}
-                onChange={(event) => setCourseFormField('startDate', event.target.value)}
-              />
-            </Field>
-            <Field label="Fin">
-              <Input
-                type="datetime-local"
-                value={form.endDate}
-                onChange={(event) => setCourseFormField('endDate', event.target.value)}
-              />
-            </Field>
-            <Field className="md:col-span-3" label="Descripción">
-              <Textarea
-                value={form.description}
-                onChange={(event) => setCourseFormField('description', event.target.value)}
-                required
-              />
-            </Field>
-            <div className="md:col-span-3"><EntityImagePicker file={coverFile} onChange={setCoverFile} /></div>
-            <div className="md:col-span-3">
-            <PrimaryButton icon={Plus} loading={loading} type="submit">Crear paralelo</PrimaryButton>
-            </div>
-          </form>
-      </Modal>
-
       {((activeView === 'manage' && canUseCourse && managementSection === 'enrollments') || activeView === 'enrollments') && initialPracticeId &&
-        <PracticeOfferingsPanel key={`practice-${courseId}-${initialPracticeId}`} courseId={courseId} initialPracticeId={initialPracticeId} onAssigned={() => refreshCourseManagement(courseId)} />}
+        <PracticeOfferingsPanel key={`practice-${courseId}-${initialPracticeId}`} courseId={courseId} initialPracticeId={initialPracticeId} onPracticeSelected={setActivePractice} onAssigned={() => refreshCourseManagement(courseId)} />}
       {((activeView === 'manage' && canUseCourse && managementSection === 'enrollments') || activeView === 'enrollments') && !initialPracticeId && <SectionCard title={selectedCourse ? `Inscritos · ${selectedCourse.name}` : 'Inscritos'}>
-        <DataTable columns={enrollmentColumns} contextColumns={!isStudent && courseId && selectedCourse ? ['courseName'] : []} ownRecords={isStudent} enableFilters={!isStudent} loading={loading} rows={enrollments} emptyText="Todavía no hay estudiantes inscritos en este paralelo." detailsTitle="Ficha del estudiante" detailsDescription="Datos principales de contacto, pertenencia y práctica." renderDetails={row => <StudentDetails student={row} />} />
+        <DataTable columns={enrollmentColumns} contextColumns={!isStudent && courseId && selectedCourse ? ['courseName'] : []} ownRecords={isStudent} enableFilters={!isStudent} loading={loading} rows={enrollments} emptyText="Todavía no hay estudiantes inscritos en este paralelo." detailsTitle="Ficha del estudiante" detailsDescription="Datos principales de contacto, pertenencia y práctica." renderDetails={row => <StudentDetails student={{ ...row, courseName: row.courseName || selectedCourse?.name, facultyName: row.facultyName || selectedCourse?.faculty, careerName: row.careerName || selectedCourse?.career, academicCycleName: row.academicCycleName || selectedCourse?.academicCycleName }} />} />
       </SectionCard>}
       {activeView === 'manage' && canUseCourse && managementSection === 'groups' && (
         <SectionCard title="Grupos del paralelo" action={canManageGroups && <PrimaryButton icon={Plus} disabled={loading} onClick={() => openManagement('group')}>Crear grupo</PrimaryButton>}>
@@ -1092,18 +936,14 @@ export function CoursesPage() {
         {error && <Alert tone="error">{error}</Alert>}
         <form className="grid gap-4 md:grid-cols-2" onSubmit={createCourseGroup}>
           <Field label="Letra del grupo">
-            <Select
+            <SearchableSelect
               value={groupForm.name}
-              onChange={(event) => setGroupForm((current) => ({ ...current, name: event.target.value }))}
+              onChange={(value) => setGroupForm((current) => ({ ...current, name: value }))}
               required
-            >
-              <option value="">Seleccionar letra</option>
-              {'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((letter) => (
-                <option key={letter} value={letter}>
-                  {letter}
-                </option>
-              ))}
-            </Select>
+              options={'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(letter => ({ value: letter, label: letter }))}
+              placeholder="Seleccionar letra"
+              searchPlaceholder="Buscar letra"
+            />
           </Field>
           <Field label="Cupos del grupo">
             <Input
@@ -1135,26 +975,20 @@ export function CoursesPage() {
           const sameGroup = selectedGroupId && row.groupId && String(selectedGroupId) === String(row.groupId);
           const groupOptions = getGroupOptionsForEnrollment(row, groups, assignableGroups);
           return <div className="flex min-w-64 flex-col gap-2 sm:flex-row sm:items-center">
-        <Select
+        <SearchableSelect
           className="min-w-48"
           disabled={loading || groupOptions.length === 0}
-          onChange={(event) =>
+          options={groupOptions.map(group => ({ value: group.id, label: groupAssignmentLabel(group), disabled: !isGroupAssignable(group) }))}
+          onChange={(value) =>
             setAssignmentGroupByEnrollmentId((current) => ({
               ...current,
-              [row.id]: event.target.value ? Number(event.target.value) : '',
+              [row.id]: value ? Number(value) : '',
             }))
           }
+          placeholder={groupOptions.length ? 'Seleccionar grupo' : 'Sin grupos asignables'}
+          searchPlaceholder="Buscar grupo"
           value={selectedGroupId}
-        >
-          <option value="">
-            {groupOptions.length ? 'Seleccionar grupo' : 'Sin grupos asignables'}
-          </option>
-          {groupOptions.map((group) => (
-            <option disabled={!isGroupAssignable(group)} key={group.id} value={group.id}>
-              {groupAssignmentLabel(group)}
-            </option>
-          ))}
-        </Select>
+        />
         <SecondaryButton
           disabled={loading || !selectedGroupId || Boolean(sameGroup)}
           icon={Layers}
@@ -1180,47 +1014,8 @@ function courseActionConfirmation(options = {}) {
   };
 }
 
-function emptyCourseForm() {
-  return {
-    name: '',
-    description: '',
-    capacity: '',
-    startDate: '',
-    endDate: '',
-    facultyId: '',
-    careerId: '',
-    academicCycleId: '',
-  };
-}
-
-function applyCourseFormChange(form, name, value) {
-  const next = { ...form, [name]: value };
-
-  if (name === 'facultyId') {
-    next.careerId = '';
-    next.academicCycleId = '';
-  }
-
-  if (name === 'careerId') {
-    next.academicCycleId = '';
-  }
-
-  return next;
-}
-
 function hasMatchingId(left, right) {
   return Boolean(right) && String(left ?? '') === String(right ?? '');
-}
-
-function cleanCoursePayload(form) {
-  return {
-    name: form.name,
-    description: form.description,
-    capacity: Number(form.capacity),
-    startDate: form.startDate || null,
-    endDate: form.endDate || null,
-    academicCycleId: Number(form.academicCycleId),
-  };
 }
 
 function cleanGroupPayload(form) {

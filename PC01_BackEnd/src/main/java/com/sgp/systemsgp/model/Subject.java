@@ -13,6 +13,7 @@
 package com.sgp.systemsgp.model;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 
 import com.sgp.systemsgp.model.listener.AuditEntityListener;
 
@@ -50,7 +51,8 @@ public class Subject {
     /*
      * UNIVERSIDAD
      */
-    private Integer credits;
+    @Column(precision = 5, scale = 2)
+    private BigDecimal credits;
 
     /*
      * GENERAL

@@ -18,6 +18,7 @@ import { INCIDENT_TYPES,INCIDENT_STATES,canManagePractice } from '../../../confi
 import { SectionCard } from '../../../components/ui/SectionCard';
 import { Alert } from '../../../components/ui/Alert';
 import { Field,Input,Select,Textarea } from '../../../components/ui/FormControls';
+import { SearchableSelect } from '../../../components/ui/SearchableSelect';
 import { PrimaryButton,SecondaryButton } from '../../../components/ui/ActionBar';
 import { ModuleTabs, ModuleTab } from '../../../components/ui/ModuleTabs';
 import { Modal } from '../../../components/ui/Modal';
@@ -72,10 +73,10 @@ export function PracticeIncidentsPage({onPracticeChanged}){
    <p className="mt-2 text-xs text-muted">Registrada por {selected.createdBy} · {new Date(selected.createdAt).toLocaleString('es-EC')}</p></>}
    {detailView==='action'&&mutable&&!terminal&&<div className="mt-5 space-y-3">
     {(manager||String(selected.responsibleId)===String(profile?.id))&&<Field label="Motivo o evaluación"><Textarea required maxLength={2000} value={reason} onChange={e=>setReason(e.target.value)}/></Field>}
-    {manager&&<div className="flex flex-wrap items-end gap-3"><Field label="Responsable de la incidencia"><Select value={responsibleId} onChange={e=>setResponsibleId(e.target.value)}><option value="">Seleccionar responsable</option>{responsibles.map(a=><option key={a.id} value={a.id}>{a.name} ({a.username})</option>)}</Select></Field><SecondaryButton disabled={busy||!responsibleId||!reason.trim()} onClick={()=>change('assign')}>Asignar responsable</SecondaryButton></div>}
+    {manager&&<div className="flex flex-wrap items-end gap-3"><Field label="Responsable de la incidencia"><SearchableSelect options={responsibles.map(a=>({value:a.id,label:a.name||a.institutionalEmail||'Responsable'}))} value={responsibleId} onChange={setResponsibleId} placeholder="Seleccionar responsable" searchPlaceholder="Buscar responsable" /></Field><SecondaryButton disabled={busy||!responsibleId||!reason.trim()} onClick={()=>change('assign')}>Asignar responsable</SecondaryButton></div>}
     {selected.status==='ASSIGNED'&&(director||String(selected.responsibleId)===String(profile?.id))&&<SecondaryButton disabled={busy||!reason.trim()} onClick={()=>change('evaluate')}>Iniciar evaluación</SecondaryButton>}
     {director&&selected.status==='UNDER_REVIEW'&&<>
-     {['CHANGE_INSTITUTION','CHANGE_INSTITUTIONAL_TUTOR'].includes(selected.type)&&<Field label="Nuevo grupo receptor"><Select value={groupId} onChange={e=>setGroupId(e.target.value)}><option value="">Seleccionar grupo</option>{groups.map(g=><option key={g.id} value={g.id}>{g.name} · {g.institutionalTutor||'Tutor pendiente'}</option>)}</Select></Field>}
+     {['CHANGE_INSTITUTION','CHANGE_INSTITUTIONAL_TUTOR'].includes(selected.type)&&<Field label="Nuevo grupo receptor"><SearchableSelect options={groups.map(g=>({value:g.id,label:`${g.name} · ${g.institutionalTutor||'Tutor pendiente'}`}))} value={groupId} onChange={setGroupId} placeholder="Seleccionar grupo" searchPlaceholder="Buscar grupo" /></Field>}
      <div className="flex flex-wrap gap-3"><PrimaryButton disabled={busy||!reason.trim()||(['CHANGE_INSTITUTION','CHANGE_INSTITUTIONAL_TUTOR'].includes(selected.type)&&!groupId)} onClick={()=>change('decide',true)}>Resolver y aplicar cambio</PrimaryButton><SecondaryButton disabled={busy||!reason.trim()} onClick={()=>change('decide',false)}>Rechazar incidencia</SecondaryButton></div>
     </>}
    </div>}

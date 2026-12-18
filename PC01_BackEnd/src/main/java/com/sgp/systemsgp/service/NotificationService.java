@@ -882,7 +882,7 @@ public class NotificationService {
         String statusValue = String.valueOf(report.getStatus());
 
         if (statusValue.contains("APPROVED")) {
-            return "aprobado completamente";
+            return "aprobado; la práctica quedó concluida y pasó al historial";
         }
 
         if (statusValue.contains("NEEDS_CORRECTION")) {
@@ -890,7 +890,9 @@ public class NotificationService {
         }
 
         if (reviewerApproved) {
-            return "aprobado por el " + reviewerRole + " y sigue pendiente de las demás aprobaciones";
+            return reviewerRole.contains("director")
+                    ? "aprobado; la práctica quedó concluida y pasó al historial"
+                    : "aprobado por el tutor de prácticas y enviado al director para la revisión final";
         }
 
         return "sigue en revisión";

@@ -20,17 +20,18 @@ const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036
 
 // A single form control: short lists stay native; long lists use a searchable popup.
 export function SearchableSelect({ options, value = '', onChange, placeholder = 'Seleccionar registro',
-  searchPlaceholder = 'Buscar por nombre', disabled = false, required = false, id, name,
+  searchPlaceholder = 'Buscar por nombre', emptyLabel = 'Sin seleccionar', searchThreshold = 6, disabled = false, required = false, id, name,
+  className = '',
   'aria-label': label, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy,
   'aria-invalid': invalid, emptyText = 'No hay opciones disponibles' }) {
   const generated = useId(), controlId = id || `sgp-choice-${generated}`, listId = `${controlId}-options`;
   const input = useRef(null), container = useRef(null), popup = useRef(null);
   const [open, setOpen] = useState(false), [query, setQuery] = useState(''), [activeIndex, setActiveIndex] = useState(-1);
   const [position, setPosition] = useState(null);
-  const searchable = options.length > 6;
+  const searchable = options.length > searchThreshold;
   const selected = options.find(option => String(option.value) === String(value));
   const matches = useMemo(() => options.filter(option => normalize(option.label).includes(normalize(query.trim()))), [options, query]);
-  const choices = !required && !query ? [{ value: '', label: 'Sin seleccionar' }, ...matches] : matches;
+  const choices = !required && !query ? [{ value: '', label: emptyLabel }, ...matches] : matches;
   const portal = container.current?.closest('[role="dialog"]') || getPortalRoot();
   const expanded = open && searchable && !disabled;
 
@@ -62,7 +63,7 @@ export function SearchableSelect({ options, value = '', onChange, placeholder = 
     if (expanded && activeIndex >= 0) popup.current?.querySelector(`[data-option-index="${activeIndex}"]`)?.scrollIntoView?.({ block: 'nearest' });
   }, [activeIndex, expanded, position?.top, position?.bottom]);
 
-  function choose(option) { onChange(String(option.value));setOpen(false);setQuery(''); }
+  function choose(option) { if (option.disabled) return;onChange(String(option.value));setOpen(false);setQuery(''); }
   function reveal() { setQuery('');setActiveIndex(choices.findIndex(option => String(option.value) === String(value)));setOpen(true); }
   function keyboard(event) {
     if (event.key === 'Escape' && expanded) { event.preventDefault();event.stopPropagation();setOpen(false);return; }
@@ -76,12 +77,13 @@ export function SearchableSelect({ options, value = '', onChange, placeholder = 
     }
   }
   if (!searchable) return <Select id={controlId} name={name} value={value ?? ''} disabled={disabled} required={required}
+    className={className}
     aria-label={labelledBy ? undefined : label || placeholder} aria-labelledby={labelledBy} aria-describedby={describedBy} aria-invalid={invalid}
     onChange={event => onChange(event.target.value)}>
-    <option value="">{placeholder}</option>{options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+    <option value="">{placeholder}</option>{options.map(option => <option disabled={option.disabled} key={option.value} value={option.value}>{option.label}</option>)}
   </Select>;
 
-  return <div ref={container} className="relative min-w-0">
+  return <div ref={container} className={`relative min-w-0 ${className}`}>
     {name && <input type="hidden" name={name} value={value ?? ''} />}
     <input ref={input} id={controlId} role="combobox" type="text" autoComplete="off"
       className={`${fieldClass} pr-12`} disabled={disabled} value={expanded ? query : selected?.label || ''}
@@ -100,8 +102,9 @@ export function SearchableSelect({ options, value = '', onChange, placeholder = 
       <ul id={listId} role="listbox" aria-label={label || placeholder}>
         {choices.map((option, index) => <li key={option.value} id={`${listId}-${index}`} role="option"
           aria-selected={String(option.value) === String(value)} data-option-index={index}
-          className={`flex min-h-11 cursor-pointer items-start justify-between gap-2 px-3 py-2.5 [overflow-wrap:anywhere] ${index === activeIndex ? 'bg-primary-soft' : 'hover:bg-panel-soft'}`}
-          onMouseDown={event => event.preventDefault()} onPointerMove={() => setActiveIndex(index)} onClick={() => choose(option)}>
+          aria-disabled={option.disabled || undefined}
+          className={`flex min-h-11 items-start justify-between gap-2 px-3 py-2.5 [overflow-wrap:anywhere] ${option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} ${index === activeIndex ? 'bg-primary-soft' : !option.disabled ? 'hover:bg-panel-soft' : ''}`}
+          onMouseDown={event => event.preventDefault()} onPointerMove={() => !option.disabled && setActiveIndex(index)} onClick={() => choose(option)}>
           <span translate={option.value === '' ? undefined : 'no'}>{option.label}</span>
           {String(option.value) === String(value) && <Check size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />}
         </li>)}

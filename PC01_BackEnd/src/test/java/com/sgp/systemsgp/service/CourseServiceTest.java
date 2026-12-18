@@ -62,6 +62,9 @@ class CourseServiceTest {
     private AcademicCycleRepository academicCycleRepository;
 
     @Mock
+    private com.sgp.systemsgp.repository.AcademicPeriodRepository academicPeriodRepository;
+
+    @Mock
     private com.sgp.systemsgp.repository.CourseStudentMembershipRepository courseStudentMembershipRepository;
 
     private CourseService courseService;
@@ -77,6 +80,7 @@ class CourseServiceTest {
                 accountRepository,
                 subjectRepository,
                 academicCycleRepository,
+                academicPeriodRepository,
                 courseStudentMembershipRepository);
     }
 
@@ -135,7 +139,7 @@ class CourseServiceTest {
                                 "UNL",
                                 InstitutionType.UNIVERSIDAD))));
 
-        when(accountRepository.findByIdAndDeletedFalse(2L))
+        when(accountRepository.findForMembershipUpdate(2L))
                 .thenReturn(Optional.of(tutor));
 
         CourseResponse response = courseService.assignPracticeTutor("admin", 1L, 2L);

@@ -57,6 +57,7 @@ public class CourseService {
     private final AccountRepository accountRepository;
     private final SubjectRepository subjectRepository;
     private final AcademicCycleRepository academicCycleRepository;
+    private final com.sgp.systemsgp.repository.AcademicPeriodRepository academicPeriodRepository;
     private final com.sgp.systemsgp.repository.CourseStudentMembershipRepository courseStudentMembershipRepository;
 
     @Transactional
@@ -76,6 +77,12 @@ public class CourseService {
 
         validateDirectorCanManageAcademicCycle(creator, academicCycle);
 
+        var career = academicCycle.getCareer();
+        var institution = career != null && career.getFaculty() != null ? career.getFaculty().getInstitution() : null;
+        if (institution == null) throw new BadRequestException("La carrera debe estar vinculada a una universidad para crear paralelos");
+        var academicPeriod = academicPeriodRepository.findFirstByInstitution_IdAndActiveTrue(institution.getId())
+                .orElseThrow(() -> new BadRequestException("No hay un periodo lectivo activo para esta universidad. Administración debe crear y activar el periodo desde la gestión de paralelos."));
+
         Subject subject = null;
         if (request.getSubjectId() != null) {
             subject = subjectRepository
@@ -92,9 +99,8 @@ public class CourseService {
                 .description(request.getDescription())
                 .code(generateCode())
                 .capacity(request.getCapacity())
-                .startDate(request.getStartDate())
-                .endDate(request.getEndDate())
                 .academicCycle(academicCycle)
+                .academicPeriod(academicPeriod)
                 .subject(subject)
                 .createdBy(creator)
                 .active(true)
@@ -923,8 +929,6 @@ public class CourseService {
                 .specificObjective3(course.getSpecificObjective3())
                 .code(course.getCode())
                 .capacity(course.getCapacity())
-                .startDate(course.getStartDate())
-                .endDate(course.getEndDate())
                 .active(course.isActive())
                 .locked(course.isLocked())
                 .createdBy(
@@ -955,6 +959,9 @@ public class CourseService {
                         academicCycle != null
                                 ? academicCycle.getName()
                                 : null)
+                .academicPeriodId(course.getAcademicPeriod() != null ? course.getAcademicPeriod().getId() : null)
+                .academicPeriod(course.getAcademicPeriod() != null ? course.getAcademicPeriod().getName() : null)
+                .academicPeriodActive(course.getAcademicPeriod() != null && course.getAcademicPeriod().isActive())
                 .careerId(
                         career != null
                                 ? career.getId()

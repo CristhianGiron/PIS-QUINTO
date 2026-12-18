@@ -66,8 +66,10 @@ export function LocationsPage() {
 
     try {
       setCantons(await apiRequest(`/api/locations/provinces/${id}/cantons`));
+      return true;
     } catch (requestError) {
       setError(requestError.message);
+      return false;
     } finally {
       setLoading(false);
     }
@@ -82,8 +84,10 @@ export function LocationsPage() {
 
     try {
       setParishes(await apiRequest(`/api/locations/cantons/${id}/parishes`));
+      return true;
     } catch (requestError) {
       setError(requestError.message);
+      return false;
     } finally {
       setLoading(false);
     }
@@ -143,6 +147,16 @@ export function LocationsPage() {
     loadParishes();
   }
 
+  async function openLocationBranch(row) {
+    if (activeKind === 'province') {
+      setProvinceId(String(row.id));
+      if (await loadCantons(row.id)) setActiveKind('canton');
+    } else if (activeKind === 'canton') {
+      setCantonId(String(row.id));
+      if (await loadParishes(row.id)) setActiveKind('parish');
+    }
+  }
+
   function setForm(kind, name, value) {
     setForms((current) => ({
       ...current,
@@ -151,7 +165,6 @@ export function LocationsPage() {
   }
 
   const simpleColumns = [
-    { key: 'id', header: 'ID' },
     { key: 'code', header: 'Código' },
     { key: 'name', header: 'Nombre' },
   ];
@@ -258,6 +271,7 @@ export function LocationsPage() {
         loading={loading}
         onRefresh={refreshActiveKind}
         onCreate={() => setActiveView('form')}
+        onRowClick={activeKind === 'parish' ? undefined : openLocationBranch}
         rows={activeConfig.rows}
         title={activeConfig.title}
       />
@@ -281,6 +295,7 @@ function LocationListPanel({
   control,
   loading,
   onCreate,
+  onRowClick,
   onRefresh,
 }) {
   return (
@@ -297,6 +312,7 @@ function LocationListPanel({
           enableFilters
           loading={loading}
           rows={rows}
+          onRowClick={onRowClick}
         />
       </div>
     </SectionCard>

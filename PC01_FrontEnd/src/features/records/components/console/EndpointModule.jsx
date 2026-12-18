@@ -30,6 +30,7 @@ import { PdfPreviewDialog } from "../../../../components/ui/PdfPreviewDialog";
 import { ReviewFeedbackForm, ReviewWorkspace } from "./DocumentReview";
 import { SectionCard } from "../../../../components/ui/SectionCard";
 import { StatusBadge } from "../../../../components/ui/StatusBadge";
+import { PersonCell } from "../../../../components/PersonCell";
 import { StructuredForm } from "../../../../components/forms/StructuredForm";
 import { isFeedbackReviewBody, normalizeReviewBody } from "./reviewModel";
 import { hasActiveFilters } from "./listFiltering";
@@ -113,10 +114,9 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
       render: (row) => row.courseName || row.name || "-",
     },
     !isOwnList && {
-      key: "student",
+      key: "studentIdentity",
       header: "Estudiante",
-      render: (row) =>
-        row.studentFullName || row.studentUsername || row.student || "-",
+      render: row => <PersonCell person={row} fallback="Estudiante" />,
     },
     {
       key: "status",
@@ -327,6 +327,7 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
               }
               loading={loading}
               rows={enableListFilters ? filteredRows : rows}
+              onRowClick={openRecord}
             />
           </div>
         </SectionCard>
@@ -475,6 +476,7 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
                     {module.id === 'final-reports' && letterheadPicker}
                     <DraftRecovery draft={draft} disabled={loading} showStatus={false} />
                     <FormFeedback errors={fieldErrors} attempt={validationAttempt}><fieldset disabled={loading}><GuidedForm
+                      documentTitle={module.title}
                       customFields={customFormFields}
                       hiddenFields={formHiddenFields}
                       readOnlyFields={module.readOnlyFields || []}
@@ -497,16 +499,17 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
             )}
 
             {activeOperation === "review" && canReview && (
-              <ReviewWorkspace record={selected}>
+              <ReviewWorkspace record={selected} module={module} roles={roles} token={token}>
                 <ReviewFeedbackForm
                   module={module}
                   record={selected}
                   value={reviewBody}
+                  finalClosure={module.id === 'final-reports' && roles.includes('ROLE_DIRECTOR_PRACTICAS')}
                   onChange={setReviewBody}
                   onSendFeedback={submitReviewPatch}
                   onSubmitDecision={async (approved) => {
                     const accepted = await confirm(
-                      reviewDecisionConfirmation(approved, module),
+                      reviewDecisionConfirmation(approved, module, module.id === 'final-reports' && roles.includes('ROLE_DIRECTOR_PRACTICAS')),
                     );
 
                     if (!accepted) {
@@ -514,10 +517,10 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
                     }
 
                     return submitReviewPatch(
-                      { approved },
+                      { ...reviewBody, approved },
                       approved
-                        ? "Decision guardada: documento aprobado"
-                        : "Decision guardada: se solicitaron correcciones",
+                        ? (module.id === 'final-reports' && roles.includes('ROLE_DIRECTOR_PRACTICAS') ? "Práctica aprobada y archivada en el historial" : "Documento aprobado")
+                        : (module.id === 'final-reports' && roles.includes('ROLE_DIRECTOR_PRACTICAS') ? "Cierre devuelto al estudiante con observaciones" : "Documento devuelto con observaciones"),
                     );
                   }}
                 />
@@ -537,7 +540,7 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
                           {action.label}
                         </h3>
                         {isFeedbackReviewBody(actionBodies[action.label]) ? (
-                         <ReviewWorkspace record={selected}>
+                         <ReviewWorkspace record={selected} module={module} roles={roles} token={token}>
                           <ReviewFeedbackForm
                             module={module}
                             record={selected}
@@ -577,6 +580,7 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
                                   : "Decision guardada: se solicitaron correcciones",
                               );
                             }}
+                            allowDecision={false}
                           />
                          </ReviewWorkspace>
                         ) : (

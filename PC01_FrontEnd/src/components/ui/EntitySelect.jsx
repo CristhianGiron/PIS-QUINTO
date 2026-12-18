@@ -146,14 +146,14 @@ export function defaultOptionLabel(row) {
   }
 
   const fullName = joinText(row.names, row.lastNames);
-  const student = row.studentFullName || row.studentUsername || row.student;
+  const student = row.studentFullName || row.studentEmail || '';
   const institution = row.institutionName || row.educationalInstitutionName || row.institution;
   const base =
     row.name ||
     row.title ||
     [row.practiceName, row.courseName].filter(Boolean).join(' · ') ||
     fullName ||
-    row.username ||
+    row.institutionalEmail || row.studentEmail ||
     row.code ||
     institution ||
     student ||

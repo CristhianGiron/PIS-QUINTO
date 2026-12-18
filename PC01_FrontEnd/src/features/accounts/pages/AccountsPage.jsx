@@ -13,6 +13,7 @@
 import { fetchAllPages } from '../../../utils/pagination';
 import { WorkflowCard } from '../../../components/ui/WorkflowCard';
 import { StudentDetails } from '../components/StudentDetails';
+import { PersonCell } from '../../../components/PersonCell';
 import { useInstitutionalContext } from '../../../contexts/InstitutionalContext';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Ban, CheckCircle2, Lock, RefreshCw, Unlock, UserPlus } from 'lucide-react';
@@ -25,6 +26,7 @@ import { PrimaryButton, SecondaryButton } from '../../../components/ui/ActionBar
 import { useConfirm } from '../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../components/ui/DataTable';
 import { EntitySelect } from '../../../components/ui/EntitySelect';
+import { SearchableSelect } from '../../../components/ui/SearchableSelect';
 import { FilterPanel } from '../../../components/ui/FilterPanel';
 import { Field, Input, PasswordInput, Select } from '../../../components/ui/FormControls';
 import { Modal } from '../../../components/ui/Modal';
@@ -151,11 +153,10 @@ export function AccountsPage() {
   }
 
   const columns = [
-    { key: 'institutionalEmail', header: 'Correo institucional', render: row => row.institutionalEmail || 'Sin correo registrado' },
     {
-      key: 'name',
-      header: 'Nombre',
-      render: (row) => joinText(row.names, row.lastNames) || '-',
+      key: 'person',
+      header: filters.role === 'ROLE_ESTUDIANTE' ? 'Estudiante' : 'Usuario',
+      render: row => <PersonCell person={row} />,
     },
     {
       key: 'roles',
@@ -179,7 +180,7 @@ export function AccountsPage() {
                   description: row.enabled
                     ? 'La cuenta no podra ingresar al sistema mientras este desactivada.'
                     : 'La cuenta podra ingresar nuevamente al sistema.',
-                  details: joinText(row.names, row.lastNames) || row.username,
+                  details: joinText(row.names, row.lastNames) || row.institutionalEmail,
                   confirmLabel: row.enabled ? 'Desactivar' : 'Activar',
                   tone: row.enabled ? 'danger' : 'warning',
                 }),
@@ -194,7 +195,7 @@ export function AccountsPage() {
                   description: row.locked
                     ? 'La cuenta podra volver a operar segun sus permisos.'
                     : 'La cuenta quedará bloqueada hasta que sea desbloqueada.',
-                  details: joinText(row.names, row.lastNames) || row.username,
+                  details: joinText(row.names, row.lastNames) || row.institutionalEmail,
                   confirmLabel: row.locked ? 'Desbloquear' : 'Bloquear',
                   tone: row.locked ? 'warning' : 'danger',
                 }),
@@ -298,30 +299,14 @@ export function AccountsPage() {
                 </Select>
               </Field>
               <Field label="Ciclo académico">
-                <Select
-                  value={filters.academicCycle}
-                  onChange={(event) => setFilters((current) => ({ ...current, academicCycle: event.target.value }))}
-                >
-                  <option value="">Todos</option>
-                  {filterOptions.academicCycles.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
+                <SearchableSelect options={filterOptions.academicCycles} value={filters.academicCycle}
+                  onChange={value => setFilters(current => ({ ...current, academicCycle: value }))}
+                  placeholder="Todos" emptyLabel="Todos" searchPlaceholder="Buscar ciclo" />
               </Field>
               <Field label="Institución">
-                <Select
-                  value={filters.institution}
-                  onChange={(event) => setFilters((current) => ({ ...current, institution: event.target.value }))}
-                >
-                  <option value="">Todas</option>
-                  {filterOptions.institutions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
+                <SearchableSelect options={filterOptions.institutions} value={filters.institution}
+                  onChange={value => setFilters(current => ({ ...current, institution: value }))}
+                  placeholder="Todas" emptyLabel="Todas" searchPlaceholder="Buscar institución" />
               </Field>
           </FilterPanel>
 

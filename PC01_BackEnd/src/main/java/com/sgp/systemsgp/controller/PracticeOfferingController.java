@@ -15,6 +15,7 @@ import com.sgp.systemsgp.dto.enrollment.AssignStudentRequest;
 import com.sgp.systemsgp.dto.enrollment.CreatePracticeOfferingRequest;
 import com.sgp.systemsgp.dto.enrollment.EnrollmentResponse;
 import com.sgp.systemsgp.dto.enrollment.PracticeOfferingResponse;
+import com.sgp.systemsgp.dto.enrollment.UpdatePracticeOfferingRequest;
 import com.sgp.systemsgp.service.EnrollmentService;
 import com.sgp.systemsgp.service.PracticeOfferingService;
 
@@ -38,6 +39,9 @@ public class PracticeOfferingController {
     @PostMapping("/api/courses/{courseId}/practice-offerings")
     @PreAuthorize("hasAnyRole('ADMIN','DIRECTOR_PRACTICAS')")
     public PracticeOfferingResponse create(Authentication a,@PathVariable Long courseId,@Valid @RequestBody CreatePracticeOfferingRequest r) { return practices.create(a.getName(),courseId,r); }
+    @PutMapping("/api/practice-offerings/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','DIRECTOR_PRACTICAS')")
+    public PracticeOfferingResponse update(Authentication a,@PathVariable Long id,@Valid @RequestBody UpdatePracticeOfferingRequest r) { return practices.update(a.getName(),id,r); }
     @GetMapping("/api/courses/{courseId}/practice-roster")
     public List<CourseStudentResponse> roster(Authentication a,@PathVariable Long courseId) { return practices.roster(a.getName(),courseId); }
     @PatchMapping("/api/practice-offerings/{id}/enrollment")

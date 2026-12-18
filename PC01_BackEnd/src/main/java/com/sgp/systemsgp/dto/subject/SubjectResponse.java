@@ -15,6 +15,7 @@ package com.sgp.systemsgp.dto.subject;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 
 @Getter
 @Setter
@@ -31,7 +32,7 @@ public class SubjectResponse {
 
     private String description;
 
-    private Integer credits;
+    private BigDecimal credits;
 
     private Integer hours;
 

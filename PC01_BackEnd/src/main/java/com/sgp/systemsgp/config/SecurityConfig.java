@@ -113,6 +113,7 @@ public class SecurityConfig {
                                                                 "/api/faculties", "/api/faculties/**",
                                                                 "/api/careers", "/api/careers/**",
                                                                 "/api/academic-cycles", "/api/academic-cycles/**",
+                                                                "/api/academic-periods/career/**",
                                                                 "/api/grades", "/api/grades/**",
                                                                 "/api/grade-parallels", "/api/grade-parallels/**",
                                                                 "/api/subjects", "/api/subjects/**")
@@ -121,6 +122,8 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/faculties", "/api/faculties/**").hasRole("ADMIN")
                                                 .requestMatchers("/api/careers", "/api/careers/**").hasRole("ADMIN")
                                                 .requestMatchers("/api/academic-cycles", "/api/academic-cycles/**").hasRole("ADMIN")
+                                                .requestMatchers(HttpMethod.POST, "/api/academic-periods").hasRole("ADMIN")
+                                                .requestMatchers(HttpMethod.PATCH, "/api/academic-periods/*/activate").hasRole("ADMIN")
                                                 .requestMatchers("/api/grades", "/api/grades/**").hasRole("ADMIN")
                                                 .requestMatchers("/api/grade-parallels", "/api/grade-parallels/**").hasRole("ADMIN")
                                                 .requestMatchers("/api/subjects", "/api/subjects/**").hasRole("ADMIN")

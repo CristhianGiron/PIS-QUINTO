@@ -1,0 +1,2 @@
+ALTER TABLE subjects
+    MODIFY COLUMN credits DECIMAL(5,2) NULL;

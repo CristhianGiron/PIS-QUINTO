@@ -17,7 +17,6 @@ import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -35,10 +34,6 @@ public class CreateCourseRequest {
     @Min(1)
     private Integer capacity;
 
-    private LocalDateTime startDate;
-
-    private LocalDateTime endDate;
-
     @Positive(message = "La asignatura seleccionada no es válida")
     private Long subjectId;
 
@@ -46,8 +41,4 @@ public class CreateCourseRequest {
     @Positive(message = "El ciclo académico seleccionado no es válido")
     private Long academicCycleId;
 
-    @AssertTrue(message = "La fecha de fin no puede ser anterior a la fecha de inicio")
-    public boolean isDateRangeValid() {
-        return startDate == null || endDate == null || !endDate.isBefore(startDate);
-    }
 }

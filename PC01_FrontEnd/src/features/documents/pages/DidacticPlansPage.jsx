@@ -31,11 +31,13 @@ import { useAuth } from '../../auth/context/AuthContext';
 import { Alert } from '../../../components/ui/Alert';
 import { ActionBar, DangerButton, PrimaryButton, SecondaryButton } from '../../../components/ui/ActionBar';
 import { DataTable } from '../../../components/ui/DataTable';
-import { Field, FileInput, Select, Textarea } from '../../../components/ui/FormControls';
+import { Field, FileInput, Textarea } from '../../../components/ui/FormControls';
+import { SearchableSelect } from '../../../components/ui/SearchableSelect';
 import { ModuleTab, ModuleTabs } from '../../../components/ui/ModuleTabs';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { SectionCard } from '../../../components/ui/SectionCard';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
+import { PersonCell } from '../../../components/PersonCell';
 import { useConfirm } from '../../../components/ui/ConfirmDialog';
 
 const EMPTY_DRAFT = { enrollmentId: '', title: '' };
@@ -81,7 +83,7 @@ export function DidacticPlansPage() {
       { key: 'title', header: 'Planificación', render: (row) => row.title || row.planningUnitTitle || 'Planificación' },
       { key: 'courseName', header: 'Paralelo' },
       { key: 'authorName', header: 'Autor', secondary: isStudent },
-      !isStudent && { key: 'studentName', header: 'Estudiante' },
+      !isStudent && { key: 'studentIdentity', header: 'Estudiante', render: row => <PersonCell person={{ ...row, studentFullName: row.studentName }} fallback="Estudiante" /> },
       { key: 'status', header: 'Estado', render: (row) => <StatusBadge status={row.status} /> },
       {
         key: 'actions',
@@ -311,6 +313,7 @@ export function DidacticPlansPage() {
             emptyText="Aún no hay planificaciones registradas."
             loading={loading}
             rows={plans}
+            onRowClick={row => { setSelectedId(row.id); setActiveTab('view'); }}
           />
         </SectionCard>
       )}
@@ -328,10 +331,9 @@ export function DidacticPlansPage() {
           <div className="max-w-3xl space-y-4">
             {selectedPlan?.recommendations && <Alert tone="warning">Recomendaciones de {selectedPlan.recommendedByName || 'revisor'}: {selectedPlan.recommendations}</Alert>}
             {!workspace && enrollments.length > 1 && <Field label="Práctica">
-              <Select disabled={saving || !canEditSelected} value={draft.enrollmentId} onChange={event => updateDraft('enrollmentId', event.target.value)}>
-                <option value="">Selecciona una práctica</option>
-                {enrollments.map(enrollment => <option key={enrollment.id} value={enrollment.id}>{[enrollment.studentFullName, enrollment.practiceName, enrollment.courseName, enrollment.educationalInstitutionName].filter(Boolean).join(' · ')}</option>)}
-              </Select>
+              <SearchableSelect options={enrollments.map(enrollment => ({ value: enrollment.id, label: [enrollment.studentFullName, enrollment.practiceName, enrollment.courseName, enrollment.educationalInstitutionName].filter(Boolean).join(' · ') }))}
+                disabled={saving || !canEditSelected} value={draft.enrollmentId} onChange={value => updateDraft('enrollmentId', value)}
+                placeholder="Selecciona una práctica" searchPlaceholder="Buscar práctica" />
             </Field>}
             <Field label="Documento de planificación (PDF)">
               <FileInput disabled={saving || !canEditSelected} accept="application/pdf,.pdf" onChange={event => setPdfFile(event.target.files?.[0] || null)} />

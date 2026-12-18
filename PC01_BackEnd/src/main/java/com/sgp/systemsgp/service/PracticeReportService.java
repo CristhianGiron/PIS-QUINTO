@@ -128,27 +128,13 @@ public class PracticeReportService {
     }
 
     public List<PracticeReportResponse> submittedDocuments(String username) {
-
-        Account account = getAccount(username);
-        List<PracticeReport> reports = practiceReportRepository
-                .findByStatusInAndDeletedFalse(REVIEWER_VISIBLE_STATUSES)
-                .stream()
-                .filter(report -> canViewDirectorQueue(report.getCourse(), account))
-                .toList();
-
-        return mapReportsToResponses(reports);
+        getAccount(username);
+        return List.of();
     }
 
     public List<ReviewableDocumentSummaryResponse> submittedDocumentSummaries(String username) {
-
-        Account account = getAccount(username);
-        List<PracticeReport> reports = practiceReportRepository
-                .findByStatusInAndDeletedFalse(REVIEWER_VISIBLE_STATUSES)
-                .stream()
-                .filter(report -> canViewDirectorQueue(report.getCourse(), account))
-                .toList();
-
-        return mapReportsToSummaries(reports);
+        getAccount(username);
+        return List.of();
     }
 
     public List<PracticeReportResponse> reviewQueue(String username) {
@@ -157,6 +143,7 @@ public class PracticeReportService {
                 .findByCourse_PracticeTutor_UsernameAndStatusInAndCourse_ActiveTrueAndCourse_DeletedFalseAndDeletedFalse(
                         username,
                         REVIEWER_VISIBLE_STATUSES);
+        reports = reports.stream().filter(report -> !report.isPracticeTutorApproved()).toList();
 
         return mapReportsToResponses(reports);
     }
@@ -167,6 +154,7 @@ public class PracticeReportService {
                 .findByCourse_PracticeTutor_UsernameAndStatusInAndCourse_ActiveTrueAndCourse_DeletedFalseAndDeletedFalse(
                         username,
                         REVIEWER_VISIBLE_STATUSES);
+        reports = reports.stream().filter(report -> !report.isPracticeTutorApproved()).toList();
 
         return mapReportsToSummaries(reports);
     }
@@ -349,6 +337,9 @@ public class PracticeReportService {
         ReviewWorkflowStateMachine.ensureReviewable(
                 report.getStatus(),
                 "Solo se pueden revisar informes enviados");
+        if (Boolean.FALSE.equals(request.getApproved()) && !hasReviewFeedback(request)) {
+            throw new BadRequestException("Escribe al menos una recomendación antes de devolver el informe al estudiante");
+        }
 
         applyReviewFeedback(report, request);
         saveReviewFeedbackComments(report, request, tutor);
@@ -503,17 +494,13 @@ public class PracticeReportService {
             PracticeReport report,
             Account reviewer) {
 
-        if (isDirectorForCourse(report.getCourse(), reviewer)) {
-            return;
-        }
-
         if (hasRole(reviewer, RoleName.ROLE_TUTOR_PRACTICAS)
                 && isAssignedPracticeTutor(report, reviewer)) {
             return;
         }
 
         throw new AccessDeniedException(
-                "Solo el tutor de prácticas asignado o el director de prácticas puede revisar este informe");
+                "Solo el tutor de prácticas asignado puede revisar este informe");
     }
 
     private boolean isAssignedPracticeTutor(
@@ -691,15 +678,9 @@ public class PracticeReportService {
             Account reviewer,
             boolean approved) {
 
-        if (hasRole(reviewer, RoleName.ROLE_DIRECTOR_PRACTICAS)) {
-            report.setDirectorApproved(approved);
-            report.setDirectorReviewedBy(reviewer);
-            report.setDirectorReviewedAt(LocalDateTime.now());
-        } else {
-            report.setPracticeTutorApproved(approved);
-            report.setReviewedBy(reviewer);
-            report.setReviewedAt(LocalDateTime.now());
-        }
+        report.setPracticeTutorApproved(approved);
+        report.setReviewedBy(reviewer);
+        report.setReviewedAt(LocalDateTime.now());
 
         if (!approved) {
             report.setStatus(ReviewWorkflowStateMachine.transition(
@@ -710,20 +691,11 @@ public class PracticeReportService {
             return;
         }
 
-        if (report.isPracticeTutorApproved() && report.isDirectorApproved()) {
-            report.setStatus(ReviewWorkflowStateMachine.transition(
-                    report.getStatus(),
-                    PracticeReportStatus.APPROVED,
-                    "informe de practicas"));
-            report.setApprovedAt(LocalDateTime.now());
-            return;
-        }
-
         report.setStatus(ReviewWorkflowStateMachine.transition(
                 report.getStatus(),
-                PracticeReportStatus.SUBMITTED,
+                PracticeReportStatus.APPROVED,
                 "informe de practicas"));
-        report.setApprovedAt(null);
+        report.setApprovedAt(LocalDateTime.now());
     }
 
     private Institution resolveEducationalInstitution(

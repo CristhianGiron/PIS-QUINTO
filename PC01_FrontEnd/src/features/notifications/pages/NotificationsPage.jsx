@@ -29,6 +29,7 @@ import { groupInboxByDate, inboxNotifications } from '../../../utils/notificatio
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { ListToolbar } from '../../../components/ui/ListToolbar';
 import { ModuleTab, ModuleTabs } from '../../../components/ui/ModuleTabs';
+import './NotificationsPage.css';
 
 const EMPTY_ANNOUNCEMENT = {
   title: '',
@@ -251,7 +252,7 @@ export function NotificationsPage() {
       </Modal>
 
       {announcementMessage && <Alert tone="success">{announcementMessage}</Alert>}
-      <section className="overflow-hidden rounded-xl border border-line bg-panel shadow-card" aria-label="Bandeja de notificaciones">
+      <section className="sgp-notification-inbox-panel overflow-hidden rounded-xl border border-line bg-panel shadow-card" aria-label="Bandeja de notificaciones">
         <div className="border-b border-line bg-panel-soft p-5 md:p-6">
           <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-info-soft text-info-strong"><Bell size={22} aria-hidden="true" /></span><div><h2 className="text-lg font-semibold text-heading">{loading ? 'Actualizando tu bandeja' : error ? 'No se pudo actualizar la bandeja' : unreadCount ? 'Tienes novedades por revisar' : 'Tu bandeja está al día'}</h2><p className="mt-1 text-sm text-body">{loading || error ? 'Actualiza la bandeja para comprobar tus avisos.' : `${unreadCount} sin leer · ${readCount} leídas`}</p></div></div>
         </div>
@@ -263,7 +264,7 @@ export function NotificationsPage() {
           {error && <p role="alert" className="rounded-lg border border-danger/30 bg-danger-soft p-3 text-sm text-danger-strong">{error}</p>}
           {loading && !notifications.length ? <div className="grid gap-3" role="status" aria-label="Cargando notificaciones"><div className={skeletonClass} /><div className={skeletonClass} /></div>
             : !filtered.length ? (error ? null : <EmptyState icon={Bell} title={search ? 'No encontramos ese aviso' : view==='unread' ? 'No tienes notificaciones sin leer' : 'Todavía no hay avisos en esta vista'} text={search ? 'Prueba con otra palabra o elimina la búsqueda.' : view==='unread' ? 'Puedes consultar las comunicaciones anteriores en Leídas o Todas.' : 'Las comunicaciones para tu cuenta aparecerán aquí.'} action={search ? <SecondaryButton onClick={() => setSearch('')}>Limpiar búsqueda</SecondaryButton> : view==='unread' && readCount>0 ? <SecondaryButton onClick={() => {setView('read');setLimit(20);}}>Ver leídas</SecondaryButton> : null} />)
-            : <div className="space-y-6">{groups.map(group => <section key={group.key} aria-label={group.label}><h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">{group.label}</h3><div className="grid gap-2">{group.items.map(notification => <NotificationItem key={notification.id} notification={notification} onClick={openNotification} />)}</div></section>)}</div>}
+            : <div className="sgp-notification-timeline">{groups.map(group => <section key={group.key} aria-label={group.label}><h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">{group.label}</h3><ol className="sgp-notification-events">{group.items.map(notification => <li className="sgp-notification-event" data-unread={!notification.read || undefined} key={notification.id}><NotificationItem notification={notification} onClick={openNotification} /></li>)}</ol></section>)}</div>}
           {filtered.length>limit && <div className="flex justify-center"><SecondaryButton onClick={() => setLimit(value=>value+20)}>Mostrar más ({filtered.length-limit} restantes)</SecondaryButton></div>}
         </div>
       </section>

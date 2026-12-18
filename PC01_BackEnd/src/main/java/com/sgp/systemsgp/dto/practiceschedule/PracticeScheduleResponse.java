@@ -37,6 +37,10 @@ public class PracticeScheduleResponse {
 
     private String courseName;
 
+    private String practiceName;
+
+    private String coverImageUrl;
+
     private Long studentId;
 
     private String studentUsername;

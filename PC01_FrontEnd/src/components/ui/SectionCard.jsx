@@ -36,7 +36,7 @@ export function SectionCard({
     return (
       <section
         className={cx(
-          'sgp-section-card relative min-w-0 overflow-hidden rounded-lg border border-line bg-panel px-3 py-2 text-ink dark:border-line-soft dark:bg-surface',
+          'sgp-section-card relative min-w-0 rounded-[var(--sgp-radius-surface)] border border-line bg-panel px-3 py-2 text-ink dark:border-line-soft dark:bg-surface',
           className,
         )}
       >
@@ -74,7 +74,7 @@ export function SectionCard({
   return (
     <section
       className={cx(
-        'relative min-w-0 overflow-hidden rounded-lg border border-line bg-panel text-ink dark:border-line-soft dark:bg-surface',
+        'relative min-w-0 rounded-[var(--sgp-radius-surface)] border border-line bg-panel text-ink dark:border-line-soft dark:bg-surface',
         'sgp-section-card',
         'p-4 sm:p-6',
         className,
@@ -83,7 +83,7 @@ export function SectionCard({
       {(title || description || action) && (
         <div
           className={cx(
-            'mb-3 flex flex-col gap-3 pb-2 sm:flex-row sm:items-start sm:justify-between dark:border-line-soft',
+            'mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between',
           )}
         >
           {(title || description) && (

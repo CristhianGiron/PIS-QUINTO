@@ -49,10 +49,6 @@ public class CourseResponse {
 
     private Integer capacity;
 
-    private LocalDateTime startDate;
-
-    private LocalDateTime endDate;
-
     private boolean active;
 
     private boolean locked;
@@ -76,6 +72,12 @@ public class CourseResponse {
     private Long academicCycleId;
 
     private String academicCycle;
+
+    private Long academicPeriodId;
+
+    private String academicPeriod;
+
+    private boolean academicPeriodActive;
 
     private Long careerId;
 

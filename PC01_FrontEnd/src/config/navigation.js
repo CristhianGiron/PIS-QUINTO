@@ -75,7 +75,7 @@ export const PRACTICE_INSTITUTION_NAV_ITEMS = [
   {
     id: 'institutions/institutions',
     moduleId: 'institutions',
-    label: 'Instituciones',
+    label: 'Centros de práctica',
     Icon: Building2,
     roles: ['ROLE_ADMIN', 'ROLE_DIRECTOR_PRACTICAS'],
   },
@@ -111,9 +111,9 @@ export const UNIVERSITY_NAV_ITEMS = [
  */
 export const NAV_ITEMS = [
   { id: 'my-institution-profile', label: 'Datos de mi institución', Icon: Building2, roles: ['ROLE_TUTOR_INSTITUCIONAL'] },
-  { id: 'institution-work', label: 'Mis estudiantes institucionales', Icon: UsersRound, roles: ['ROLE_DIRECTORA_INSTITUCION'] },
-  { id: 'practices', label: 'Prácticas', Icon: GraduationCap, roles: [] },
-  { id: 'overview', label: 'Resumen de seguimiento', Icon: BarChart3, roles: ['ROLE_ADMIN', 'ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS', 'ROLE_TUTOR_INSTITUCIONAL'] },
+  { id: 'institution-work', label: 'Prácticas de mi institución', Icon: GraduationCap, roles: ['ROLE_DIRECTORA_INSTITUCION'] },
+  { id: 'practices', label: 'Prácticas', Icon: GraduationCap, roles: ['ROLE_ESTUDIANTE', 'ROLE_TUTOR_INSTITUCIONAL', 'ROLE_TUTOR_PRACTICAS', 'ROLE_DIRECTOR_PRACTICAS', 'ROLE_ADMIN'] },
+  { id: 'overview', label: 'Mis pendientes', Icon: ClipboardCheck, roles: ['ROLE_ADMIN', 'ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS', 'ROLE_TUTOR_INSTITUCIONAL'] },
   {
     id: 'dashboard',
     label: 'Inicio',
@@ -159,7 +159,7 @@ export const NAV_ITEMS = [
   },
   {
     id: 'courses',
-    label: 'Organizar paralelos',
+    label: 'Asignaciones y grupos',
     Icon: GraduationCap,
     roles: ['ROLE_TUTOR_PRACTICAS', 'ROLE_ADMIN', 'ROLE_DIRECTOR_PRACTICAS'],
   },
@@ -229,7 +229,7 @@ export const NAV_ITEMS = [
   },
   {
     id: 'reports',
-    label: 'Seguimiento',
+    label: 'Seguimiento general',
     Icon: BarChart3,
     roles: ['ROLE_ADMIN', 'ROLE_DIRECTOR_PRACTICAS'],
   },

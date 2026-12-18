@@ -82,20 +82,15 @@ function buildApprovalReviews(data) {
     authorKeys: ['practiceReviewedBy', 'reviewedBy'],
     atKeys: ['practiceReviewedAt', 'reviewedAt'],
   });
-  addApprovalReview(reviews, data, {
-    key: 'institutional',
-    label: 'Tutor institucional',
-    approvedKey: 'institutionalTutorApproved',
-    authorKeys: ['institutionalReviewedBy'],
-    atKeys: ['institutionalReviewedAt'],
-  });
-  addApprovalReview(reviews, data, {
-    key: 'director',
-    label: 'Director de prácticas',
-    approvedKey: 'directorApproved',
-    authorKeys: ['directorReviewedBy'],
-    atKeys: ['directorReviewedAt'],
-  });
+  if (Object.prototype.hasOwnProperty.call(data, 'institutionalTutorApproved')) {
+    addApprovalReview(reviews, data, {
+      key: 'director',
+      label: 'Director de prácticas · cierre final',
+      approvedKey: 'directorApproved',
+      authorKeys: ['directorReviewedBy'],
+      atKeys: ['directorReviewedAt'],
+    });
+  }
 
   return reviews.filter((review) => review.visible);
 }

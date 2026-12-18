@@ -146,35 +146,45 @@ public class EnrollmentService {
 
     @Transactional
     public EnrollmentResponse complete(String username, Long id) {
+        Account account = getAccount(username);
+        Enrollment enrollment = getEnrollment(id);
+        validatePracticeCompletionManagerCanManage(enrollment, account);
+        throw new BadRequestException(
+                "El cierre se realiza automáticamente al aprobar el informe final de la práctica");
+    }
 
+    @Transactional
+    public EnrollmentResponse finalizeApprovedPractice(String username, Long id) {
         Account account = getAccount(username);
         Enrollment enrollment = getEnrollment(id);
         validatePracticeCompletionManagerCanManage(enrollment, account);
 
         if (enrollment.getStatus() != EnrollmentStatus.APPROVED) {
-            throw new BadRequestException(
-                    "Solo se pueden concluir practicas aprobadas");
+            throw new BadRequestException("La práctica ya no está activa para cierre");
         }
 
-        var completionSummary = practiceCompletionService.summarize(enrollment);
+        var summary = practiceCompletionService.summarize(enrollment);
+        if (!summary.warnings().isEmpty()) {
+            throw new BadRequestException(
+                    "No se puede cerrar la práctica. Completa primero: "
+                            + String.join(" ", summary.warnings()));
+        }
+
         EnrollmentStatus previousStatus = enrollment.getStatus();
         boolean previousArchived = enrollment.isArchived();
         enrollment.setStatus(EnrollmentStatus.COMPLETED);
-        enrollment.setArchived(false);
-        enrollment.setArchivedAt(null);
+        enrollment.setArchived(true);
+        enrollment.setArchivedAt(LocalDateTime.now());
         enrollmentRepository.save(enrollment);
         practiceAuditService.logEnrollmentAction(
                 enrollment,
                 account,
-                "COMPLETE_PRACTICE",
+                "FINAL_APPROVAL_AND_ARCHIVE",
                 previousStatus.name(),
                 enrollment.getStatus().name(),
                 previousArchived,
                 enrollment.isArchived(),
-                "Cierre manual. " + (completionSummary.warnings().isEmpty()
-                        ? "Sin advertencias documentales ni de horas."
-                        : String.join(" ", completionSummary.warnings())));
-
+                "Cierre aprobado por dirección tras validar documentos y requisitos de la práctica.");
         return mapToResponse(enrollment);
     }
 

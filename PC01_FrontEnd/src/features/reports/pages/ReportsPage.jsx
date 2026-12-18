@@ -21,6 +21,7 @@ import { ModuleTabs, ModuleTab } from '../../../components/ui/ModuleTabs';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { SectionCard } from '../../../components/ui/SectionCard';
 import { Skeleton } from '../../../components/ui/Skeleton';
+import { setHashRoute } from '../../../utils/routes';
 
 const visualVariants = ['a', 'b', 'c', 'd', 'e'];
 
@@ -118,6 +119,7 @@ export function ReportsPage() {
               keyField="courseId"
               emptyText="Aun no hay paralelos con documentos revisables."
               rows={report?.approvalsByCourse || []}
+              onRowClick={row => setHashRoute(`courses?courseId=${row.courseId}`)}
             />
           </SectionCard>}
 

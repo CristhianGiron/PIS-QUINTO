@@ -44,9 +44,13 @@ public interface AccountRepository
                 left join a.academicCycle cycle
                 where a.deleted=false and a.enabled=true and a.locked=false
                 and r.name='ROLE_ESTUDIANTE'
-                and (cycle.career.id=:careerId or (a.academicCycle is null and a.career.id=:careerId))
+                and (cycle.career.id=:careerId or a.career.id=:careerId)
+                and not exists (
+                    select m.id from CourseStudentMembership m
+                    where m.student=a and m.active=true and m.activePeriod.id=:periodId
+                )
                 """)
-        Page<Account> findRosterCandidates(@Param("careerId") Long careerId, Pageable pageable);
+        Page<Account> findRosterCandidates(@Param("careerId") Long careerId, @Param("periodId") Long periodId, Pageable pageable);
 
         @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
         @Query("select a from Account a where a.id = :id and a.deleted = false")

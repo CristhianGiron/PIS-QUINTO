@@ -77,6 +77,7 @@ public class FinalReportService {
     private final FeedbackCommentService feedbackCommentService;
     private final PdfExportService pdfExportService;
     private final CompletedActivityRecordRepository completedActivityRecordRepository;
+    private final EnrollmentService enrollmentService;
 
     @Transactional
     public FinalReportResponse create(String username, CreateFinalReportRequest request,
@@ -200,6 +201,7 @@ public class FinalReportService {
                 .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username)
                 .stream()
                 .filter(report -> isVisibleToReviewers(report.getStatus()))
+                .filter(report -> !report.isPracticeTutorApproved())
                 .toList();
 
         return mapReportsToResponses(reports);
@@ -211,6 +213,7 @@ public class FinalReportService {
                 .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username)
                 .stream()
                 .filter(report -> isVisibleToReviewers(report.getStatus()))
+                .filter(report -> !report.isPracticeTutorApproved())
                 .toList();
 
         return mapReportsToSummaries(reports);
@@ -233,6 +236,7 @@ public class FinalReportService {
                 .stream()
                 .filter(report -> isAssignedInstitutionalTutor(report, account))
                 .filter(report -> isVisibleToReviewers(report.getStatus()))
+                .filter(report -> !report.isPracticeTutorApproved())
                 .toList();
 
         return mapReportsToResponses(visibleReports);
@@ -255,6 +259,7 @@ public class FinalReportService {
                 .stream()
                 .filter(report -> isAssignedInstitutionalTutor(report, account))
                 .filter(report -> isVisibleToReviewers(report.getStatus()))
+                .filter(report -> !report.isPracticeTutorApproved())
                 .toList();
 
         return mapReportsToSummaries(visibleReports);
@@ -266,6 +271,8 @@ public class FinalReportService {
         List<FinalReport> reports = finalReportRepository
                 .findByStatusInAndDeletedFalse(REVIEWER_VISIBLE_STATUSES)
                 .stream()
+                .filter(report -> report.getStatus() == FinalReportStatus.SUBMITTED)
+                .filter(FinalReport::isPracticeTutorApproved)
                 .filter(report -> canViewDirectorQueue(report.getCourse(), account))
                 .toList();
 
@@ -278,6 +285,8 @@ public class FinalReportService {
         List<FinalReport> reports = finalReportRepository
                 .findByStatusInAndDeletedFalse(REVIEWER_VISIBLE_STATUSES)
                 .stream()
+                .filter(report -> report.getStatus() == FinalReportStatus.SUBMITTED)
+                .filter(FinalReport::isPracticeTutorApproved)
                 .filter(report -> canViewDirectorQueue(report.getCourse(), account))
                 .toList();
 
@@ -488,6 +497,9 @@ public class FinalReportService {
 
         validatePracticeTutorCanReview(report, tutor);
         validateReviewable(report);
+        if (Boolean.FALSE.equals(request.getApproved()) && !hasReviewFeedback(request)) {
+            throw new BadRequestException("Escribe al menos una recomendación antes de devolver el informe al estudiante");
+        }
         documentVersions.baseline(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3,report.getId(),report.getEnrollment(),username,mapToResponse(report),"APPROVED".equals(report.getStatus().name()) ? () -> renderPdf(report.getId(),username,true) : null);
 
         if (Boolean.TRUE.equals(request.getApproved())) {
@@ -530,6 +542,12 @@ public class FinalReportService {
 
         validateDirectorCanReview(report, director);
         validateReviewable(report);
+        if (request.getApproved() == null) {
+            throw new BadRequestException("Selecciona aprobar el cierre o devolverlo con observaciones al estudiante");
+        }
+        if (Boolean.FALSE.equals(request.getApproved()) && !hasReviewFeedback(request)) {
+            throw new BadRequestException("Escribe al menos una recomendación antes de devolver el cierre al estudiante");
+        }
         documentVersions.baseline(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3,report.getId(),report.getEnrollment(),username,mapToResponse(report),"APPROVED".equals(report.getStatus().name()) ? () -> renderPdf(report.getId(),username,true) : null);
         applyDirectorFeedback(report, request);
         saveDirectorFeedbackComments(report, request, director);
@@ -544,7 +562,10 @@ public class FinalReportService {
             report.setDirectorReviewedAt(LocalDateTime.now());
         }
 
-        finalReportRepository.save(report);
+        finalReportRepository.saveAndFlush(report);
+        if (Boolean.TRUE.equals(request.getApproved())) {
+            enrollmentService.finalizeApprovedPractice(username, report.getEnrollment().getId());
+        }
         documentVersions.record(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3,report.getId(),report.getEnrollment(),username,"REVIEWED",mapToResponse(report),"APPROVED".equals(report.getStatus().name()) ? () -> renderPdf(report.getId(),username,true) : null);
 
         if (request.getApproved() != null) {
@@ -567,33 +588,21 @@ public class FinalReportService {
 
         validateInstitutionalTutorCanWork(report, tutor);
         validateReviewable(report);
-        documentVersions.baseline(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3,report.getId(),report.getEnrollment(),username,mapToResponse(report),"APPROVED".equals(report.getStatus().name()) ? () -> renderPdf(report.getId(),username,true) : null);
-
-        if (Boolean.TRUE.equals(request.getApproved())) {
-            validateInstitutionalSectionComplete(report);
+        if (report.isPracticeTutorApproved()) {
+            throw new BadRequestException("El tutor de prácticas ya aprobó el envío; las observaciones institucionales deben registrarse antes de esa revisión");
         }
+        documentVersions.baseline(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3,report.getId(),report.getEnrollment(),username,mapToResponse(report),"APPROVED".equals(report.getStatus().name()) ? () -> renderPdf(report.getId(),username,true) : null);
 
         applyInstitutionalFeedback(report, request);
         saveInstitutionalFeedbackComments(report, request, tutor);
 
-        if (request.getApproved() != null) {
-            report.setInstitutionalTutorApproved(request.getApproved());
-            report.setInstitutionalReviewedBy(tutor);
-            report.setInstitutionalReviewedAt(LocalDateTime.now());
-            applyFinalDecision(report, request.getApproved());
-        } else if (hasReviewFeedback(request)) {
-            report.setInstitutionalReviewedBy(tutor);
-            report.setInstitutionalReviewedAt(LocalDateTime.now());
-        }
+        report.setInstitutionalReviewedBy(tutor);
+        report.setInstitutionalReviewedAt(LocalDateTime.now());
 
         finalReportRepository.save(report);
         documentVersions.record(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3,report.getId(),report.getEnrollment(),username,"REVIEWED",mapToResponse(report),"APPROVED".equals(report.getStatus().name()) ? () -> renderPdf(report.getId(),username,true) : null);
 
-        if (request.getApproved() != null) {
-            notificationService.notifyFinalReportReviewedByInstitutionalTutor(report);
-        } else {
-            notificationService.notifyFinalReportFeedbackAdded(report, tutor);
-        }
+        notificationService.notifyFinalReportFeedbackAdded(report, tutor);
 
         return mapToResponse(report);
     }
@@ -731,6 +740,9 @@ public class FinalReportService {
             throw new AccessDeniedException(
                     "Solo el tutor de practicas asignado puede revisar este informe final");
         }
+        if (report.isPracticeTutorApproved()) {
+            throw new BadRequestException("El tutor ya aprobó este envío; ahora corresponde la revisión final del director");
+        }
     }
 
     private void validateInstitutionalTutorCanWork(
@@ -751,6 +763,9 @@ public class FinalReportService {
         if (!isDirectorForCourse(report.getCourse(), director)) {
             throw new AccessDeniedException(
                     "Solo el director de practicas puede revisar este informe final");
+        }
+        if (!report.isPracticeTutorApproved()) {
+            throw new BadRequestException("El tutor de prácticas debe aprobar el informe antes de enviarlo a la revisión final");
         }
     }
 
@@ -833,6 +848,11 @@ public class FinalReportService {
 
     private void validateInstitutionalSectionEditable(FinalReport report) {
         PracticeAccessService.requireOperationalEnrollment(report.getEnrollment());
+
+        if (report.isPracticeTutorApproved()) {
+            throw new BadRequestException(
+                    "El tutor de prácticas ya aprobó el informe; la información institucional ya no puede cambiar durante el cierre final");
+        }
 
         ReviewWorkflowStateMachine.ensureEditable(
                 report.getStatus(),
@@ -1145,7 +1165,6 @@ public class FinalReportService {
         }
 
         if (report.isPracticeTutorApproved()
-                && report.isInstitutionalTutorApproved()
                 && report.isDirectorApproved()) {
             report.setStatus(ReviewWorkflowStateMachine.transition(
                     report.getStatus(),

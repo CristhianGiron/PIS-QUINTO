@@ -145,6 +145,7 @@ public class CompletedActivityRecordService {
                 .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username)
                 .stream()
                 .filter(record -> isVisibleToReviewers(record.getStatus()))
+                .filter(record -> !record.isPracticeTutorApproved())
                 .toList();
 
         return mapRecordsToResponses(records);
@@ -156,33 +157,20 @@ public class CompletedActivityRecordService {
                 .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username)
                 .stream()
                 .filter(record -> isVisibleToReviewers(record.getStatus()))
+                .filter(record -> !record.isPracticeTutorApproved())
                 .toList();
 
         return mapRecordsToSummaries(records);
     }
 
     public List<CompletedActivityRecordResponse> submittedDocuments(String username) {
-
-        Account account = getAccount(username);
-        List<CompletedActivityRecord> records = completedActivityRecordRepository
-                .findByStatusInAndDeletedFalse(REVIEWER_VISIBLE_STATUSES)
-                .stream()
-                .filter(record -> canViewDirectorQueue(record.getCourse(), account))
-                .toList();
-
-        return mapRecordsToResponses(records);
+        getAccount(username);
+        return List.of();
     }
 
     public List<ReviewableDocumentSummaryResponse> submittedDocumentSummaries(String username) {
-
-        Account account = getAccount(username);
-        List<CompletedActivityRecord> records = completedActivityRecordRepository
-                .findByStatusInAndDeletedFalse(REVIEWER_VISIBLE_STATUSES)
-                .stream()
-                .filter(record -> canViewDirectorQueue(record.getCourse(), account))
-                .toList();
-
-        return mapRecordsToSummaries(records);
+        getAccount(username);
+        return List.of();
     }
 
     public CompletedActivityRecordResponse getDefaults(
@@ -347,6 +335,9 @@ public class CompletedActivityRecordService {
         ReviewWorkflowStateMachine.ensureReviewable(
                 record.getStatus(),
                 "Solo se pueden revisar registros enviados");
+        if (Boolean.FALSE.equals(request.getApproved()) && !hasReviewFeedback(request)) {
+            throw new BadRequestException("Escribe al menos una recomendación antes de devolver el registro al estudiante");
+        }
 
         applyReviewFeedback(record, request);
         saveReviewFeedbackComments(record, request, tutor);
@@ -482,17 +473,13 @@ public class CompletedActivityRecordService {
             CompletedActivityRecord record,
             Account reviewer) {
 
-        if (isDirectorForCourse(record.getCourse(), reviewer)) {
-            return;
-        }
-
         if (hasRole(reviewer, RoleName.ROLE_TUTOR_PRACTICAS)
                 && isAssignedPracticeTutor(record, reviewer)) {
             return;
         }
 
         throw new AccessDeniedException(
-                "Solo el tutor de practicas asignado o el director de practicas puede revisar este registro");
+                "Solo el tutor de practicas asignado puede revisar este registro");
     }
 
     private boolean isAssignedPracticeTutor(
@@ -664,15 +651,9 @@ public class CompletedActivityRecordService {
             Account reviewer,
             boolean approved) {
 
-        if (hasRole(reviewer, RoleName.ROLE_DIRECTOR_PRACTICAS)) {
-            record.setDirectorApproved(approved);
-            record.setDirectorReviewedBy(reviewer);
-            record.setDirectorReviewedAt(LocalDateTime.now());
-        } else {
-            record.setPracticeTutorApproved(approved);
-            record.setReviewedBy(reviewer);
-            record.setReviewedAt(LocalDateTime.now());
-        }
+        record.setPracticeTutorApproved(approved);
+        record.setReviewedBy(reviewer);
+        record.setReviewedAt(LocalDateTime.now());
 
         if (!approved) {
             record.setStatus(ReviewWorkflowStateMachine.transition(
@@ -683,20 +664,11 @@ public class CompletedActivityRecordService {
             return;
         }
 
-        if (record.isPracticeTutorApproved() && record.isDirectorApproved()) {
-            record.setStatus(ReviewWorkflowStateMachine.transition(
-                    record.getStatus(),
-                    CompletedActivityRecordStatus.APPROVED,
-                    "registro de actividades"));
-            record.setApprovedAt(LocalDateTime.now());
-            return;
-        }
-
         record.setStatus(ReviewWorkflowStateMachine.transition(
                 record.getStatus(),
-                CompletedActivityRecordStatus.SUBMITTED,
+                CompletedActivityRecordStatus.APPROVED,
                 "registro de actividades"));
-        record.setApprovedAt(null);
+        record.setApprovedAt(LocalDateTime.now());
     }
 
     private Institution resolveEducationalInstitution(

@@ -1141,6 +1141,8 @@ private StudentPracticeFormAnswer buildAnswer(
                 .enrollmentId(enrollment != null ? enrollment.getId() : null)
                 .courseId(course != null ? course.getId() : null)
                 .courseName(course != null ? course.getName() : null)
+                .practiceName(enrollment != null && enrollment.getPractice() != null ? enrollment.getPractice().getName() : null)
+                .coverImageUrl(EntityImageService.practiceCoverUrl(enrollment != null ? enrollment.getPractice() : null))
                 .student(student != null ? student.getUsername() : null)
                 .studentFullName(person != null ? joinNames(person.getNames(), person.getLastNames()) : null)
                 .educationalInstitutionId(

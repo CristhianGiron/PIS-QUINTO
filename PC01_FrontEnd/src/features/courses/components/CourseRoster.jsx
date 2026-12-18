@@ -22,8 +22,9 @@ import { PrimaryButton, SecondaryButton } from '../../../components/ui/ActionBar
 import { DataTable } from '../../../components/ui/DataTable';
 import { StudentDetails } from '../../accounts/components/StudentDetails';
 import { Modal } from '../../../components/ui/Modal';
+import { PersonCell } from '../../../components/PersonCell';
 
-export function CourseRoster({ courseId, courseName, compact = false }) {
+export function CourseRoster({ courseId, courseName, compact = false, readOnly = false }) {
   const { token } = useAuth();
   const confirm = useConfirm();
   const [rows, setRows] = useState([]);
@@ -53,9 +54,10 @@ export function CourseRoster({ courseId, courseName, compact = false }) {
       setAdding(false);
     } catch(e) { setError(e.message); } finally { setLoading(false); }
   }
-  return <SectionCard title={compact ? 'Pertenencia al paralelo' : 'Estudiantes del paralelo'} collapsible={compact} defaultCollapsed={compact} action={<PrimaryButton disabled={loading} onClick={() => { setError(''); setAdding(true); }}>Añadir estudiante</PrimaryButton>}>
+  return <SectionCard title={compact ? 'Pertenencia al paralelo' : 'Estudiantes del paralelo'} collapsible={compact} defaultCollapsed={compact} action={!readOnly && <PrimaryButton disabled={loading} onClick={() => { setError(''); setAdding(true); }}>Añadir estudiante</PrimaryButton>}>
     {error && <Alert tone="error">{error}</Alert>}{message && <Alert tone="success">{message}</Alert>}
-    <Modal open={adding} onClose={() => { if (!loading) { setAdding(false); setError(''); } }} title="Añadir estudiante al paralelo" description="Cada estudiante puede pertenecer a un paralelo por ciclo académico." maxWidth="max-w-xl">
+    {readOnly && <Alert tone="info">Este paralelo pertenece a un periodo anterior. Sus estudiantes se conservan aquí como historial; las nuevas asignaciones se hacen en el periodo vigente.</Alert>}
+    <Modal open={adding} onClose={() => { if (!loading) { setAdding(false); setError(''); } }} title="Añadir estudiante al paralelo" description="Cada estudiante mantiene una sola pertenencia vigente por periodo lectivo. El ciclo curricular puede avanzar." maxWidth="max-w-xl">
       {error && <Alert tone="error">{error}</Alert>}
       <form className="space-y-4" onSubmit={event => { event.preventDefault(); change(studentId); }}>
         <Field label="Estudiante de la carrera"><EntitySelect path={`${base}/student-candidates`} value={studentId} onChange={setStudentId} getOptionLabel={label} placeholder="Seleccionar estudiante" /></Field>
@@ -64,9 +66,9 @@ export function CourseRoster({ courseId, courseName, compact = false }) {
     </Modal>
     <SecondaryButton type="button" disabled={loading} onClick={() => setRevision(value => value + 1)}>Actualizar pertenencias</SecondaryButton>
     <DataTable loading={loading} rows={rows} emptyText="Todavía no se han asignado estudiantes a este paralelo." columns={[
-      { key: 'name', header: 'Estudiante', render: label },
-      { key: 'active', header: 'Pertenencia', render: row => row.active ? 'Asignado' : 'Retirada' },
-      { key: 'actions', header: 'Acciones', render: row => <SecondaryButton type="button" disabled={loading} onClick={() => change(row.id, row.active)}>{row.active ? 'Retirar pertenencia' : 'Restaurar pertenencia'}</SecondaryButton> },
-    ]} detailsTitle="Ficha del estudiante" detailsDescription="Información de contacto y pertenencia académica." renderDetails={row => <StudentDetails student={row} />} />
+      { key: 'studentIdentity', header: 'Estudiante', render: row => <PersonCell person={row} fallback={label(row)} /> },
+      { key: 'active', header: 'Pertenencia', render: row => row.active ? 'Vigente' : 'Histórica / retirada' },
+      ...(!readOnly ? [{ key: 'actions', header: 'Acciones', render: row => <SecondaryButton type="button" disabled={loading} onClick={() => change(row.id, row.active)}>{row.active ? 'Retirar pertenencia' : 'Restaurar pertenencia'}</SecondaryButton> }] : []),
+    ]} detailsTitle="Ficha del estudiante" detailsDescription="Información de contacto y pertenencia académica." renderDetails={row => <StudentDetails student={{ ...row, courseName: row.courseName || courseName }} />} />
   </SectionCard>;
 }

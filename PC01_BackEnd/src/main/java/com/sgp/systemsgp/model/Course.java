@@ -87,13 +87,6 @@ public class Course {
     private Integer capacity;
 
     /*
-     * FECHAS
-     */
-    private LocalDateTime startDate;
-
-    private LocalDateTime endDate;
-
-    /*
      * ESTADO
      */
     @Builder.Default
@@ -141,6 +134,11 @@ public class Course {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "academic_cycle_id")
     private AcademicCycle academicCycle;
+
+    /** Periodo lectivo de la oferta; null identifica paralelos históricos anteriores al modelo de periodos. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "academic_period_id")
+    private AcademicPeriod academicPeriod;
 
     /*
      * Asignatura heredada. Se mantiene para compatibilidad con datos previos;

@@ -82,6 +82,9 @@ class FinalReportServiceTest {
     @Mock
     private com.sgp.systemsgp.repository.CompletedActivityRecordRepository completedActivityRecordRepository;
 
+    @Mock
+    private EnrollmentService enrollmentService;
+
     private FinalReportService finalReportService;
 
     @BeforeEach
@@ -98,7 +101,8 @@ class FinalReportServiceTest {
                 notificationService,
                 feedbackCommentService,
                 pdfExportService,
-                completedActivityRecordRepository);
+                completedActivityRecordRepository,
+                enrollmentService);
     }
 
     @Test

@@ -20,7 +20,6 @@ import com.sgp.systemsgp.model.Institution;
 import com.sgp.systemsgp.service.pdf.PdfExportService;
 
 import com.sgp.systemsgp.model.*;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /** Academic and institutional data shared by the six reference documents. */
@@ -40,9 +39,7 @@ final class DocumentPdfData {
     }
 
     static String period(Course course) {
-        if (course == null || course.getStartDate() == null || course.getEndDate() == null) return null;
-        DateTimeFormatter format = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es-EC"));
-        return course.getStartDate().format(format) + " – " + course.getEndDate().format(format);
+        return course == null || course.getAcademicPeriod() == null ? null : course.getAcademicPeriod().getName();
     }
 
     static String subject(Course course) {

@@ -83,6 +83,24 @@ public class PracticeOfferingService {
             .startDate(request.startDate()).endDate(request.endDate()).createdBy(actor).createdAt(LocalDateTime.now()).build()));
     }
     @Transactional
+    public PracticeOfferingResponse update(String username, Long id, UpdatePracticeOfferingRequest request) {
+        var practice = practices.findForUpdate(id).orElseThrow(() -> new NotFoundException("Práctica no encontrada"));
+        var course = requireManager(username, practice.getCourse().getId());
+        var actor = accounts.findByUsernameAndDeletedFalse(username).orElseThrow(() -> new NotFoundException("Cuenta no encontrada"));
+        if (!access.isAdmin(actor) && !access.isDirectorForCourse(course, actor))
+            throw new AccessDeniedException("Solo administración o dirección de la carrera puede editar los datos de esta práctica");
+        if (request.startDate() != null && request.endDate() != null && request.endDate().isBefore(request.startDate()))
+            throw new BadRequestException("La fecha final no puede ser anterior al inicio");
+        long assigned = enrollments.countByPractice_IdAndStatus(practice.getId(), EnrollmentStatus.APPROVED);
+        if (request.capacity() < assigned)
+            throw new BadRequestException("Los cupos no pueden ser menores que los " + assigned + " estudiantes ya inscritos en esta práctica");
+        practice.setName(request.name().strip());
+        practice.setCapacity(request.capacity());
+        practice.setStartDate(request.startDate());
+        practice.setEndDate(request.endDate());
+        return response(practices.save(practice));
+    }
+    @Transactional
     public PracticeOfferingResponse setEnrollmentOpen(String username, Long id, boolean open) {
         var practice=practices.findForUpdate(id).orElseThrow(() -> new NotFoundException("Práctica no encontrada"));
         requireManager(username,practice.getCourse().getId());

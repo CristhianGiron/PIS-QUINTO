@@ -213,7 +213,6 @@ function weekLabel(item, index) {
 
 export function isFeedbackReviewBody(value) {
   return Boolean(
-    value?.approved !== undefined &&
     Object.keys(value).some((key) => /Feedback$/.test(key)),
   );
 }

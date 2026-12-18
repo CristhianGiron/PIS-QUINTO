@@ -31,7 +31,7 @@ const PAGE_GUIDES = [
   },
   {
     match: (eyebrow, title) => title.includes('planificaciones didacticas'),
-    text: 'Crea y consulta planificaciones de unidad didáctica vinculadas con las prácticas. Puedes revisar los registros asignados, completar la información requerida y usar las acciones disponibles para enviar o revisar una planificación.',
+    text: 'Adjunta la planificación en PDF vinculada con una práctica. Puedes consultar el documento, enviarlo a revisión y atender las recomendaciones según tu rol.',
   },
   {
     match: (eyebrow) => eyebrow === 'cuenta',
@@ -40,6 +40,10 @@ const PAGE_GUIDES = [
   {
     match: (eyebrow, title) => title.includes('archivo de practicas'),
     text: 'Consulta las prácticas y agrúpalas por cohorte, ciclo, carrera o paralelo. Busca y filtra registros; si tienes permisos de gestión, puedes archivar o recuperar prácticas concluidas.',
+  },
+  {
+    match: (eyebrow, title) => eyebrow === 'practicas' && title.includes('practicas'),
+    text: 'Explora las prácticas disponibles en tu ámbito y abre una para continuar. La organización de paralelos se gestiona por su recorrido académico independiente.',
   },
   {
     match: (eyebrow, title) => title.includes('paralelos y practicas'),

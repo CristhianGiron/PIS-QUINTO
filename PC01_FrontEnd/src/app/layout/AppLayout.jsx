@@ -79,10 +79,10 @@ function navAccentStyle(itemId, isDark) {
 }
 
 const NAV_SECTIONS = [
-  { title: 'Mi espacio', ids: ['dashboard', 'institution-work', 'practices', 'overview', 'notifications', 'profile'] },
-  { title: 'Gestión académica', ids: ['courses'] },
-  { title: 'Prácticas y seguimiento', ids: ['documents', 'didactic-plans', 'photos', 'forms', 'observation-forms', 'schedules', 'practice-archive'] },
-  { title: 'Estructura académica', ids: ['institutions', 'universities'] },
+  { title: 'Mi espacio', ids: ['dashboard', 'notifications', 'profile'] },
+  { title: 'Prácticas', ids: ['practices', 'institution-work', 'courses', 'practice-archive'] },
+  { title: 'Seguimiento', ids: ['overview', 'reports', 'documents', 'didactic-plans', 'photos', 'forms', 'observation-forms', 'schedules'] },
+  { title: 'Organización', ids: ['institutions', 'universities'] },
   { title: 'Administración', ids: ['reports', 'accounts', 'locations'] },
 ];
 

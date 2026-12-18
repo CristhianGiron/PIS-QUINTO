@@ -11,8 +11,8 @@
  */
 
 // Context removes repetition, never server authorization or required payload data.
-const practiceIdentity = new Set(['courseName', 'course', 'student', 'studentName', 'studentFullName', 'studentUsername', 'studentIdentification']);
-const ownIdentity = new Set(['student', 'studentName', 'studentFullName', 'studentUsername', 'studentIdentification']);
+const practiceIdentity = new Set(['courseName', 'course', 'student', 'studentName', 'studentFullName', 'studentIdentity', 'studentUsername', 'studentIdentification']);
+const ownIdentity = new Set(['student', 'studentName', 'studentFullName', 'studentIdentity', 'studentUsername', 'studentIdentification']);
 const auditDates = new Set(['createdAt', 'updatedAt', 'enrolledAt', 'archivedAt']);
 
 export function relevantTableColumns(columns, { practice = null, ownRecords = false, contextColumns = [] } = {}) {

@@ -31,19 +31,19 @@ export function workflowCopy(page, roles = [], module) {
     photos: student ? 'Añade fotografías de tu práctica activa y consulta tus evidencias registradas.' : `Consulta las evidencias ${scope}. Busca por estudiante, paralelo o descripción para localizar una fotografía.`,
     forms: student ? 'Prepara entrevistas, envíalas al destinatario de tu práctica y consulta sus respuestas e interpretaciones.' : institutional || has(roles, 'DIRECTORA_INSTITUCION') ? 'Consulta las entrevistas que tienes asignadas y responde las que estén pendientes.' : `Consulta las entrevistas y respuestas ${scope}.`,
     observations: student ? 'Crea y responde tus fichas de observación para registrar e interpretar lo observado en tu práctica.' : `Consulta las fichas de observación respondidas ${scope}.`,
-    plans: student ? 'Crea tu planificación, toma como referencia la de tu tutora institucional y atiende las recomendaciones recibidas.' : institutional ? 'Prepara planificaciones institucionales para tus estudiantes asignados y recomienda mejoras en sus planificaciones.' : `Consulta las planificaciones de estudiantes ${scope} y registra recomendaciones para su corrección.`,
+    plans: student ? 'Adjunta el PDF de tu planificación, consulta las recomendaciones y atiende las observaciones recibidas.' : institutional ? 'Consulta las planificaciones PDF de tus estudiantes asignados y registra recomendaciones para corregirlas.' : `Consulta las planificaciones PDF de estudiantes ${scope} y registra recomendaciones para su corrección.`,
     archive: admin ? 'Consulta el historial y archiva o recupera prácticas concluidas, individualmente o por cohorte.' : director ? 'Consulta las prácticas de tu carrera y concluye o reabre las que corresponda.' : student ? 'Consulta tus prácticas actuales e históricas y su estado.' : `Consulta las prácticas actuales e históricas ${scope}.`,
     schedules: institutional ? 'Organiza jornadas y registra la asistencia de tus estudiantes asignados.' : student ? 'Consulta tus jornadas, registros de asistencia y tiempo asistido.' : has(roles,'DIRECTORA_INSTITUCION') ? 'Consulta las jornadas y asistencias de estudiantes vinculados a tu institución educativa.' : `Consulta las jornadas y asistencias ${scope}.`,
-    courses: student ? 'Consulta las prácticas que te haya asignado el personal académico y trabaja en sus actividades.' : admin ? 'Administra paralelos, asignaciones e inscripciones del sistema.' : director ? 'Gestiona los paralelos e inscripciones de tu carrera y concluye o reabre sus prácticas.' : 'Organiza los grupos de tus paralelos asignados y asigna estudiantes a un tutor institucional.',
+    courses: student ? 'Consulta las prácticas que te haya asignado el personal académico y trabaja en sus actividades.' : admin ? 'Administra las asignaciones de estudiantes y tutores a cada práctica.' : director ? 'Administra las asignaciones de estudiantes y tutores a las prácticas de tu carrera.' : 'Organiza los grupos de trabajo dentro de tus prácticas asignadas.',
     universities: admin ? 'Administra universidades, facultades, carreras, ciclos y asignaturas desde la jerarquía completa.' : 'Accede directamente a los ciclos de tu carrera; desde allí consulta paralelos, estudiantes y asignaturas de tu ámbito.',
   };
   return copies[page] || `Consulta la información ${scope}.`;
 }
 
 export function navigationLabel(item, roles = []) {
-  const labels = roles.includes('ROLE_ADMIN') ? { universities: 'Estructura académica', documents: 'Consulta de documentos' }
-    : roles.includes('ROLE_DIRECTOR_PRACTICAS') ? { universities: 'Mi estructura académica', courses: 'Paralelos de mi carrera', reports: 'Coordinación de mi carrera' }
-    : roles.includes('ROLE_TUTOR_PRACTICAS') ? { courses: 'Mis paralelos y grupos', documents: 'Revisión de documentos' }
+  const labels = roles.includes('ROLE_ADMIN') ? { universities: 'Estructura académica', documents: 'Consulta de documentos', reports: 'Seguimiento general' }
+    : roles.includes('ROLE_DIRECTOR_PRACTICAS') ? { universities: 'Estructura de mi carrera', courses: 'Asignaciones y grupos', reports: 'Coordinación de mi carrera' }
+    : roles.includes('ROLE_TUTOR_PRACTICAS') ? { courses: 'Mis asignaciones', documents: 'Revisión de documentos' }
     : roles.includes('ROLE_TUTOR_INSTITUCIONAL') ? { forms: 'Entrevistas asignadas', documents: 'Informes asignados', schedules: 'Jornadas y asistencias' }
     : roles.includes('ROLE_DIRECTORA_INSTITUCION') ? { forms: 'Entrevistas asignadas', schedules: 'Jornadas de mi institución' }
     : { photos: 'Mis evidencias', forms: 'Mis entrevistas', 'observation-forms': 'Mis fichas de observación', courses: 'Inscripciones', documents: 'Mis documentos', schedules: 'Mis jornadas', 'practice-archive': 'Historial de prácticas' };

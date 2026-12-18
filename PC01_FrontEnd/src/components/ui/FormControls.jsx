@@ -19,7 +19,7 @@ const labelClass =
   'mb-2 block text-sm font-medium text-heading';
 
 export const fieldClass =
-  'sgp-form-control min-h-11 w-full rounded-lg border border-field-border bg-field px-3.5 py-2.5 text-sm text-heading outline-none transition-[background-color,border-color,box-shadow] placeholder:text-muted hover:border-line-strong focus:border-primary-strong focus:ring-4 focus:ring-focus-soft disabled:cursor-not-allowed disabled:bg-panel-soft disabled:text-muted dark:border-line dark:bg-page dark:text-heading dark:placeholder:text-muted dark:hover:border-line-strong dark:focus:border-info dark:focus:ring-focus-soft';
+  'sgp-form-control min-h-11 w-full rounded-[var(--sgp-radius-control)] border border-field-border bg-field px-3.5 py-2.5 text-sm text-heading outline-none transition-[background-color,border-color,box-shadow] placeholder:text-muted hover:border-line-strong focus:border-primary-strong focus:ring-4 focus:ring-focus-soft disabled:cursor-not-allowed disabled:bg-panel-soft disabled:text-muted dark:border-line dark:bg-page dark:text-heading dark:placeholder:text-muted dark:hover:border-line-strong dark:focus:border-info dark:focus:ring-focus-soft';
 
 function cx(...classes) {
   return classes.filter(Boolean).join(' ');

@@ -603,7 +603,7 @@ function RoleTasksPanel({ tasks, roles }) {
   return (
     <SectionCard
       description={roles.includes('ROLE_ADMIN') ? 'Consulta los envíos que todavía esperan revisión.' : roles.includes('ROLE_DIRECTORA_INSTITUCION') ? 'Consulta las entrevistas pendientes de tu respuesta.' : 'Abre tus registros asignados para responder o revisar sus apartados.'}
-      title={roles.includes('ROLE_ADMIN') ? 'Seguimiento de envíos' : 'Pendientes asignados'}
+      title={roles.includes('ROLE_ADMIN') ? 'Pendientes de revisión' : 'Pendientes asignados'}
     >
       {roles.includes('ROLE_DIRECTORA_INSTITUCION') && <p className="mb-4 text-sm text-body">Responde tus entrevistas asignadas y consulta las jornadas de tu institución desde el menú.</p>}
       {importantTasks.length === 0 ? (

@@ -10,7 +10,8 @@
  * @nota          Implementa el componente ListFilters de la interfaz del SGP.
  */
 
-import { Field, Input, Select } from "../../../../components/ui/FormControls";
+import { Field, Input } from "../../../../components/ui/FormControls";
+import { SearchableSelect } from "../../../../components/ui/SearchableSelect";
 import { FilterPanel } from "../../../../components/ui/FilterPanel";
 import { countActiveSelectFilters, hasActiveFilters } from "./listFiltering";
 
@@ -30,17 +31,8 @@ function DocumentSelectFilter({ label, options, value, onChange }) {
   if (options.length < 2 && !value) return null;
   return (
     <Field label={label}>
-      <Select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="">Todos</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </Select>
+      <SearchableSelect options={options} value={value} onChange={onChange}
+        placeholder="Todos" emptyLabel="Todos" searchPlaceholder={`Buscar ${label.toLocaleLowerCase()}`} />
     </Field>
   );
 }

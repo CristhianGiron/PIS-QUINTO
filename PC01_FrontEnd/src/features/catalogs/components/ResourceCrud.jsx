@@ -46,7 +46,8 @@ import { ActionMenu } from '../../../components/ui/ActionMenu';
 import { useConfirm } from '../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../components/ui/DataTable';
 import { EntitySelect } from '../../../components/ui/EntitySelect';
-import { Field, Input, Select, Textarea } from '../../../components/ui/FormControls';
+import { SearchableSelect } from '../../../components/ui/SearchableSelect';
+import { Field, Input, Textarea } from '../../../components/ui/FormControls';
 import { Modal } from '../../../components/ui/Modal';
 import { SectionCard } from '../../../components/ui/SectionCard';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
@@ -313,6 +314,7 @@ export function ResourceCrud({ resource, createDisabled = false, createDisabledR
             enableFilters={canFilterRows}
             loading={loading}
             rows={rows}
+            onRowClick={resource.openRecord ? row => resource.openRecord(row) : undefined}
           />
         </div>
       </SectionCard>
@@ -408,14 +410,9 @@ function ResourceInput({ disabled = false, field, form, required = false, value,
 
   if (field.type === 'select') {
     return (
-      <Select {...common}>
-        <option value="">Seleccionar</option>
-        {field.options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </Select>
+      <SearchableSelect options={field.options.map(option => ({ value: option, label: option }))}
+        value={value ?? ''} onChange={next => setField(field.name, next)} placeholder="Seleccionar"
+        searchPlaceholder={`Buscar ${field.label.toLocaleLowerCase()}`} required={required} disabled={disabled} />
     );
   }
 
@@ -433,7 +430,7 @@ function ResourceInput({ disabled = false, field, form, required = false, value,
     );
   }
 
-  return <Input type={field.type || 'text'} {...common} />;
+  return <Input type={field.type || 'text'} step={field.step} {...common} />;
 }
 
 ResourceInput.fieldControl = true;

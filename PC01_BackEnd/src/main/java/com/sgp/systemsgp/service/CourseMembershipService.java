@@ -47,7 +47,10 @@ public class CourseMembershipService {
     public Page<CourseStudentResponse> candidates(String username,Long courseId,Pageable pageable){
         var course=managedCourse(username,courseId);var career=access.getCourseCareer(course);
         if(career==null)throw new BadRequestException("El paralelo debe tener una carrera definida");
-        return accounts.findRosterCandidates(career.getId(),pageable).map(a->response(a,true,null));
+        var cycle=access.getCourseAcademicCycle(course);
+        if(cycle==null)throw new BadRequestException("El paralelo debe tener un ciclo académico definido");
+        if(course.getAcademicPeriod()==null || !course.getAcademicPeriod().isActive())throw new BadRequestException("Este paralelo pertenece a un periodo anterior. Consulta su historial; las nuevas pertenencias se registran en el periodo vigente.");
+        return accounts.findRosterCandidates(career.getId(),course.getAcademicPeriod().getId(),pageable).map(a->response(a,true,null));
     }
     @Transactional
     public CourseStudentResponse assign(String username,Long courseId,Long studentId){
@@ -57,25 +60,33 @@ public class CourseMembershipService {
             throw new BadRequestException("Selecciona una cuenta de estudiante habilitada");
         var cycle=access.getCourseAcademicCycle(course);
         if(cycle==null)throw new BadRequestException("El paralelo debe tener un ciclo académico definido");
-        boolean conflict=memberships.findByStudent_IdAndActiveTrue(studentId).stream().anyMatch(m ->
-            !Objects.equals(m.getCourse().getId(),courseId) && Objects.equals(cycle.getId(),access.getCourseAcademicCycle(m.getCourse())==null?null:access.getCourseAcademicCycle(m.getCourse()).getId()));
-        if(conflict)throw new BadRequestException("El estudiante ya pertenece a otro paralelo de este ciclo. Retira primero su pertenencia anterior.");
+        if(course.getAcademicPeriod()==null || !course.getAcademicPeriod().isActive())throw new BadRequestException("Este paralelo pertenece a un periodo anterior. Para conservar el historial, asigna al estudiante desde un paralelo del periodo vigente.");
         var studentCareer=student.getAcademicCycle()!=null?student.getAcademicCycle().getCareer():student.getCareer();
         var courseCareer=access.getCourseCareer(course);
         if(studentCareer==null||courseCareer==null||!Objects.equals(studentCareer.getId(),courseCareer.getId()))
             throw new BadRequestException("El estudiante debe pertenecer a la carrera del paralelo");
         var actor=accounts.findByUsernameAndDeletedFalse(username).orElseThrow(()->new NotFoundException("Cuenta no encontrada"));
+        // Cada estudiante mantiene una sola pertenencia vigente. Las anteriores quedan como historial inactivo.
+        for (var previous : memberships.findByStudent_IdAndActiveTrue(studentId)) {
+            previous.setActive(false);
+            previous.setActiveCycle(null);
+            previous.setActivePeriod(null);
+            previous.setUpdatedAt(LocalDateTime.now());
+        }
+        memberships.flush();
+        student.setAcademicCycle(cycle);
         var membership=memberships.findByCourse_IdAndStudent_Id(courseId,studentId).orElseGet(()->CourseStudentMembership.builder().course(course).student(student).build());
-        membership.setActiveCycle(cycle);membership.setActive(true);membership.setAssignedBy(actor);membership.setAssignedAt(LocalDateTime.now());membership.setUpdatedAt(LocalDateTime.now());
+        membership.setActiveCycle(cycle);membership.setActivePeriod(course.getAcademicPeriod());membership.setActive(true);membership.setAssignedBy(actor);membership.setAssignedAt(LocalDateTime.now());membership.setUpdatedAt(LocalDateTime.now());
         memberships.save(membership);
         return response(student,true,membership.getAssignedAt());
     }
     @Transactional
     public void remove(String username,Long courseId,Long studentId){
-        managedCourse(username,courseId);
+        var course=managedCourse(username,courseId);
+        if(course.getAcademicPeriod()==null || !course.getAcademicPeriod().isActive())throw new BadRequestException("La pertenencia histórica es de solo lectura; conserva el registro y realiza los cambios en el periodo vigente.");
         var membership=memberships.findByCourse_IdAndStudent_Id(courseId,studentId).orElseThrow(()->new NotFoundException("Pertenencia no encontrada"));
         accounts.findForMembershipUpdate(studentId).orElseThrow(()->new NotFoundException("Estudiante no encontrado"));
-        membership.setActiveCycle(null);membership.setActive(false);membership.setUpdatedAt(LocalDateTime.now());memberships.save(membership);
+        membership.setActiveCycle(null);membership.setActivePeriod(null);membership.setActive(false);membership.setUpdatedAt(LocalDateTime.now());memberships.save(membership);
     }
     public void requireMembership(Account student,Course course){
         if(!access.hasRole(student,RoleName.ROLE_ESTUDIANTE)

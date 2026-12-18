@@ -14,18 +14,21 @@ package com.sgp.systemsgp.service;
 
 import com.sgp.systemsgp.model.Enrollment;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
-/** Resolve the practice period, retaining course dates for unmigrated legacy objects. */
+/** Practice-specific dates override the academic period; the period is the default for legacy offerings. */
 final class PracticePeriod {
     private PracticePeriod() {}
     static LocalDateTime start(Enrollment enrollment) {
         if (enrollment==null) return null;
-        return enrollment.getPractice()!=null ? enrollment.getPractice().getStartDate()
-                : enrollment.getCourse()==null ? null : enrollment.getCourse().getStartDate();
+        if (enrollment.getPractice()!=null && enrollment.getPractice().getStartDate()!=null) return enrollment.getPractice().getStartDate();
+        var period=enrollment.getCourse()==null?null:enrollment.getCourse().getAcademicPeriod();
+        return period==null || period.getStartDate()==null ? null : period.getStartDate().atStartOfDay();
     }
     static LocalDateTime end(Enrollment enrollment) {
         if (enrollment==null) return null;
-        return enrollment.getPractice()!=null ? enrollment.getPractice().getEndDate()
-                : enrollment.getCourse()==null ? null : enrollment.getCourse().getEndDate();
+        if (enrollment.getPractice()!=null && enrollment.getPractice().getEndDate()!=null) return enrollment.getPractice().getEndDate();
+        var period=enrollment.getCourse()==null?null:enrollment.getCourse().getAcademicPeriod();
+        return period==null || period.getEndDate()==null ? null : period.getEndDate().atTime(LocalTime.MAX);
     }
 }

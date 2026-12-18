@@ -33,6 +33,7 @@ import { ActionMenu } from "../../../components/ui/ActionMenu";
 import { useConfirm } from "../../../components/ui/ConfirmDialog";
 import { DataTable } from "../../../components/ui/DataTable";
 import { EntitySelect } from "../../../components/ui/EntitySelect";
+import { SearchableSelect } from "../../../components/ui/SearchableSelect";
 import { FilterPanel } from "../../../components/ui/FilterPanel";
 import { Field, FileInput, Input, Select, Textarea } from "../../../components/ui/FormControls";
 import { Modal } from "../../../components/ui/Modal";
@@ -335,7 +336,6 @@ export function InstitutionsPage({ scope = "practice", embedded = false, onOpen 
   }
 
   const columns = [
-    { key: "id", header: "ID" },
     { key: "code", header: "Código" },
     { key: "name", header: "Nombre", render: row => <div className="flex items-center gap-3"><EntityImage path={row.logoImageUrl} logo className="h-12 w-12 shrink-0 rounded-lg border border-line bg-panel p-1" /><span>{row.name}</span></div> },
     ...(!isUniversityScope ? [{ key: "type", header: "Tipo" }] : []),
@@ -552,40 +552,14 @@ export function InstitutionsPage({ scope = "practice", embedded = false, onOpen 
                 </Select>
               </Field>
               <Field label="Provincia">
-                <Select
-                  value={filters.province}
-                  onChange={(event) =>
-                    setFilters((current) => ({
-                      ...current,
-                      province: event.target.value,
-                    }))
-                  }
-                >
-                  <option value="">Todas</option>
-                  {filterOptions.provinces.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
+                <SearchableSelect options={filterOptions.provinces} value={filters.province}
+                  onChange={value => setFilters(current => ({ ...current, province: value }))}
+                  placeholder="Todas" emptyLabel="Todas" searchPlaceholder="Buscar provincia" />
               </Field>
               <Field label="Cantón">
-                <Select
-                  value={filters.canton}
-                  onChange={(event) =>
-                    setFilters((current) => ({
-                      ...current,
-                      canton: event.target.value,
-                    }))
-                  }
-                >
-                  <option value="">Todos</option>
-                  {filterOptions.cantons.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
+                <SearchableSelect options={filterOptions.cantons} value={filters.canton}
+                  onChange={value => setFilters(current => ({ ...current, canton: value }))}
+                  placeholder="Todos" emptyLabel="Todos" searchPlaceholder="Buscar cantón" />
               </Field>
               {!isUniversityScope && (
                 <Field label="Regimen">
@@ -630,7 +604,7 @@ export function InstitutionsPage({ scope = "practice", embedded = false, onOpen 
           </FilterPanel>
 
           <SectionCard title={pageCopy.listLabel}>
-            <DataTable columns={columns} loading={loading} rows={filteredRows} />
+            <DataTable columns={columns} loading={loading} rows={filteredRows} onRowClick={onOpen ? row => onOpen(row) : canManage ? edit : undefined} />
           </SectionCard>
         </>
 

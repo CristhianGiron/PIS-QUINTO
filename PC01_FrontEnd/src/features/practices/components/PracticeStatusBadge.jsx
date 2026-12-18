@@ -21,7 +21,7 @@ export function PracticeStatusBadge({ practice }) {
     COMPLETED: 'Finalizada',
     SUSPENDED: 'Pausada',
     WITHDRAWN: 'Retirada',
-    ARCHIVED: 'Archivada',
+    ARCHIVED: 'Aprobada · en historial',
   };
   return <StatusBadge status={status} label={labels[status]}
     title={status === 'APPROVED' && practice.courseActive !== false

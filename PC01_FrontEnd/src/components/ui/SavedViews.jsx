@@ -13,7 +13,8 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../features/auth/context/AuthContext';
 import { usePracticeWorkspace } from '../../features/practices/context/PracticeWorkspaceContext';
-import { Input, Select, Field } from './FormControls';
+import { Input, Field } from './FormControls';
+import { SearchableSelect } from './SearchableSelect';
 import { SecondaryButton } from './ActionBar';
 
 export function SavedViews({ scope, value, onRestore }) {
@@ -34,7 +35,7 @@ export function SavedViews({ scope, value, onRestore }) {
  return <fieldset className="space-y-3 rounded-xl border border-line p-4"><legend className="px-1 text-sm font-semibold text-heading">Mis vistas de filtros</legend>
   <p className="text-xs text-body">Se guardan en este navegador para tu cuenta y esta sección.</p>
   <div className="flex flex-wrap items-end gap-2"><Field label="Nombre de la vista"><Input maxLength={60} placeholder="Por ejemplo: pendientes de revisión" value={name} onChange={event => setName(event.target.value)} /></Field><SecondaryButton disabled={!name.trim() || (views.length>=15 && !views.some(view => view.name===name.trim()))} onClick={() => { const label=name.trim();if (persist([...views.filter(view => view.name!==label),{name:label,value}])) {setSelected(label);setName('');} }}>Guardar vista</SecondaryButton></div>
-  {views.length>0 && <div className="flex flex-wrap items-end gap-2"><Field label="Vistas guardadas"><Select value={selected} onChange={event => setSelected(event.target.value)}><option value="">Selecciona una vista</option>{views.map(view => <option key={view.name} value={view.name}>{view.name}</option>)}</Select></Field><SecondaryButton disabled={!selected} onClick={() => { const view=views.find(view => view.name===selected);if(view) onRestore(view.value); }}>Cargar vista</SecondaryButton><SecondaryButton disabled={!selected} onClick={() => { if(persist(views.filter(view => view.name!==selected))) setSelected(''); }}>Eliminar vista</SecondaryButton></div>}
+  {views.length>0 && <div className="flex flex-wrap items-end gap-2"><Field label="Vistas guardadas"><SearchableSelect options={views.map(view=>({value:view.name,label:view.name}))} value={selected} onChange={setSelected} placeholder="Selecciona una vista" searchPlaceholder="Buscar vista" /></Field><SecondaryButton disabled={!selected} onClick={() => { const view=views.find(view => view.name===selected);if(view) onRestore(view.value); }}>Cargar vista</SecondaryButton><SecondaryButton disabled={!selected} onClick={() => { if(persist(views.filter(view => view.name!==selected))) setSelected(''); }}>Eliminar vista</SecondaryButton></div>}
   {error && <p role="alert" className="text-sm text-danger">{error}</p>}
  </fieldset>;
 }

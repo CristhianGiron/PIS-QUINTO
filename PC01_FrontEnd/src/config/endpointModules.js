@@ -12,10 +12,9 @@
 
 const STUDENT_ROLES = ['ROLE_ESTUDIANTE'];
 const PRACTICE_TUTOR_ROLES = ['ROLE_TUTOR_PRACTICAS'];
-const PRACTICE_REVIEW_ROLES = ['ROLE_TUTOR_PRACTICAS', 'ROLE_DIRECTOR_PRACTICAS'];
+const PRACTICE_REVIEW_ROLES = ['ROLE_TUTOR_PRACTICAS'];
 const INSTITUTIONAL_TUTOR_ROLES = ['ROLE_TUTOR_INSTITUCIONAL'];
 const INSTITUTION_DIRECTOR_ROLES = ['ROLE_DIRECTORA_INSTITUCION'];
-const PRACTICE_MANAGEMENT_ROLES = ['ROLE_DIRECTOR_PRACTICAS', 'ROLE_ADMIN'];
 const DOCUMENT_PREFILL_READONLY_FIELDS = [
   'courseName',
   'studentUsername', // agregado para que el nombre de usuario del estudiante también se muestre como dato consultable
@@ -56,7 +55,6 @@ export const DOCUMENT_MODULES = [
     listRoles: STUDENT_ROLES,
     altLists: [
       { label: 'Por revisar', path: '/api/activity-plans/review/summary', roles: PRACTICE_TUTOR_ROLES },
-      { label: 'Enviados', path: '/api/activity-plans/submitted/summary', roles: PRACTICE_MANAGEMENT_ROLES },
     ],
     createPath: '/api/activity-plans',
     createRoles: STUDENT_ROLES,
@@ -96,7 +94,6 @@ export const DOCUMENT_MODULES = [
     listRoles: STUDENT_ROLES,
     altLists: [
       { label: 'Por revisar', path: '/api/practice-reports/review/summary', roles: PRACTICE_TUTOR_ROLES },
-      { label: 'Enviados', path: '/api/practice-reports/submitted/summary', roles: PRACTICE_MANAGEMENT_ROLES },
     ],
     createPath: '/api/practice-reports',
     createRoles: STUDENT_ROLES,
@@ -143,8 +140,8 @@ export const DOCUMENT_MODULES = [
     listRoles: STUDENT_ROLES,
     altLists: [
       { label: 'Revisión del tutor', path: '/api/final-reports/practice-review/summary', roles: PRACTICE_TUTOR_ROLES },
-      { label: 'Revisión institucional', path: '/api/final-reports/institutional-review/summary', roles: INSTITUTIONAL_TUTOR_ROLES },
-      { label: 'Enviados', path: '/api/final-reports/submitted/summary', roles: PRACTICE_MANAGEMENT_ROLES },
+      { label: 'Observaciones institucionales', path: '/api/final-reports/institutional-review/summary', roles: INSTITUTIONAL_TUTOR_ROLES },
+      { label: 'Cierres por revisar', path: '/api/final-reports/submitted/summary', roles: ['ROLE_DIRECTOR_PRACTICAS'] },
     ],
     createPath: '/api/final-reports',
     createRoles: STUDENT_ROLES,
@@ -163,15 +160,14 @@ export const DOCUMENT_MODULES = [
     reviewPath: (id, roles = []) => roles.includes('ROLE_DIRECTOR_PRACTICAS')
       ? `/api/final-reports/${id}/director-review`
       : `/api/final-reports/${id}/practice-review`,
-    reviewRoles: PRACTICE_REVIEW_ROLES,
+    reviewRoles: [...PRACTICE_REVIEW_ROLES, 'ROLE_DIRECTOR_PRACTICAS'],
     extraActions: [
       {
-        label: 'Revisión institucional',
+        label: 'Aportar observaciones institucionales',
         roles: INSTITUTIONAL_TUTOR_ROLES,
         needsId: true,
         body: true,
         sample: {
-          approved: null,
           generalInfoFeedback: null,
           antecedentsFeedback: null,
           objectiveFeedback: null,
@@ -337,7 +333,6 @@ export const DOCUMENT_MODULES = [
     listRoles: STUDENT_ROLES,
     altLists: [
       { label: 'Por revisar', path: '/api/completed-activity-records/review/summary', roles: PRACTICE_TUTOR_ROLES },
-      { label: 'Enviados', path: '/api/completed-activity-records/submitted/summary', roles: PRACTICE_MANAGEMENT_ROLES },
     ],
     createPath: '/api/completed-activity-records',
     createRoles: STUDENT_ROLES,

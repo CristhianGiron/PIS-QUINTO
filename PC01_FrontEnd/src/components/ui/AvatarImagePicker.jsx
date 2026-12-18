@@ -1,13 +1,17 @@
-import { useEffect, useId, useState } from 'react';
-import { ImagePlus, RotateCcw } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { ImagePlus, MousePointer2, Move, RotateCcw } from 'lucide-react';
 import { SecondaryButton } from './ActionBar';
+import './AvatarImagePicker.css';
 
 export function AvatarImagePicker({ file, onChange }) {
   const id = useId();
   const [source, setSource] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [dimensions, setDimensions] = useState(null);
   const [position, setPosition] = useState({ x: 50, y: 50, zoom: 1 });
   const [error, setError] = useState('');
+  const [showDragHint, setShowDragHint] = useState(true);
+  const dragStart = useRef(null);
   useEffect(() => {
     if (!selectedFile) { setSource(null); return undefined; }
     const url = URL.createObjectURL(selectedFile); setSource(url); return () => URL.revokeObjectURL(url);
@@ -18,7 +22,46 @@ export function AvatarImagePicker({ file, onChange }) {
     if (!['image/jpeg','image/png','image/webp'].includes(next.type) || next.size > 5 * 1024 * 1024) {
       setError('Elige una imagen JPG, PNG o WebP de hasta 5 MB.'); event.target.value = ''; onChange(null); return;
     }
-    setError(''); setPosition({x:50,y:50,zoom:1}); setSelectedFile(next); onChange(null);
+    setError(''); setPosition({x:50,y:50,zoom:1}); setDimensions(null); setShowDragHint(true); setSelectedFile(next); onChange(null);
+  }
+  function startDrag(event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
+    setShowDragHint(false);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragStart.current = { pointerId:event.pointerId, x:event.clientX, y:event.clientY, position, dimensions, size:{width:event.currentTarget.clientWidth,height:event.currentTarget.clientHeight} };
+  }
+  function moveCrop(event) {
+    const start = dragStart.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    const {width,height} = start.size;
+    if (!dimensions || !width || !height) return;
+    const scale = Math.max(width/dimensions.width,height/dimensions.height);
+    const dx = event.clientX-start.x, dy = event.clientY-start.y;
+    const zoom = start.position.zoom;
+    const overflowX = Math.max(0,dimensions.width*scale*zoom-width);
+    const overflowY = Math.max(0,dimensions.height*scale*zoom-height);
+    const clamp = value => Math.max(0, Math.min(100, value));
+    setPosition(current => ({
+      ...current,
+      zoom,
+      x:overflowX ? clamp(start.position.x - (dx/overflowX)*100) : start.position.x,
+      y:overflowY ? clamp(start.position.y - (dy/overflowY)*100) : start.position.y,
+    }));
+  }
+  function stopDrag(event) {
+    if (dragStart.current?.pointerId !== event.pointerId) return;
+    dragStart.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  }
+  function nudgeCrop(event) {
+    const step = event.shiftKey ? 5 : 2;
+    const directions = { ArrowLeft:[-step,0], ArrowRight:[step,0], ArrowUp:[0,-step], ArrowDown:[0,step] };
+    const direction = directions[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    setShowDragHint(false);
+    setPosition(current => ({ ...current, x:Math.max(0,Math.min(100,current.x+direction[0])), y:Math.max(0,Math.min(100,current.y+direction[1])) }));
   }
   async function applyCrop() {
     if (!selectedFile) return;
@@ -41,13 +84,30 @@ export function AvatarImagePicker({ file, onChange }) {
       <input id={id} className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" onChange={choose}/>
     </label>
     {source && <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-      <div className="h-36 w-36 flex-none overflow-hidden rounded-full border-4 border-panel shadow-card ring-2 ring-primary/30">
-        <img src={source} alt="Vista previa circular de la foto" className="h-full w-full object-cover" style={{objectPosition:`${position.x}% ${position.y}%`,transform:`scale(${position.zoom})`}} />
+      <div className="flex flex-none flex-col items-center gap-2">
+        <div
+          className="relative h-36 w-36 touch-none select-none overflow-hidden rounded-full border-4 border-panel shadow-card ring-2 ring-primary/30 cursor-grab active:cursor-grabbing"
+          onPointerDown={startDrag}
+          onPointerMove={moveCrop}
+          onPointerUp={stopDrag}
+          onPointerCancel={stopDrag}
+          onKeyDown={nudgeCrop}
+          role="group"
+          tabIndex={0}
+          aria-label="Encuadre de la foto. Arrastra para moverla; también puedes usar las flechas del teclado."
+        >
+          <img src={source} alt="Vista previa circular de la foto" onLoad={event=>setDimensions({width:event.currentTarget.naturalWidth,height:event.currentTarget.naturalHeight})} draggable="false" className="pointer-events-none absolute max-w-none" style={dimensions?(()=>{const size=136,scale=Math.max(size/dimensions.width,size/dimensions.height),width=dimensions.width*scale*position.zoom,height=dimensions.height*scale*position.zoom;return {width:`${width}px`,height:`${height}px`,left:`-${Math.max(0,width-size)*position.x/100}px`,top:`-${Math.max(0,height-size)*position.y/100}px`};})():{width:'100%',height:'100%'}} />
+          {showDragHint && <span className="sgp-avatar-crop-hint" aria-hidden="true">
+            <MousePointer2 className="sgp-avatar-crop-pointer sgp-avatar-crop-pointer-trail" size={21} />
+            <MousePointer2 className="sgp-avatar-crop-pointer sgp-avatar-crop-pointer-ghost" size={21} />
+            <MousePointer2 className="sgp-avatar-crop-pointer" size={21} />
+          </span>}
+        </div>
+        <span className="inline-flex items-center gap-1 text-xs text-muted"><Move size={14} aria-hidden="true" />Arrastra para encuadrar</span>
       </div>
       <div className="min-w-0 flex-1 space-y-3">
-        <label className="block text-sm text-body">Ajuste horizontal<input aria-label="Ajuste horizontal del recorte" type="range" min="0" max="100" value={position.x} onChange={e=>setPosition(p=>({...p,x:Number(e.target.value)}))} className="mt-1 w-full"/></label>
-        <label className="block text-sm text-body">Ajuste vertical<input aria-label="Ajuste vertical del recorte" type="range" min="0" max="100" value={position.y} onChange={e=>setPosition(p=>({...p,y:Number(e.target.value)}))} className="mt-1 w-full"/></label>
-        <label className="block text-sm text-body">Acercamiento<input aria-label="Acercamiento del recorte" type="range" min="1" max="3" step="0.05" value={position.zoom} onChange={e=>setPosition(p=>({...p,zoom:Number(e.target.value)}))} className="mt-1 w-full"/></label>
+        <label className="block text-sm text-body">Acercamiento <span className="text-muted">{position.zoom.toFixed(1)}×</span><input aria-label="Acercamiento del recorte" type="range" min="1" max="3" step="0.05" value={position.zoom} onChange={e=>setPosition(p=>({...p,zoom:Number(e.target.value)}))} className="mt-1 w-full"/></label>
+        <p className="text-xs text-muted">El zoom solo cambia con este deslizador; luego puedes arrastrar la imagen para encuadrarla.</p>
         <div className="flex flex-wrap items-center gap-2"><SecondaryButton type="button" icon={RotateCcw} onClick={()=>setPosition({x:50,y:50,zoom:1})}>Restablecer</SecondaryButton><span className="text-xs text-muted">{selectedFile?.name} · recorte cuadrado</span></div>
         <button type="button" onClick={applyCrop} className="min-h-10 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Aplicar recorte</button>
       </div>

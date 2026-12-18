@@ -36,6 +36,7 @@ export function LoginPage() {
     setError('');
     try {
       await login(form);
+      setHashRoute('dashboard');
     } catch (requestError) {
       setError(requestError?.message || 'No se pudo iniciar sesión. Revisa tu usuario y contraseña.');
     } finally {

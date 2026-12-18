@@ -25,7 +25,7 @@ final class NormalizationFixtures {
                 .setParameter("course", course).setMaxResults(1).getResultList();
         if (!existing.isEmpty()) return existing.get(0);
         var offering=PracticeOffering.builder().course(course).name("Práctica de prueba")
-                .capacity(course.getCapacity() == null ? 20 : course.getCapacity()).startDate(course.getStartDate()).endDate(course.getEndDate()).enrollmentOpen(true).createdAt(LocalDateTime.now()).build();
+                .capacity(course.getCapacity() == null ? 20 : course.getCapacity()).enrollmentOpen(true).createdAt(LocalDateTime.now()).build();
         em.persist(offering);
         return offering;
     }

@@ -13,6 +13,7 @@
 package com.sgp.systemsgp.dto.subject;
 
 import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -25,7 +26,7 @@ public class UpdateSubjectRequest {
     private String name;
 
     @Size(max = 30, message = "El código de la asignatura no puede superar 30 caracteres")
-    @Pattern(regexp = "^[A-Za-z0-9_-]+$", message = "El código de la asignatura solo puede contener letras, números, guion y guion bajo")
+    @Pattern(regexp = "^[A-Za-z0-9._-]+$", message = "El código de la asignatura solo puede contener letras, números, punto, guion y guion bajo")
     private String code;
 
     @Size(max = 800, message = "La descripción de la asignatura no puede superar 800 caracteres")
@@ -33,7 +34,8 @@ public class UpdateSubjectRequest {
 
     @PositiveOrZero(message = "Los créditos no pueden ser negativos")
     @Max(value = 30, message = "Los créditos no pueden superar 30")
-    private Integer credits;
+    @Digits(integer = 3, fraction = 2, message = "Los créditos admiten hasta dos decimales")
+    private BigDecimal credits;
 
     @PositiveOrZero(message = "Las horas no pueden ser negativas")
     @Max(value = 1000, message = "Las horas no pueden superar 1000")

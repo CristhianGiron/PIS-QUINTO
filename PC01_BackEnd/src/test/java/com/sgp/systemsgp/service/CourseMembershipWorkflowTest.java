@@ -180,7 +180,7 @@ class CourseMembershipWorkflowTest {
  }
  @Test void studentCanStartWorkingImmediatelyAndWeekDatesBelongToThePractice() throws Exception {
   var practice=offering(course,10);practice.setStartDate(LocalDateTime.of(2026,11,9,8,0));practice.setEndDate(LocalDateTime.of(2026,12,1,12,0));
-  course.setStartDate(LocalDateTime.of(2026,1,1,8,0));enrollment.setPractice(practice);em.flush();
+  enrollment.setPractice(practice);em.flush();
   mvc.perform(post("/api/activity-plans").with(user(student.getUsername()).roles("ESTUDIANTE")).contentType("application/json").content("{\"enrollmentId\":"+enrollment.getId()+",\"activityWeeks\":[{\"weekNumber\":1,\"activities\":\"Observación\"}]}"))
    .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("DRAFT")).andExpect(jsonPath("$.activityWeeks[0].startDate").value("2026-11-09"));
  }

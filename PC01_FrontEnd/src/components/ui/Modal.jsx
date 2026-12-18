@@ -76,7 +76,7 @@ export function Modal({
       >
         <div
           className={cx(
-            'sgp-dialog-panel flex max-h-[calc(100vh-2rem)] w-full flex-col overflow-hidden rounded-lg border border-line bg-panel text-ink shadow-soft dark:border-line dark:bg-surface dark:text-ink dark:shadow-soft sm:max-h-[calc(100vh-3rem)]',
+            'sgp-dialog-panel flex max-h-[calc(100vh-2rem)] w-full flex-col overflow-hidden rounded-[var(--sgp-radius-surface)] border border-line bg-panel text-ink shadow-soft dark:border-line dark:bg-surface dark:text-ink dark:shadow-soft sm:max-h-[calc(100vh-3rem)]',
             maxWidth,
             className,
           )}

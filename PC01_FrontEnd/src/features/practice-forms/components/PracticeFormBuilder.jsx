@@ -14,6 +14,7 @@ import { ActionBar, DangerButton, PrimaryButton, SecondaryButton } from "../../.
 import { ArrowDown, ArrowUp, Plus, Save, Send, Trash2 } from "lucide-react";
 import { CHOICE_TYPES, QUESTION_TYPES, choiceLabelClass, questionEditorCardClass, questionEditorHeaderClass } from "../model/formConfig";
 import { Field, Input, Select, Textarea } from "../../../components/ui/FormControls";
+import { SearchableSelect } from "../../../components/ui/SearchableSelect";
 import { InfoLine } from "./FormInfo";
 import { SectionCard } from "../../../components/ui/SectionCard";
 import { formatEnum } from "../../../utils/format";
@@ -198,10 +199,9 @@ export function PracticeFormBuilder({
       >
         <div className="grid gap-4 lg:grid-cols-2">
           {!workspace && enrollments.length > 1 && !editing && <Field label="Paralelo de práctica aprobado">
-            <Select value={draft.enrollmentId} required disabled={loading} onChange={event => updateDraft('enrollmentId', event.target.value)}>
-              <option value="">Selecciona la práctica que corresponde a este formulario</option>
-              {enrollments.map(enrollment => <option key={enrollment.id} value={enrollment.id}>{[enrollment.practiceName, enrollment.courseName, enrollment.educationalInstitutionName].filter(Boolean).join(' · ')}</option>)}
-            </Select>
+            <SearchableSelect options={enrollments.map(enrollment => ({ value: enrollment.id, label: [enrollment.practiceName, enrollment.courseName, enrollment.educationalInstitutionName].filter(Boolean).join(' · ') }))}
+              value={draft.enrollmentId} required disabled={loading} onChange={value => updateDraft('enrollmentId', value)}
+              placeholder="Selecciona la práctica que corresponde a este formulario" searchPlaceholder="Buscar práctica" />
           </Field>}
           {mode !== 'observations' && <Field label="Quién responderá">
             {targetOptions.filter(option => !option.disabled).length > 1 ? <Select disabled={!selectedEnrollment} required value={draft.targetRole} onChange={event => updateDraft('targetRole', event.target.value)}>

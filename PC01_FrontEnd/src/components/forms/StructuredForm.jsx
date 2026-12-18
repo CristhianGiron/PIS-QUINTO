@@ -16,7 +16,8 @@ import { formatValue, labelFromKey } from '../../utils/format';
 import { DangerButton, SecondaryButton } from '../ui/ActionBar';
 import { useConfirm } from '../ui/ConfirmDialog';
 import { EntitySelect } from '../ui/EntitySelect';
-import { Field, Input, Select, Textarea } from '../ui/FormControls';
+import { Field, Input, Textarea } from '../ui/FormControls';
+import { SearchableSelect } from '../ui/SearchableSelect';
 
 const ENUM_OPTIONS = {
   practiceType: ['OBSERVACION', 'ELABORACION', 'DOCENTE'],
@@ -528,17 +529,9 @@ function PrimitiveField({ name, fieldPath, customFields = {}, readOnly = false, 
   if (options) {
     return (
       <Field name={fieldPath || name} label={labelFromKey(name)}>
-        <Select
-          value={value || ''}
-          onChange={(event) => onChange(event.target.value)}
-        >
-          <option value="">Selecciona una opción</option>
-          {options.map((option) => (
-            <option key={option} value={option}>
-              {formatOptionLabel(option)}
-            </option>
-          ))}
-        </Select>
+        <SearchableSelect options={options.map(option => ({ value: option, label: formatOptionLabel(option) }))}
+          value={value || ''} onChange={onChange} placeholder="Selecciona una opción"
+          searchPlaceholder={`Buscar ${labelFromKey(name).toLocaleLowerCase()}`} searchThreshold={8} />
       </Field>
     );
   }
