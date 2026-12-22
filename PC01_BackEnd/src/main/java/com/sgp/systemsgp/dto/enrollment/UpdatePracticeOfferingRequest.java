@@ -11,5 +11,6 @@ public record UpdatePracticeOfferingRequest(
         @NotBlank @Size(max = 160) String name,
         @NotNull @Min(1) Integer capacity,
         LocalDateTime startDate,
-        LocalDateTime endDate) {
+        LocalDateTime endDate,
+        String color) {
 }

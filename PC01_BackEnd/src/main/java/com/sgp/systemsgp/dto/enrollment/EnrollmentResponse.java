@@ -47,6 +47,8 @@ public class EnrollmentResponse {
 
     private String practiceName;
 
+    private String practiceColor;
+
     private Long courseId;
 
     private String courseName;

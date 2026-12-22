@@ -18,6 +18,8 @@ export function newQuestion(type = 'OPEN_TEXT') {
     key: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     type,
     prompt: '',
+    observationSection: 'D',
+    answerLabel: '',
     required: true,
     scaleMin: 1,
     scaleMax: 5,
@@ -46,6 +48,8 @@ export function formToDraft(form, mode = 'interviews') {
         key: question.id || `${Date.now()}-${Math.random().toString(36).slice(2)}`,
         type: question.type || 'OPEN_TEXT',
         prompt: question.prompt || '',
+        observationSection: question.observationSection || (mode === 'observations' ? legacyObservationSection(question) : ''),
+        answerLabel: question.answerLabel || '',
         required: question.required !== false,
         scaleMin: question.scaleMin || 1,
         scaleMax: question.scaleMax || 5,
@@ -53,6 +57,15 @@ export function formToDraft(form, mode = 'interviews') {
       })
     ),
   };
+}
+
+function legacyObservationSection(question) {
+  const prefix = String(question.prompt || '').trim().match(/^([BCD])\d+/i);
+  if (prefix) return prefix[1].toUpperCase();
+  const order = Number(question.order);
+  if (order > 0 && order <= 2) return 'B';
+  if (order > 2 && order <= 6) return 'C';
+  return 'D';
 }
 
 export function normalizeQuestion(question) {
@@ -85,6 +98,9 @@ export function buildCreatePayload(draft, config = FORM_MODES.interviews) {
 
   const questions = draft.questions.map((question, index) => {
     const prompt = question.prompt.trim();
+    const observationLayout = config.singular === 'ficha de observación'
+      ? { observationSection: question.observationSection || 'D', answerLabel: question.answerLabel?.trim() || null }
+      : {};
 
     if (!prompt) {
       throw new Error(`La pregunta ${index + 1} no puede estar vacía.`);
@@ -104,6 +120,7 @@ export function buildCreatePayload(draft, config = FORM_MODES.interviews) {
       return {
         type: question.type,
         prompt,
+        ...observationLayout,
         required: question.required,
         options: options.map((label) => ({ label })),
       };
@@ -120,6 +137,7 @@ export function buildCreatePayload(draft, config = FORM_MODES.interviews) {
       return {
         type: question.type,
         prompt,
+        ...observationLayout,
         required: question.required,
         scaleMin,
         scaleMax,
@@ -129,6 +147,7 @@ export function buildCreatePayload(draft, config = FORM_MODES.interviews) {
     return {
       type: question.type,
       prompt,
+      ...observationLayout,
       required: question.required,
     };
   });
@@ -169,103 +188,6 @@ export function targetOptionsForEnrollment(enrollment) {
       disabled: !enrollment?.institutionDirector,
     },
   ];
-}
-
-export function responseDraftFromQuestions(questions) {
-  return Object.fromEntries(
-    (questions || [])
-      .filter((question) => question.answer)
-      .map((question) => {
-        const answer = question.answer || {};
-
-        if (question.type === 'OPEN_TEXT') {
-          return [question.id, { textAnswer: answer.textAnswer || '' }];
-        }
-
-        if (question.type === 'YES_NO') {
-          return [
-            question.id,
-            {
-              booleanAnswer:
-                answer.booleanAnswer === true ? 'true' : answer.booleanAnswer === false ? 'false' : '',
-            },
-          ];
-        }
-
-        if (question.type === 'SCALE' || question.type === 'NUMBER') {
-          return [question.id, { numberAnswer: answer.numberAnswer ?? '' }];
-        }
-
-        return [question.id, { selectedOptions: answer.selectedOptions || [] }];
-      })
-  );
-}
-
-export function buildResponsePayload(questions, responseDraft, draft = false) {
-  const answers = [];
-
-  questions.forEach((question) => {
-    const value = responseDraft[question.id] || {};
-
-    if (question.type === 'OPEN_TEXT') {
-      const textAnswer = (value.textAnswer || '').trim();
-      if (textAnswer) {
-        answers.push({ questionId: question.id, textAnswer });
-      } else if (!draft && question.required) {
-        throw new Error(`Responde la pregunta ${question.order}.`);
-      }
-      return;
-    }
-
-    if (question.type === 'YES_NO') {
-      if (value.booleanAnswer === 'true' || value.booleanAnswer === 'false') {
-        answers.push({ questionId: question.id, booleanAnswer: value.booleanAnswer === 'true' });
-      } else if (!draft && question.required) {
-        throw new Error(`Responde la pregunta ${question.order}.`);
-      }
-      return;
-    }
-
-    if (question.type === 'SCALE' || question.type === 'NUMBER') {
-      if (value.numberAnswer !== undefined && value.numberAnswer !== null && value.numberAnswer !== '') {
-        answers.push({ questionId: question.id, numberAnswer: Number(value.numberAnswer) });
-      } else if (!draft && question.required) {
-        throw new Error(`Responde la pregunta ${question.order}.`);
-      }
-      return;
-    }
-
-    const selectedOptions = value.selectedOptions || [];
-    if (selectedOptions.length) {
-      answers.push({ questionId: question.id, selectedOptions });
-    } else if (!draft && question.required) {
-      throw new Error(`Responde la pregunta ${question.order}.`);
-    }
-  });
-
-  if (!draft && !answers.length) {
-    throw new Error('Debes responder al menos una pregunta.');
-  }
-
-  return { answers };
-}
-
-export function formatAnswer(question) {
-  const answer = question.answer || {};
-
-  if (question.type === 'OPEN_TEXT') {
-    return answer.textAnswer || '-';
-  }
-
-  if (question.type === 'YES_NO') {
-    return answer.booleanAnswer ? 'Sí' : 'No';
-  }
-
-  if (question.type === 'SCALE' || question.type === 'NUMBER') {
-    return answer.numberAnswer ?? '-';
-  }
-
-  return (answer.selectedOptions || []).join(', ') || '-';
 }
 
 export function scaleValues(question) {

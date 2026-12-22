@@ -55,13 +55,21 @@ import { filterInactiveForNonAdmin } from '../../../utils/visibility';
 export function CoursesPage() {
   const { token, roles, profile } = useAuth();
   const confirm = useConfirm();
+  const [hashValue, setHashValue] = useState(() => window.location.hash);
+  const roleMode = getHashParams(hashValue).get('roleMode');
+  const hasBothPracticeRoles = roles.includes('ROLE_DIRECTOR_PRACTICAS') && roles.includes('ROLE_TUTOR_PRACTICAS') && !roles.includes('ROLE_ADMIN');
+  const workspaceRoles = useMemo(() => hasBothPracticeRoles && roleMode === 'tutor'
+    ? roles.filter(role => role !== 'ROLE_DIRECTOR_PRACTICAS')
+    : hasBothPracticeRoles && roleMode === 'director'
+      ? roles.filter(role => role !== 'ROLE_TUTOR_PRACTICAS')
+      : roles, [hasBothPracticeRoles, roleMode, roles]);
   const isAdmin = roles.includes('ROLE_ADMIN');
-  const canConclude = roles.includes('ROLE_DIRECTOR_PRACTICAS');
-  const canManage = isAdmin || roles.includes('ROLE_DIRECTOR_PRACTICAS');
-  const canPracticeTutor = roles.includes('ROLE_TUTOR_PRACTICAS');
-  const canManageGroups = isAdmin || canPracticeTutor;
+  const canConclude = workspaceRoles.includes('ROLE_DIRECTOR_PRACTICAS');
+  const canManage = isAdmin || workspaceRoles.includes('ROLE_DIRECTOR_PRACTICAS');
+  const canPracticeTutor = workspaceRoles.includes('ROLE_TUTOR_PRACTICAS');
+  const canManageGroups = canManage || canPracticeTutor;
   const canUseCourse = canManage || canPracticeTutor;
-  const isStudent = roles.includes('ROLE_ESTUDIANTE') && !canUseCourse;
+  const isStudent = workspaceRoles.includes('ROLE_ESTUDIANTE') && !canUseCourse;
   const [editCoverFile, setEditCoverFile] = useState(null);
   const [courses, setCourses] = useState([]);
   const [activePractice, setActivePractice] = useState(null);
@@ -96,7 +104,6 @@ export function CoursesPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [hashValue, setHashValue] = useState(() => window.location.hash);
   const initialPracticeId = getHashParams(hashValue).get('practiceId') || '';
   useEffect(() => { setActivePractice(null); }, [courseId, initialPracticeId]);
   const pendingEnrollmentsByCourse = useMemo(() => {
@@ -135,7 +142,7 @@ export function CoursesPage() {
 
       const loadedCourses = canManage
         ? unwrapPage(coursePayload)
-        : filterInactiveForNonAdmin(unwrapPage(coursePayload), roles);
+        : filterInactiveForNonAdmin(unwrapPage(coursePayload), workspaceRoles);
       setCourses(canPracticeTutor && !canManage ? filterPracticeTutorCourses(loadedCourses, profile?.username) : loadedCourses);
 
     } catch (requestError) {
@@ -143,7 +150,7 @@ export function CoursesPage() {
     } finally {
       setLoading(false);
     }
-  }, [token, roles, isAdmin, canManage, canPracticeTutor, canUseCourse, profile?.username]);
+  }, [token, workspaceRoles, isAdmin, canManage, canPracticeTutor, canUseCourse, profile?.username]);
 
   useEffect(() => {
     loadData();
@@ -162,6 +169,10 @@ export function CoursesPage() {
     const params = getHashParams(hashValue);
     const targetCourseId = params.get('courseId');
     const targetView = params.get('view') === 'enrollments' ? 'enrollments' : 'manage';
+    const requestedSection = params.get('section');
+    const targetSection = ['enrollments', 'groups', 'settings'].includes(requestedSection)
+      ? requestedSection
+      : 'enrollments';
 
     if (!targetCourseId) {
       return;
@@ -170,7 +181,7 @@ export function CoursesPage() {
     const course = courses.find((item) => String(item.id) === String(targetCourseId));
     setCourseId(targetCourseId);
     setCourseProfileForm(profileFromCourse(course));
-    setManagementSection('enrollments');
+    setManagementSection(targetSection);
 
     if (isStudent) {
       setActiveView(targetView === 'enrollments' ? 'enrollments' : 'courses');
@@ -381,16 +392,6 @@ export function CoursesPage() {
             <span className={`font-semibold ${pending > 0 ? 'text-warning-strong dark:text-warning-strong' : 'text-body'}`}>
               {pending}
             </span>
-            {canUseCourse && pending > 0 && (
-              <PrimaryButton
-                size="sm"
-                icon={CheckCircle2}
-                onClick={() => viewCourseAndEnrollments(row.id)}
-                type="button"
-              >
-                Ver
-              </PrimaryButton>
-            )}
           </div>
         );
       },
@@ -411,6 +412,8 @@ export function CoursesPage() {
             icon: Eye,
             onClick: () => viewCourseAndEnrollments(row.id),
           });
+          const pending = pendingEnrollmentsByCourse.get(String(row.id)) || 0;
+          if (pending > 0) actions.push({ key: 'pending-enrollments', label: `Revisar ${pending} inscripción(es) pendiente(s)`, icon: CheckCircle2, onClick: () => viewCourseAndEnrollments(row.id) });
         }
 
         if (canManage) {
@@ -613,8 +616,8 @@ export function CoursesPage() {
         apiRequest(`/api/courses/${targetId}/groups`, { token }),
       ]);
 
-      const loadedGroups = filterInactiveForNonAdmin(unwrapPage(groupPayload), roles);
-      const loadedEnrollments = filterInactiveForNonAdmin(unwrapPage(enrollmentPayload), roles);
+      const loadedGroups = filterInactiveForNonAdmin(unwrapPage(groupPayload), workspaceRoles);
+      const loadedEnrollments = filterInactiveForNonAdmin(unwrapPage(enrollmentPayload), workspaceRoles);
       setEnrollments(loadedEnrollments);
       setGroups(loadedGroups);
       setGroupId((current) =>
@@ -654,6 +657,11 @@ export function CoursesPage() {
   }
 
   const selectedCourse = courses.find((item) => String(item.id) === String(courseId));
+  const conflictingTutorCourse = error
+    ? courses.find((item) => String(item.id) !== String(courseId)
+      && item.active !== false
+      && error.includes(`«${item.name}»`))
+    : null;
   const selectedGroup = groups.find((group) => String(group.id) === String(groupId));
   const selectedCourseIsActive = selectedCourse?.active !== false;
   const selectedCourseIsLocked = selectedCourse?.locked === true;
@@ -689,8 +697,8 @@ export function CoursesPage() {
         title={activePractice?.name || (initialPracticeId ? 'Práctica' : inCourseWorkspace ? selectedCourse?.name || 'Gestión del paralelo' : isStudent ? 'Mis prácticas' : 'Asignaciones y grupos')}
         contentTitle={inCourseWorkspace}
         action={inCourseWorkspace ? initialPracticeId ? null : <SecondaryButton icon={ArrowLeft} onClick={() => { setActiveView('courses'); setCourseId(''); setError(''); setMessage(''); setHashRoute('courses'); }}>Volver a grupos</SecondaryButton> : null}
-        description={activePractice || initialPracticeId ? `Gestiona las personas inscritas en esta práctica. Paralelo: ${selectedCourse?.name || 'asignado'}.` : workflowCopy('courses', roles)}
-        helpText={workflowCopy('courses', roles)}
+        description={activePractice || initialPracticeId ? `Gestiona las personas inscritas en esta práctica. Paralelo: ${selectedCourse?.name || 'asignado'}.` : workflowCopy('courses', workspaceRoles)}
+        helpText={workflowCopy('courses', workspaceRoles)}
       />
 
       {error && <Alert tone="error">{error}</Alert>}
@@ -799,12 +807,12 @@ export function CoursesPage() {
       )}
 
       {((activeView === 'manage' && canUseCourse && managementSection === 'enrollments') || activeView === 'enrollments') && initialPracticeId &&
-        <PracticeOfferingsPanel key={`practice-${courseId}-${initialPracticeId}`} courseId={courseId} initialPracticeId={initialPracticeId} onPracticeSelected={setActivePractice} onAssigned={() => refreshCourseManagement(courseId)} />}
+        <PracticeOfferingsPanel key={`practice-${courseId}-${initialPracticeId}`} courseId={courseId} course={selectedCourse} initialPracticeId={initialPracticeId} onPracticeSelected={setActivePractice} onAssigned={() => refreshCourseManagement(courseId)} />}
       {((activeView === 'manage' && canUseCourse && managementSection === 'enrollments') || activeView === 'enrollments') && !initialPracticeId && <SectionCard title={selectedCourse ? `Inscritos · ${selectedCourse.name}` : 'Inscritos'}>
         <DataTable columns={enrollmentColumns} contextColumns={!isStudent && courseId && selectedCourse ? ['courseName'] : []} ownRecords={isStudent} enableFilters={!isStudent} loading={loading} rows={enrollments} emptyText="Todavía no hay estudiantes inscritos en este paralelo." detailsTitle="Ficha del estudiante" detailsDescription="Datos principales de contacto, pertenencia y práctica." renderDetails={row => <StudentDetails student={{ ...row, courseName: row.courseName || selectedCourse?.name, facultyName: row.facultyName || selectedCourse?.faculty, careerName: row.careerName || selectedCourse?.career, academicCycleName: row.academicCycleName || selectedCourse?.academicCycleName }} />} />
       </SectionCard>}
       {activeView === 'manage' && canUseCourse && managementSection === 'groups' && (
-        <SectionCard title="Grupos del paralelo" action={canManageGroups && <PrimaryButton icon={Plus} disabled={loading} onClick={() => openManagement('group')}>Crear grupo</PrimaryButton>}>
+        <SectionCard title="Grupos de la práctica" description="Todos realizan la misma práctica; cada grupo pequeño queda vinculado a su institución de acogida y tutor institucional." action={canManageGroups && <PrimaryButton icon={Plus} disabled={loading} onClick={() => openManagement('group')}>Crear grupo</PrimaryButton>}>
           <DataTable columns={[...groupColumns, ...(canManageGroups ? [{ key: 'actions', header: 'Acciones', render: row => <ActionMenu actions={[
             { key: 'tutor', label: 'Asignar tutor institucional', onClick: () => { setGroupId(String(row.id)); setGroupTutorId(''); openManagement('groupTutor'); } },
             { key: 'state', label: row.active ? 'Desactivar grupo' : 'Activar grupo', onClick: () => runCourseAction(`/api/courses/groups/${row.id}/${row.active ? 'disable' : 'enable'}`, 'PATCH', courseActionConfirmation({ title: row.active ? 'Desactivar grupo' : 'Activar grupo', details: row.name })) },
@@ -835,7 +843,16 @@ export function CoursesPage() {
         <ActionBar className="mt-4"><PrimaryButton disabled={!editCoverFile || loading} onClick={() => updateCover()}>Guardar portada</PrimaryButton>{selectedCourse?.coverImageUrl && <SecondaryButton disabled={loading} onClick={() => updateCover(true)}>Quitar portada</SecondaryButton>}</ActionBar>
       </Modal>
       <Modal open={managementModal === 'practiceTutor' && canManage} onClose={closeManagement} title="Asignar tutor de prácticas" maxWidth="max-w-xl">
-        {error && <Alert tone="error">{error}</Alert>}
+        {error && <Alert tone="error">
+          <div className="space-y-2">
+            <p>{error}</p>
+            {conflictingTutorCourse && <button
+              type="button"
+              className="mt-1 inline-flex min-h-0 items-center p-0 text-sm font-medium text-primary underline underline-offset-4 hover:text-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-soft"
+              onClick={() => setHashRoute(`courses?courseId=${conflictingTutorCourse.id}&view=manage&section=settings`)}
+            >Ir a desactivar el paralelo «{conflictingTutorCourse.name}»</button>}
+          </div>
+        </Alert>}
         <form className="space-y-4" onSubmit={async event => { event.preventDefault(); if (await runCourseAction(`/api/courses/${courseId}/practice-tutor/${accountId}`, 'PATCH', courseActionConfirmation({ title: 'Asignar tutor de prácticas', details: selectedCourse?.name }))) setManagementModal(''); }}>
           <Field label="Tutor de prácticas">
             <EntitySelect
@@ -927,7 +944,7 @@ export function CoursesPage() {
       </Modal>
 
       <Modal
-        description="Crea un grupo dentro del paralelo seleccionado y luego asígnale estudiantes desde inscripciones."
+        description="Crea un grupo para distribuir a los estudiantes de la práctica común. Después, asígnale un tutor institucional; su institución de acogida se obtiene de la cuenta del tutor."
         maxWidth="max-w-4xl"
         onClose={() => setManagementModal('')}
         open={managementModal === 'group' && canManageGroups}

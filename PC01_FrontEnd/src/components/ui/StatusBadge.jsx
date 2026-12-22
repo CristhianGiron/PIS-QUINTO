@@ -35,7 +35,7 @@ export function Badge({ tone = 'neutral', children, indicator = true, ...props }
 
 export function StatusBadge({ status, label, title }) {
   const value = typeof status === 'boolean' ? (status ? 'ACTIVE' : 'INACTIVE') : status;
-  const tone = ['APPROVED','ACTIVE','PRESENT','ANSWERED','COMPLETED'].includes(value) ? 'success'
+  const tone = ['APPROVED','ACTIVE','PRESENT','PDF_RECEIVED','COMPLETED'].includes(value) ? 'success'
     : ['PENDING','NEEDS_CORRECTION','SUSPENDED','LATE'].includes(value) ? 'warning'
     : ['SUBMITTED','SENT','JUSTIFIED'].includes(value) ? 'info'
     : ['LOCKED','REJECTED','ABSENT'].includes(value) ? 'danger' : 'neutral';

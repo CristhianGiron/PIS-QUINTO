@@ -14,6 +14,7 @@
 
 export const QUESTION_TYPES = [
   ['OPEN_TEXT', 'Respuesta abierta'],
+  ['SHORT_TEXT', 'Respuesta corta'],
   ['SINGLE_CHOICE', 'Opción única'],
   ['MULTIPLE_CHOICE', 'Selección múltiple'],
   ['YES_NO', 'Sí / No'],
@@ -31,7 +32,7 @@ export const FORM_MODES = {
   interviews: {
     eyebrow: 'Prácticas',
     title: 'Entrevistas',
-    description: 'Crea entrevistas para la institución receptora, registra respuestas y guarda la interpretación del estudiante.',
+    description: 'Crea entrevistas, envía el PDF en blanco a la persona destinataria y recibe el documento firmado.',
     singular: 'entrevista',
     plural: 'entrevistas',
     mineTab: 'Mis entrevistas',
@@ -43,12 +44,13 @@ export const FORM_MODES = {
     listEndpoint: '/api/practice-forms/me',
     managedEndpoint: '/api/practice-forms/managed',
     showAssigned: true,
-    selfAnswered: false,
+    studentIsRecipient: false,
+    documentLayout: 'interview',
   },
   observations: {
     eyebrow: 'Prácticas',
     title: 'Fichas de observación',
-    description: 'Crea y responde fichas de observación para registrar información directamente desde tu práctica.',
+    description: 'Prepara la ficha, envía el PDF en blanco al destinatario y conserva el documento firmado.',
     singular: 'ficha de observación',
     plural: 'fichas de observación',
     mineTab: 'Mis fichas',
@@ -60,7 +62,8 @@ export const FORM_MODES = {
     listEndpoint: '/api/practice-forms/observations/me',
     managedEndpoint: '/api/practice-forms/observations/managed',
     showAssigned: false,
-    selfAnswered: true,
+    studentIsRecipient: true,
+    documentLayout: 'observation',
   },
 };
 

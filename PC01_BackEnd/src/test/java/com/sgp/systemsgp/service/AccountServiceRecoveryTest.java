@@ -25,6 +25,7 @@ import com.sgp.systemsgp.model.Role;
 import com.sgp.systemsgp.repository.AccountRepository;
 import com.sgp.systemsgp.repository.CourseGroupRepository;
 import com.sgp.systemsgp.repository.CourseRepository;
+import com.sgp.systemsgp.repository.CourseStudentMembershipRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -47,6 +48,12 @@ class AccountServiceRecoveryTest {
     private CourseGroupRepository courseGroupRepository;
 
     @Mock
+    private CourseStudentMembershipRepository courseStudentMembershipRepository;
+
+    @Mock
+    private PracticeAccessService practiceAccessService;
+
+    @Mock
     private PasswordEncoder passwordEncoder;
 
     private AccountService accountService;
@@ -58,6 +65,8 @@ class AccountServiceRecoveryTest {
                 accountRepository,
                 courseRepository,
                 courseGroupRepository,
+                courseStudentMembershipRepository,
+                practiceAccessService,
                 passwordEncoder);
     }
 

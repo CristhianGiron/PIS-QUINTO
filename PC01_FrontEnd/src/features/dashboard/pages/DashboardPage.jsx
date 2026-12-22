@@ -41,6 +41,7 @@ import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { DOCUMENT_MODULES } from '../../../config/endpointModules';
 import { formatValue } from '../../../utils/format';
 import { setHashRoute } from '../../../utils/routes';
+import { useConfirm } from '../../../components/ui/ConfirmDialog';
 
 export function DashboardPage() {
   const { token, roles, profile } = useAuth();
@@ -115,7 +116,7 @@ export function DashboardPage() {
         }
 
         if (roles.some((role) => ['ROLE_TUTOR_INSTITUCIONAL', 'ROLE_DIRECTORA_INSTITUCION'].includes(role))) {
-          requests.push(apiRequest('/api/practice-forms/assigned', { token }).then((payload) => ({ label: 'Entrevistas por responder', value: unwrapPage(payload).filter((form) => form.status === 'SENT').length })));
+          requests.push(apiRequest('/api/practice-forms/assigned', { token }).then((payload) => ({ label: 'PDF firmados pendientes', value: unwrapPage(payload).filter((form) => form.status === 'SENT').length })));
         }
 
         const [statResults, overviewResult, documentResult, roleTaskResult] = await Promise.all([
@@ -294,6 +295,7 @@ function DashboardVisualStrip({ images }) {
 }
 
 function DashboardVisualAdminPanel({ images, token, onChanged }) {
+  const confirm = useConfirm();
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -380,6 +382,7 @@ function DashboardVisualAdminPanel({ images, token, onChanged }) {
   }
 
   async function deleteImage(image) {
+    if (!await confirm({ title: 'Eliminar imagen del inicio', description: 'La imagen y su configuración dejarán de estar disponibles para la página de inicio.', details: image.title || 'Imagen del inicio', confirmLabel: 'Eliminar imagen', tone: 'danger' })) return;
     setError('');
     setMessage('');
 
@@ -602,10 +605,10 @@ function RoleTasksPanel({ tasks, roles }) {
 
   return (
     <SectionCard
-      description={roles.includes('ROLE_ADMIN') ? 'Consulta los envíos que todavía esperan revisión.' : roles.includes('ROLE_DIRECTORA_INSTITUCION') ? 'Consulta las entrevistas pendientes de tu respuesta.' : 'Abre tus registros asignados para responder o revisar sus apartados.'}
+      description={roles.includes('ROLE_ADMIN') ? 'Consulta los envíos que todavía esperan revisión.' : roles.includes('ROLE_DIRECTORA_INSTITUCION') ? 'Consulta los PDF firmados pendientes de carga.' : 'Descarga los formularios asignados y carga los PDF firmados.'}
       title={roles.includes('ROLE_ADMIN') ? 'Pendientes de revisión' : 'Pendientes asignados'}
     >
-      {roles.includes('ROLE_DIRECTORA_INSTITUCION') && <p className="mb-4 text-sm text-body">Responde tus entrevistas asignadas y consulta las jornadas de tu institución desde el menú.</p>}
+      {roles.includes('ROLE_DIRECTORA_INSTITUCION') && <p className="mb-4 text-sm text-body">Descarga los formularios asignados y carga los PDF firmados desde el menú.</p>}
       {importantTasks.length === 0 ? (
         <p className="py-3 text-sm text-muted">No hay pendientes en las bandejas consultadas.</p>
       ) : (
@@ -719,7 +722,7 @@ async function loadRoleTasks(token, roles) {
   if (roles.some((role) => ['ROLE_TUTOR_INSTITUCIONAL', 'ROLE_DIRECTORA_INSTITUCION'].includes(role))) {
     requests.push(apiRequest('/api/practice-forms/assigned', { token }).then((payload) => ({
       count: unwrapPage(payload).filter((form) => form.status === 'SENT').length,
-      Icon: FileQuestion, title: 'Entrevistas asignadas', label: 'Por responder', moduleId: 'interviews', route: 'forms', path: '/api/practice-forms/assigned',
+      Icon: FileQuestion, title: 'Formularios asignados', label: 'PDF por recibir', moduleId: 'interviews', route: 'forms', path: '/api/practice-forms/assigned',
     })));
   }
   const tasks = (await Promise.all(requests)).filter(Boolean);

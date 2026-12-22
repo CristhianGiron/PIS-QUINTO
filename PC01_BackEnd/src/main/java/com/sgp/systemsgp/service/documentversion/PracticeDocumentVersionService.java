@@ -76,6 +76,21 @@ public class PracticeDocumentVersionService {
  }
  public boolean hasApproved(PracticeDocumentKind kind,Long id){return versions.existsByKindAndDocumentIdAndDocumentStatus(kind,id,"APPROVED");}
  public boolean hasRetainedPdf(PracticeDocumentKind kind,Long id){return versions.findFirstByKindAndDocumentIdAndPdfHashIsNotNullOrderByIdDesc(kind,id).isPresent();}
+ public boolean hasPublishedSubmission(PracticeDocumentKind kind,Long id){return versions.hasPublishedSubmission(kind,id);}
+ public <T> Optional<T> publishedSnapshot(PracticeDocumentKind kind,Long id,String username,Class<T> type){
+  requireViewForDocument(kind,id,username);
+  var version=versions.publishedVersions(kind,id,org.springframework.data.domain.PageRequest.of(0,1)).stream().findFirst().orElse(null);
+  if(version==null)return Optional.empty();
+  if(!hash(version.getSnapshotJson().getBytes(StandardCharsets.UTF_8)).equals(version.getSnapshotHash()))throw new IllegalStateException("La versión no supera la comprobación de integridad");
+  try{return Optional.of(mapper.readValue(version.getSnapshotJson(),type));}
+  catch(com.fasterxml.jackson.core.JsonProcessingException e){throw new IllegalStateException("No se pudo leer la última versión enviada",e);}
+ }
+ private void requireViewForDocument(PracticeDocumentKind kind,Long id,String username){
+  var version=versions.publishedVersions(kind,id,org.springframework.data.domain.PageRequest.of(0,1)).stream().findFirst().orElseThrow(()->new NotFoundException("No hay una versión enviada para este documento"));
+  requireView(version.getEnrollment().getId(),username);
+  var account=accounts.findByUsernameAndDeletedFalse(username).orElseThrow(()->new AccessDeniedException("Cuenta no disponible"));
+  if(!allowed(version.getEnrollment(),account,kind.name(),version.getDocumentStatus()))throw new AccessDeniedException("No puedes consultar esta versión documental");
+ }
  private void requireView(Long id,String username){var a=accounts.findByUsernameAndDeletedFalse(username).orElseThrow(()->new AccessDeniedException("Cuenta no disponible"));var e=enrollments.findById(id).orElseThrow(()->new NotFoundException("Práctica no encontrada"));if(!access.canViewEnrollment(e,a))throw new AccessDeniedException("No puedes consultar este expediente");}
  private boolean allowed(Enrollment e,Account a,String kind,String status){
   if(access.isStudentForEnrollment(e,a))return true;

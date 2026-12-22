@@ -23,7 +23,15 @@ import java.awt.Color;
 public final class PdfPreview {
     private PdfPreview() {}
     public static byte[] mark(byte[] pdf) {
+        return mark(pdf, true);
+    }
+    public static byte[] markDocument(byte[] pdf) {
+        return mark(pdf, false);
+    }
+    private static byte[] mark(byte[] pdf, boolean removeCover) {
         try (var document = Loader.loadPDF(pdf); var output = new ByteArrayOutputStream()) {
+            // Legacy previews with a separate cover can omit it; document-style previews keep page one.
+            if (removeCover && document.getNumberOfPages() > 1) document.removePage(0);
             for (var page : document.getPages()) {
                 try (var stream = new PDPageContentStream(document, page, PDPageContentStream.AppendMode.APPEND, true, true)) {
                     float width = page.getMediaBox().getWidth();

@@ -1,0 +1,2 @@
+ALTER TABLE practice_offerings
+    ADD COLUMN color VARCHAR(7) NOT NULL DEFAULT '#355C7D';

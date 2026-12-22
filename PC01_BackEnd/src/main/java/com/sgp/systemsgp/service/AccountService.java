@@ -36,6 +36,7 @@ import com.sgp.systemsgp.model.Role;
 import com.sgp.systemsgp.repository.AccountRepository;
 import com.sgp.systemsgp.repository.CourseGroupRepository;
 import com.sgp.systemsgp.repository.CourseRepository;
+import com.sgp.systemsgp.repository.CourseStudentMembershipRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -69,6 +70,8 @@ public class AccountService {
         private final AccountRepository accountRepository;
         private final CourseRepository courseRepository;
         private final CourseGroupRepository courseGroupRepository;
+        private final CourseStudentMembershipRepository courseStudentMembershipRepository;
+        private final PracticeAccessService practiceAccessService;
         private final PasswordEncoder passwordEncoder;
 
         @Value("${app.admin-recovery.enabled:false}")
@@ -139,6 +142,21 @@ public class AccountService {
                                         request.getLastNames());
                 }
 
+                boolean academicStaff = account.getRoles().stream()
+                                .anyMatch(role -> !"ROLE_ESTUDIANTE".equals(role.getName()));
+                if (academicStaff && request.getAcademicTitles() != null) {
+                        person.setAcademicTitles(request.getAcademicTitles().stream()
+                                        .filter(title -> title != null)
+                                        .map(String::trim)
+                                        .filter(title -> !title.isBlank())
+                                        .distinct()
+                                        .toList());
+                        person.setAcademicTitlesVerified(Boolean.TRUE.equals(request.getAcademicTitlesVerified())
+                                        && !person.getAcademicTitles().isEmpty());
+                } else if (academicStaff && Boolean.FALSE.equals(request.getAcademicTitlesVerified())) {
+                        person.setAcademicTitlesVerified(false);
+                }
+
                 if (request.getPhone() != null) {
 
                         person.setPhone(
@@ -190,8 +208,19 @@ public class AccountService {
                                 .orElseThrow(() -> new NotFoundException(
                                                 "Cuenta no encontrada"));
 
-                if (!requesterAdmin
-                                && !account.getUsername().equals(requesterUsername)) {
+                boolean isOwner = account.getUsername().equals(requesterUsername);
+                boolean assignedPracticeStaff = false;
+                if (!requesterAdmin && !isOwner) {
+                        Account requester = getByUsername(requesterUsername);
+                        assignedPracticeStaff = courseStudentMembershipRepository
+                                        .findByStudent_IdAndActiveTrue(id).stream()
+                                        .anyMatch(membership -> practiceAccessService.isPracticeTutorForCourse(
+                                                        membership.getCourse(), requester)
+                                                        || practiceAccessService.isDirectorForCourse(
+                                                                        membership.getCourse(), requester));
+                }
+
+                if (!requesterAdmin && !isOwner && !assignedPracticeStaff) {
 
                         throw new AccessDeniedException(
                                         "No puedes acceder a esta imagen");
@@ -276,6 +305,10 @@ public class AccountService {
                                 .names(person.getNames())
 
                                 .lastNames(person.getLastNames())
+
+                                .academicTitles(person.getAcademicTitles())
+
+                                .academicTitlesVerified(person.isAcademicTitlesVerified())
 
                                 .cedula(person.getCedula())
 
@@ -526,6 +559,8 @@ public class AccountService {
                             .id(account.getId()).username(account.getUsername())
                             .names(account.getPerson() != null ? account.getPerson().getNames() : null)
                             .lastNames(account.getPerson() != null ? account.getPerson().getLastNames() : null)
+                            .academicTitles(account.getPerson() != null ? account.getPerson().getAcademicTitles() : java.util.List.of())
+                            .academicTitlesVerified(account.getPerson() != null && account.getPerson().isAcademicTitlesVerified())
                             .institutionId(account.getInstitution() != null ? account.getInstitution().getId() : null)
                             .institution(account.getInstitution() != null ? account.getInstitution().getName() : null)
                             .gradeId(account.getGrade() != null ? account.getGrade().getId() : null)

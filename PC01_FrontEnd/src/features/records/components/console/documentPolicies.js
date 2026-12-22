@@ -58,10 +58,7 @@ export function canRunExtraAction(record, action) {
   return canReviewRecord(record);
 }
 
-export function canExportPdfRecord(record) {
-  return (
-    Boolean(record?.id) &&
-    String(record?.status || "").toUpperCase() === "APPROVED"
-  );
+export function canExportPdfRecord(record, moduleId) {
+  return Boolean(record?.id && moduleId);
 }
 

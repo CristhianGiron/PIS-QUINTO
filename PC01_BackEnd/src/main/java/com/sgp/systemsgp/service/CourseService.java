@@ -758,6 +758,11 @@ public class CourseService {
             return;
         }
 
+        if (hasRole(account, RoleName.ROLE_DIRECTOR_PRACTICAS)) {
+            validateDirectorCanManageCourse(course, account);
+            return;
+        }
+
         validatePracticeTutorCanManage(course, account);
     }
 

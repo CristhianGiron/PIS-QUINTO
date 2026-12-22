@@ -93,7 +93,7 @@ public class PracticeFollowUpReportController {
     @GetMapping("/{id}/pdf/preview")
     @PreAuthorize("hasAnyRole('ESTUDIANTE','TUTOR_PRACTICAS','DIRECTOR_PRACTICAS','ADMIN')")
     public org.springframework.http.ResponseEntity<byte[]> previewPdf(Authentication authentication, @PathVariable Long id) {
-        return PdfResponseFactory.inline(com.sgp.systemsgp.service.PdfPreview.mark(practiceFollowUpReportService.exportPdf(id, authentication.getName())));
+        return PdfResponseFactory.inline(com.sgp.systemsgp.service.PdfPreview.markDocument(practiceFollowUpReportService.exportPdf(id, authentication.getName())));
     }
 
     @GetMapping("/{id}/pdf")

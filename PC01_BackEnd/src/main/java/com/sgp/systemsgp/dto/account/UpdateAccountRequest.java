@@ -14,6 +14,7 @@ package com.sgp.systemsgp.dto.account;
 
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 
 import lombok.Data;
 
@@ -31,4 +32,9 @@ public class UpdateAccountRequest {
 
     @Size(max = 255, message = "La dirección no puede superar 255 caracteres")
     private String address;
+
+    @Size(max = 10, message = "Puedes registrar hasta 10 títulos académicos")
+    private List<@Pattern(regexp = "^.{1,160}$", message = "Cada título puede tener hasta 160 caracteres") String> academicTitles;
+
+    private Boolean academicTitlesVerified;
 }

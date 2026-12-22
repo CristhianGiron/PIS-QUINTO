@@ -23,6 +23,8 @@ import { DataTable } from '../../../components/ui/DataTable';
 import { StudentDetails } from '../../accounts/components/StudentDetails';
 import { Modal } from '../../../components/ui/Modal';
 import { PersonCell } from '../../../components/PersonCell';
+import { ActionMenu } from '../../../components/ui/ActionMenu';
+import { RotateCcw, UserMinus } from 'lucide-react';
 
 export function CourseRoster({ courseId, courseName, compact = false, readOnly = false }) {
   const { token } = useAuth();
@@ -68,7 +70,7 @@ export function CourseRoster({ courseId, courseName, compact = false, readOnly =
     <DataTable loading={loading} rows={rows} emptyText="Todavía no se han asignado estudiantes a este paralelo." columns={[
       { key: 'studentIdentity', header: 'Estudiante', render: row => <PersonCell person={row} fallback={label(row)} /> },
       { key: 'active', header: 'Pertenencia', render: row => row.active ? 'Vigente' : 'Histórica / retirada' },
-      ...(!readOnly ? [{ key: 'actions', header: 'Acciones', render: row => <SecondaryButton type="button" disabled={loading} onClick={() => change(row.id, row.active)}>{row.active ? 'Retirar pertenencia' : 'Restaurar pertenencia'}</SecondaryButton> }] : []),
+      ...(!readOnly ? [{ key: 'actions', header: 'Acciones', render: row => <ActionMenu label={`Opciones de ${row.names || row.studentFullName || 'estudiante'}`} actions={[{ key: row.active ? 'remove-membership' : 'restore-membership', label: row.active ? 'Retirar pertenencia' : 'Restaurar pertenencia', icon: row.active ? UserMinus : RotateCcw, disabled: loading, onClick: () => change(row.id, row.active) }]} /> }] : []),
     ]} detailsTitle="Ficha del estudiante" detailsDescription="Información de contacto y pertenencia académica." renderDetails={row => <StudentDetails student={{ ...row, courseName: row.courseName || courseName }} />} />
   </SectionCard>;
 }

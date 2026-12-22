@@ -42,8 +42,8 @@ export function practiceListRoute({ status = 'current', courseId = '', query = '
 
 export const PRACTICE_SECTION_HELP = {
   photos: 'Fotografías y evidencias de la práctica.',
-  forms: 'Entrevistas, respuestas e interpretaciones.',
-  'observation-forms': 'Fichas de observación e interpretación.',
+  forms: 'Formularios PDF en blanco y documentos firmados recibidos.',
+  'observation-forms': 'Fichas de observación y PDF firmado.',
   'didactic-plans': 'Planificaciones didácticas y recomendaciones.',
   schedules: 'Jornadas, asistencias y horas registradas.',
   incidents: 'Comunica una dificultad o solicita un cambio.',

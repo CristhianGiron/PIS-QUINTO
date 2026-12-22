@@ -80,26 +80,26 @@ export function InstitutionWorkPage({ route = '' }) {
   if (id && !selected) return <><PageHeader title="Práctica no disponible" description="Esta práctica no aparece en tus entrevistas o jornadas asignadas." /><SecondaryButton onClick={() => setHashRoute('institution-work')}>Volver a prácticas</SecondaryButton></>;
   if (!selected) return <>
     <PageHeader title="Prácticas de mi institución" description="Abre una práctica para atender las entrevistas y jornadas vinculadas a su estudiante." />
-    {pending > 0 && <section aria-label="Entrevistas por responder" className="rounded-xl border border-info/30 bg-info-soft p-4">
-      <h2 className="font-semibold text-heading">Entrevistas por responder: {pending}</h2>
-      <p className="mt-1 text-sm text-body">Abre las entrevistas pendientes del estudiante y registra tus respuestas.</p>
-      <PrimaryButton className="mt-3" onClick={() => openAssignment(firstPending.id, 'forms')}>Atender entrevistas pendientes</PrimaryButton>
+    {pending > 0 && <section aria-label="PDF firmados pendientes" className="rounded-xl border border-info/30 bg-info-soft p-4">
+      <h2 className="font-semibold text-heading">PDF firmados pendientes: {pending}</h2>
+      <p className="mt-1 text-sm text-body">Descarga los formularios enviados, complétalos a mano y carga los PDF firmados.</p>
+      <PrimaryButton className="mt-3" onClick={() => openAssignment(firstPending.id, 'forms')}>Revisar formularios pendientes</PrimaryButton>
     </section>}
     <ListToolbar search={<SystemInput aria-label="Buscar práctica" placeholder="Buscar práctica, estudiante o paralelo" className="w-full" value={query} onChange={e => setQuery(e.target.value)} />} actions={<SecondaryButton onClick={() => setRetry(value => value + 1)}>Actualizar</SecondaryButton>} />
-    {!state.rows.length && <Alert tone="info">Las prácticas aparecerán cuando tengas entrevistas o jornadas vinculadas a estudiantes de tu institución.</Alert>}
+    {!state.rows.length && <Alert tone="info">Las prácticas aparecerán cuando tengas formularios o jornadas vinculadas a estudiantes de tu institución.</Alert>}
     {state.rows.length > 0 && !visibleRows.length && <Alert tone="info">No hay prácticas con esta búsqueda. <button className="font-semibold underline" onClick={() => { setQuery(''); setHashRoute('institution-work'); }}>Limpiar búsqueda</button></Alert>}
     {visibleRows.length > 0 && <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{visibleRows.map(row => <WorkflowCard key={row.id}
       contentTitle
       title={row.practiceName || row.courseName || 'Práctica asignada'}
       imagePath={row.coverImageUrl}
       coverPlaceholder="Esta práctica aún no tiene portada"
-      description={<><span className="block">Estudiante: <UserContent>{row.studentFullName}</UserContent></span><span className="mt-1 block">{row.educationalInstitutionName || row.courseName}</span><span className="mt-2 block">{row.pendingForms ? `${row.pendingForms} entrevista(s) por responder` : 'Sin entrevistas pendientes'} · {row.schedules} jornada(s)</span></>}
+      description={<><span className="block">Estudiante: <UserContent>{row.studentFullName}</UserContent></span><span className="mt-1 block">{row.educationalInstitutionName || row.courseName}</span><span className="mt-2 block">{row.pendingForms ? `${row.pendingForms} PDF firmado(s) pendiente(s)` : 'Sin PDF pendientes'} · {row.schedules} jornada(s)</span></>}
       onClick={() => openAssignment(row.id)} />)}</div>}
   </>;
   return <PracticeWorkspaceContext.Provider value={selected}>
     <nav aria-label="Ruta institucional" className="flex flex-wrap gap-3 text-sm text-primary"><button onClick={() => setHashRoute(lastListRoute.current)}>Prácticas de mi institución</button><span>/</span><button onClick={() => setHashRoute(assignmentRoute(selected.id))}><UserContent>{selected.practiceName || selected.courseName || 'Práctica'}</UserContent></button></nav>
     <PageHeader headingLevel="h1" contentTitle contentDescription title={selected.practiceName || selected.courseName || 'Práctica'} bannerPlacement={null} description={[selected.studentFullName, selected.educationalInstitutionName].filter(Boolean).join(' · ')} />
     {section && <SecondaryButton onClick={() => setHashRoute(assignmentRoute(selected.id))}>Volver a la asignación</SecondaryButton>}
-    {section === 'forms' ? <PracticeFormsPage key={selected.id} /> : section === 'schedules' ? <SchedulesPage key={selected.id} /> : section ? <Alert tone="warning">Este apartado no está disponible para tu rol.</Alert> : <div className="grid gap-4 md:grid-cols-2"><WorkflowCard title="Entrevistas asignadas" description="Consulta y responde las entrevistas de esta práctica." onClick={() => setHashRoute(assignmentRoute(selected.id, 'forms'))} /><WorkflowCard title="Jornadas y asistencias" description="Consulta la programación y las asistencias de este estudiante." onClick={() => setHashRoute(assignmentRoute(selected.id, 'schedules'))} /></div>}
+    {section === 'forms' ? <PracticeFormsPage key={selected.id} /> : section === 'schedules' ? <SchedulesPage key={selected.id} /> : section ? <Alert tone="warning">Este apartado no está disponible para tu rol.</Alert> : <div className="grid gap-4 md:grid-cols-2"><WorkflowCard title="Entrevistas asignadas" description="Consulta los formularios enviados y carga los PDF firmados." onClick={() => setHashRoute(assignmentRoute(selected.id, 'forms'))} /><WorkflowCard title="Jornadas y asistencias" description="Consulta la programación y las asistencias de este estudiante." onClick={() => setHashRoute(assignmentRoute(selected.id, 'schedules'))} /></div>}
   </PracticeWorkspaceContext.Provider>;
 }

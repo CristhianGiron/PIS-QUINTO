@@ -15,9 +15,6 @@ import com.sgp.systemsgp.dto.didacticplan.DidacticPlanRecommendationRequest;
 import com.sgp.systemsgp.dto.didacticplan.DidacticPlanRequest;
 import com.sgp.systemsgp.dto.practiceform.CreatePracticeFormQuestionRequest;
 import com.sgp.systemsgp.dto.practiceform.CreatePracticeFormRequest;
-import com.sgp.systemsgp.dto.practiceform.PracticeFormAnswerRequest;
-import com.sgp.systemsgp.dto.practiceform.SubmitPracticeFormResponseRequest;
-import com.sgp.systemsgp.dto.practiceform.UpdatePracticeFormInterpretationRequest;
 import com.sgp.systemsgp.enums.ActivityPlanStatus;
 import com.sgp.systemsgp.enums.CompletedActivityRecordStatus;
 import com.sgp.systemsgp.enums.DidacticPlanStatus;
@@ -246,18 +243,6 @@ class QaUserWorkflowsTest {
         assertThat(em.find(Enrollment.class, id)).isNotNull();
     }
 
-    @Test void institutionalDirectorCanAnswerTheirInterviewAndFalseIsAValidResponse() {
-        Long id = forms.create(student.getUsername(), formRequest(PracticeFormTargetRole.INSTITUTION_DIRECTOR, PracticeFormQuestionType.YES_NO)).getId();
-        var form = forms.getById(id, institutionDirector.getUsername());
-        PracticeFormAnswerRequest answer = new PracticeFormAnswerRequest(); answer.setQuestionId(form.getQuestions().get(0).getId()); answer.setBooleanAnswer(false);
-        SubmitPracticeFormResponseRequest response = new SubmitPracticeFormResponseRequest(); response.setAnswers(List.of(answer));
-        forms.submitResponse(id, institutionDirector.getUsername(), response);
-        em.flush(); em.clear();
-        var question = forms.getById(id, student.getUsername()).getQuestions().get(0);
-        assertThat(question.getAnswer().getBooleanAnswer()).isFalse();
-        assertThat(question.getTabulation().getCounts()).containsEntry("No", 1L).containsEntry("Sí", 0L);
-    }
-
     @Test void didacticPlanGoesFromDraftToRecommendationsCorrectionAndResubmission() {
         DidacticPlanRequest request = planRequest();
         Long id = plans.create(student.getUsername(), request).getId();
@@ -300,60 +285,6 @@ class QaUserWorkflowsTest {
         assertThat(persisted.getStudentFullName()).contains("María José", "Muñoz Peñafiel");
         mvc.perform(get("/api/practice-forms/" + id).with(user(student.getUsername()).roles("ESTUDIANTE")))
                 .andExpect(status().isOk()).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.questions[0].prompt").value(prompt));
-    }
-
-    @Test void interviewCanBeAnsweredInterpretedAndReadByItsSupervisors() {
-        CreatePracticeFormRequest request = formRequest(PracticeFormTargetRole.INSTITUTIONAL_TUTOR, PracticeFormQuestionType.OPEN_TEXT);
-        Long id = forms.create(student.getUsername(), request).getId();
-        var form = forms.getById(id, tutor.getUsername());
-        PracticeFormAnswerRequest answer = new PracticeFormAnswerRequest();
-        answer.setQuestionId(form.getQuestions().get(0).getId()); answer.setTextAnswer("Trabajo colaborativo");
-        SubmitPracticeFormResponseRequest response = new SubmitPracticeFormResponseRequest(); response.setAnswers(List.of(answer));
-        assertThat(forms.submitResponse(id, tutor.getUsername(), response).getStatus()).isEqualTo(PracticeFormStatus.ANSWERED);
-        UpdatePracticeFormInterpretationRequest interpretation = new UpdatePracticeFormInterpretationRequest();
-        interpretation.setInterpretation("La comunidad participa activamente");
-        forms.updateInterpretation(id, answer.getQuestionId(), student.getUsername(), interpretation);
-        em.flush(); em.clear();
-        for (Account viewer : List.of(student, tutor, practiceTutor, director, admin)) {
-            assertThat(forms.getById(id, viewer.getUsername()).getQuestions().get(0).getAnswer().getTextAnswer()).isEqualTo("Trabajo colaborativo");
-        }
-        assertThat(forms.getById(id, student.getUsername()).getQuestions().get(0).getStudentInterpretation()).isNotBlank();
-    }
-
-    @Test void quantitativeInterviewsKeepTheirCountsAndTheStudentsQualitativeInterpretation() {
-        for (var type : List.of(PracticeFormQuestionType.NUMBER, PracticeFormQuestionType.YES_NO)) {
-            Long id = forms.create(student.getUsername(), formRequest(PracticeFormTargetRole.INSTITUTIONAL_TUTOR, type)).getId();
-            var question = forms.getById(id, tutor.getUsername()).getQuestions().get(0);
-            var answer = new PracticeFormAnswerRequest();
-            answer.setQuestionId(question.getId());
-            if (type == PracticeFormQuestionType.NUMBER) answer.setNumberAnswer(BigDecimal.ZERO);
-            else answer.setBooleanAnswer(false);
-            var response = new SubmitPracticeFormResponseRequest();
-            response.setAnswers(List.of(answer));
-            forms.submitResponse(id, tutor.getUsername(), response);
-            var interpretation = new UpdatePracticeFormInterpretationRequest();
-            interpretation.setInterpretation("Análisis cualitativo del resultado cuantitativo");
-            forms.updateInterpretation(id, question.getId(), student.getUsername(), interpretation);
-            em.flush(); em.clear();
-            var saved = forms.getById(id, practiceTutor.getUsername()).getQuestions().get(0);
-            assertThat(saved.getStudentInterpretation()).isEqualTo(interpretation.getInterpretation());
-            assertThat(saved.getTabulation().getCounts()).containsEntry(type == PracticeFormQuestionType.NUMBER ? "0" : "No", 1L);
-            assertThatThrownBy(() -> forms.updateInterpretation(id, question.getId(), tutor.getUsername(), interpretation))
-                    .isInstanceOf(AccessDeniedException.class);
-        }
-    }
-
-    @Test void observationNumericTabulationSurvivesPersistenceAndCountsZero() {
-        Long id = forms.createObservation(student.getUsername(), formRequest(PracticeFormTargetRole.STUDENT_SELF, PracticeFormQuestionType.NUMBER)).getId();
-        var form = forms.getById(id, student.getUsername());
-        PracticeFormAnswerRequest answer = new PracticeFormAnswerRequest();
-        answer.setQuestionId(form.getQuestions().get(0).getId()); answer.setNumberAnswer(BigDecimal.ZERO);
-        SubmitPracticeFormResponseRequest response = new SubmitPracticeFormResponseRequest(); response.setAnswers(List.of(answer));
-        forms.submitResponse(id, student.getUsername(), response);
-        em.flush(); em.clear();
-        var tabulation = forms.getById(id, director.getUsername()).getQuestions().get(0).getTabulation();
-        assertThat(tabulation.getNumericCount()).isEqualTo(1);
-        assertThat(tabulation.getNumericAverage()).isEqualByComparingTo(BigDecimal.ZERO);
     }
 
     @Test void pdfUploadRejectsRenamedTextAndAcceptsAnActualPdf() throws Exception {

@@ -38,6 +38,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -154,6 +155,40 @@ public class PdfExportService extends PdfLayoutSupport {
         }
     }
 
+    public byte[] createInterviewPdf(String title, List<PdfInterviewQuestion> questions,
+            String interviewer, String respondent, String responseDate) {
+        return createPracticeFormPdf(title, questions, interviewer, respondent, responseDate, false, false);
+    }
+
+    public byte[] createInterviewPdf(String title, List<PdfInterviewQuestion> questions,
+            String interviewer, String respondent, String responseDate, boolean blankCopy) {
+        return createPracticeFormPdf(title, questions, interviewer, respondent, responseDate, blankCopy, false);
+    }
+
+    public byte[] createPracticeFormPdf(String title, List<PdfInterviewQuestion> questions,
+            String interviewer, String respondent, String responseDate, boolean blankCopy, boolean observation) {
+        return createPracticeFormPdf(title, questions, interviewer, respondent, responseDate,
+                blankCopy, observation, null, null);
+    }
+
+    public byte[] createPracticeFormPdf(String title, List<PdfInterviewQuestion> questions,
+            String interviewer, String respondent, String responseDate, boolean blankCopy,
+            boolean observation, String institution, String course) {
+        try (PDDocument document = new PDDocument(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            PdfWriter writer = new PdfWriter(document,
+                    new PDType1Font(Standard14Fonts.FontName.TIMES_ROMAN),
+                    new PDType1Font(Standard14Fonts.FontName.TIMES_BOLD));
+            writer.universityBranding = true;
+            writer.writeInterviewDocument(title, questions, interviewer, respondent, responseDate,
+                    blankCopy, observation, institution, course);
+            writer.close();
+            document.save(output);
+            return output.toByteArray();
+        } catch (IOException exception) {
+            throw new IllegalStateException("No se pudo generar el PDF de la entrevista", exception);
+        }
+    }
+
     public byte[] createAnnexSeparatorPdf(String title) {
         try (PDDocument document = new PDDocument();
              ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
@@ -172,25 +207,31 @@ public class PdfExportService extends PdfLayoutSupport {
 
     public byte[] createEvidencePdf(List<PdfEvidenceImage> images) {
         try (PDDocument document = new PDDocument(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-            for (PdfEvidenceImage evidence : images) {
-                BufferedImage image = ImageIO.read(new java.io.ByteArrayInputStream(evidence.content()));
-                if (image == null) throw new IllegalArgumentException("Una evidencia no está en un formato de imagen compatible.");
+            if (images == null || images.isEmpty()) return new byte[0];
+            PDFont regular = new PDType1Font(Standard14Fonts.FontName.TIMES_ROMAN);
+            PDFont bold = new PDType1Font(Standard14Fonts.FontName.TIMES_BOLD);
+            PDFont italic = new PDType1Font(Standard14Fonts.FontName.TIMES_ITALIC);
+            final int perPage = 6;
+            final float margin = 30F, gapX = 12F, gapY = 18F, cellHeight = 333F;
+            for (int start = 0; start < images.size(); start += perPage) {
                 PDPage page = new PDPage(PDRectangle.A4);
                 document.addPage(page);
-                PDImageXObject pdfImage = LosslessFactory.createFromImage(document, image);
-                float maxWidth = page.getMediaBox().getWidth() - 72F;
-                float maxHeight = page.getMediaBox().getHeight() - 150F;
-                float scale = Math.min(maxWidth / pdfImage.getWidth(), maxHeight / pdfImage.getHeight());
-                float width = pdfImage.getWidth() * scale;
-                float height = pdfImage.getHeight() * scale;
                 try (PDPageContentStream stream = new PDPageContentStream(document, page)) {
-                    stream.beginText();
-                    stream.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 12F);
-                    stream.newLineAtOffset(36F, page.getMediaBox().getHeight() - 42F);
-                    stream.showText(safePdfText(evidence.label()));
-                    stream.endText();
-                    stream.drawImage(pdfImage, (page.getMediaBox().getWidth() - width) / 2F,
-                            64F + (maxHeight - height) / 2F, width, height);
+                    float pageWidth = page.getMediaBox().getWidth();
+                    float pageHeight = page.getMediaBox().getHeight();
+                    landscapeHeader(document, stream, pageWidth, pageHeight);
+                    float cellWidth = (pageWidth - 2F * margin - 2F * gapX) / 3F;
+                    float firstTop = pageHeight - 98F;
+                    int end = Math.min(start + perPage, images.size());
+                    for (int index = start; index < end; index++) {
+                        PdfEvidenceImage evidence = images.get(index);
+                        int slot = index - start;
+                        int row = slot / 3, column = slot % 3;
+                        float x = margin + column * (cellWidth + gapX);
+                        float top = firstTop - row * (cellHeight + gapY);
+                        drawEvidenceFigure(document, stream, evidence, index + 1, x, top,
+                                cellWidth, regular, bold, italic);
+                    }
                 }
             }
             document.save(output);
@@ -200,13 +241,87 @@ public class PdfExportService extends PdfLayoutSupport {
         }
     }
 
+    private void drawEvidenceFigure(PDDocument document, PDPageContentStream stream, PdfEvidenceImage evidence,
+            int number, float x, float top, float width, PDFont regular, PDFont bold, PDFont italic) throws IOException {
+        float y = top;
+        writeEvidenceText(stream, "FIGURA " + number, bold, 11F, x, y);
+        y -= 18F;
+        String title = evidence.description() != null && !evidence.description().isBlank()
+                ? evidence.description() : evidence.label();
+        y = writeEvidenceParagraph(stream, title == null || title.isBlank() ? "Evidencia fotográfica de la práctica" : title,
+                italic, 11F, x, y, width, 13F, 4);
+        float imageHeight = 145F;
+        float imageY = y - imageHeight - 7F;
+        BufferedImage source = ImageIO.read(new java.io.ByteArrayInputStream(evidence.content()));
+        if (source == null) throw new IllegalArgumentException("Una evidencia no está en un formato de imagen compatible.");
+        PDImageXObject image = LosslessFactory.createFromImage(document, source);
+        float scale = Math.min(width / image.getWidth(), imageHeight / image.getHeight());
+        float drawnWidth = image.getWidth() * scale, drawnHeight = image.getHeight() * scale;
+        stream.drawImage(image, x + (width - drawnWidth) / 2F, imageY + (imageHeight - drawnHeight) / 2F,
+                drawnWidth, drawnHeight);
+        String note = "Nota. Evidencia fotográfica de la práctica";
+        if (evidence.practiceDate() != null) {
+            String date = evidence.practiceDate().getDayOfMonth() + " de "
+                    + evidence.practiceDate().getMonth().getDisplayName(TextStyle.FULL, java.util.Locale.forLanguageTag("es-EC"))
+                    + " de " + evidence.practiceDate().getYear();
+            note += ", registrada el " + date;
+        }
+        writeEvidenceParagraph(stream, note + ".", italic, 10F, x, imageY - 18F, width, 12F, 5);
+    }
+
+    private float writeEvidenceParagraph(PDPageContentStream stream, String value, PDFont font, float size,
+            float x, float y, float width, float leading, int maxLines) throws IOException {
+        String normalized = safePdfText(value == null ? "" : value).replaceAll("\\s+", " ").trim();
+        if (normalized.isEmpty()) return y - leading;
+        List<String> lines = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : normalized.split(" ")) {
+            String candidate = line.isEmpty() ? word : line + " " + word;
+            if (!line.isEmpty() && font.getStringWidth(candidate) / 1000F * size > width) {
+                lines.add(line.toString());
+                line = new StringBuilder(word);
+                if (lines.size() == maxLines) {
+                    lines.set(maxLines - 1, evidenceEllipsis(lines.get(maxLines - 1), font, size, width));
+                    break;
+                }
+            } else line = new StringBuilder(candidate);
+        }
+        if (lines.size() < maxLines && !line.isEmpty()) lines.add(line.toString());
+        float currentY = y;
+        for (String text : lines) {
+            writeEvidenceText(stream, text, font, size, x, currentY);
+            currentY -= leading;
+        }
+        return currentY - 3F;
+    }
+
+    private String evidenceEllipsis(String text, PDFont font, float size, float width) throws IOException {
+        String result = text;
+        while (!result.isEmpty() && font.getStringWidth(result + "...") / 1000F * size > width) {
+            result = result.substring(0, result.length() - 1);
+        }
+        return result + (result.isEmpty() ? "" : "...");
+    }
+
+    private void writeEvidenceText(PDPageContentStream stream, String text, PDFont font, float size, float x, float y)
+            throws IOException {
+        stream.beginText();
+        stream.setFont(font, size);
+        stream.setNonStrokingColor(java.awt.Color.BLACK);
+        stream.newLineAtOffset(x, y);
+        stream.showText(safePdfText(text));
+        stream.endText();
+    }
+
     private String safePdfText(String value) {
         if (value == null || value.isBlank()) return "Evidencia fotográfica";
         String normalized = Normalizer.normalize(value, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
         return normalized.replaceAll("[^\\x20-\\x7E]", " ").replaceAll("\\s+", " ").trim();
     }
 
-    public record PdfEvidenceImage(String label, byte[] content) {}
+    public record PdfEvidenceImage(String label, byte[] content, java.time.LocalDate practiceDate, String description) {
+        public PdfEvidenceImage(String label, byte[] content) { this(label, content, null, null); }
+    }
 
     public byte[] createCompletedActivityRecordPdf(PdfCompletedActivityRecord record) {
 
@@ -264,6 +379,11 @@ public class PdfExportService extends PdfLayoutSupport {
     }
 
     public record PdfField(String label, String value) {
+    }
+
+    public record PdfInterviewQuestion(Integer order, String prompt, String answer,
+            String type, List<String> options, Integer scaleMin, Integer scaleMax,
+            String observationSection, String answerLabel) {
     }
 
     public record PdfWeekTable(List<PdfWeekRow> rows) {

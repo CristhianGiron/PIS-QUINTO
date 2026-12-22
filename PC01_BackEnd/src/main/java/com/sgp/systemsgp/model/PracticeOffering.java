@@ -28,6 +28,7 @@ public class PracticeOffering {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @ManyToOne(optional = false) @JoinColumn(name = "course_id", nullable = false) private Course course;
     @Column(nullable = false, length = 160) private String name;
+    @Builder.Default @Column(nullable = false, length = 7) private String color = "#355C7D";
     @Column(nullable = false) private Integer capacity;
     private LocalDateTime startDate;
     private LocalDateTime endDate;

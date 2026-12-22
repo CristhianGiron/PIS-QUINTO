@@ -20,6 +20,9 @@ import { workflowCopy } from '../../../config/roleExperience';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Download,
+  ArrowLeft,
+  Eye,
+  Pencil,
   Plus,
   RefreshCw,
   Save,
@@ -30,6 +33,7 @@ import { apiBlob } from '../../../api/client';
 import { useAuth } from '../../auth/context/AuthContext';
 import { Alert } from '../../../components/ui/Alert';
 import { ActionBar, DangerButton, PrimaryButton, SecondaryButton } from '../../../components/ui/ActionBar';
+import { ActionMenu } from '../../../components/ui/ActionMenu';
 import { DataTable } from '../../../components/ui/DataTable';
 import { Field, FileInput, Textarea } from '../../../components/ui/FormControls';
 import { SearchableSelect } from '../../../components/ui/SearchableSelect';
@@ -88,14 +92,7 @@ export function DidacticPlansPage() {
       {
         key: 'actions',
         header: 'Acciones',
-        render: (row) => (
-          <SecondaryButton onClick={() => {
-            setSelectedId(row.id);
-            setActiveTab('view');
-          }}>
-            Ver
-          </SecondaryButton>
-        ),
+        render: (row) => <ActionMenu label={`Opciones de ${row.title || 'planificación'}`} actions={[{ key: 'open', label: 'Abrir planificación', icon: Eye, onClick: () => { setSelectedId(row.id); setActiveTab('view'); } }]} />,
       },
     ].filter(Boolean),
     [isStudent],
@@ -360,7 +357,15 @@ export function DidacticPlansPage() {
               ? selectedAuthorIsMe ? 'Tu planificación' : 'Planificación de tu práctica'
               : `${selectedPlan.authorName} | ${selectedPlan.studentName}`
             : 'Selecciona una planificación desde la tabla.'}
-          action={selectedPlan && <StatusBadge status={selectedPlan.status} />}
+          action={selectedPlan && <ActionBar>
+            <StatusBadge status={selectedPlan.status} />
+            {canEditSelected && selectedPlan.hasUploadedPdf && <PrimaryButton icon={Send} loading={saving} onClick={submitSelected}>Enviar para revisión</PrimaryButton>}
+            <ActionMenu label="Más opciones de la planificación" actions={[
+              ...(selectedPlan.hasUploadedPdf ? [{ key: 'download', label: 'Descargar PDF', icon: Download, onClick: downloadPdf }] : []),
+              ...(canEditSelected ? [{ key: 'edit', label: 'Editar planificación', icon: Pencil, onClick: () => setActiveTab('form') }] : []),
+              { key: 'back', label: 'Volver al listado', icon: ArrowLeft, onClick: () => setActiveTab('list') },
+            ]} />
+          </ActionBar>}
         >
           {selectedPlan ? (
             <div className="space-y-4">
@@ -371,22 +376,6 @@ export function DidacticPlansPage() {
               />
 
               <DidacticPlanContinuity plan={selectedPlan} operational={operational} onChanged={loadData} renderSnapshot={historical=><PlanDetail plan={historical} hideAuthor={false} hideStudent={false} />} />
-              <ActionBar>
-                {selectedPlan.hasUploadedPdf && (
-                  <SecondaryButton icon={Download} onClick={downloadPdf}>
-                    Descargar PDF
-                  </SecondaryButton>
-                )}
-                {canEditSelected && (
-                  <PrimaryButton icon={Save} onClick={() => setActiveTab('form')}>
-                    Editar
-                  </PrimaryButton>
-                )}
-                <SecondaryButton onClick={() => setActiveTab('list')}>
-                  Volver a la tabla
-                </SecondaryButton>
-              </ActionBar>
-
               {canRecommend && selectedPlan.authorType === 'STUDENT' && selectedPlan.status !== 'DRAFT' && !selectedAuthorIsMe && (
                 <div className="rounded-lg border border-warning bg-warning-soft p-3 dark:border-warning/40 dark:bg-warning-soft">
                   <Field label="Recomendaciones para corrección">

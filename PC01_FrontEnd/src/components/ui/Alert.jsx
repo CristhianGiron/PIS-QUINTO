@@ -18,7 +18,7 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react'
 // Only transient success confirmations disappear automatically.
 const ALERT_AUTO_HIDE_MS = 3000;
 
-export function Alert({ tone = 'info', children, dismissible = true }) {
+export function Alert({ tone = 'info', children, dismissible = true, className = '' }) {
   const [visible, setVisible] = useState(true);
   const [dialogTarget, setDialogTarget] = useState(null);
   const styles = {
@@ -76,7 +76,7 @@ export function Alert({ tone = 'info', children, dismissible = true }) {
 
   const alert = (
     <div
-      className={`sgp-alert flex w-full min-w-0 items-start gap-3 rounded-lg border p-3 text-sm leading-6 ${styles[tone] || styles.info}`}
+      className={`sgp-alert flex w-full min-w-0 items-start gap-3 rounded-lg border p-3 text-sm leading-6 ${styles[tone] || styles.info} ${className}`}
       role={tone === 'error' ? 'alert' : 'status'}
     >
       <Icon aria-hidden="true" className="mt-1 flex-none" size={18} />

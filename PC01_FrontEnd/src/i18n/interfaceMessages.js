@@ -156,7 +156,7 @@ const entries = [
  ['Buscar notificaciones', 'Search notifications', 'Rechercher des notifications', 'Willaykunata maskay'],
  ['La pertenencia académica y de práctica se toma de tu inscripción aprobada.', 'Academic and practice affiliation comes from your approved registration.', 'Le rattachement universitaire et de stage provient de votre inscription approuvée.', 'Yachay, ruray watariyka chaskishka qillqaynikimanta shamun.'],
  ['Paralelo de práctica aprobado', 'Approved practice class', 'Classe de stage approuvée', 'Chaskishka ruray yachay tanta'],
- ['Quién responderá', 'Who will answer', 'Qui répondra', 'Pi kutichinka'],
+ ['Destinatario', 'Recipient', 'Destinataire', 'Chaski'],
  ['Subir pregunta', 'Move question up', 'Monter la question', 'Tapuyta wichayachiy'],
  ['Bajar pregunta', 'Move question down', 'Descendre la question', 'Tapuyta urayachiy'],
  ['Enunciado', 'Question text', 'Énoncé', 'Tapuy rimay'],

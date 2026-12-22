@@ -30,9 +30,11 @@ public class PracticeFormQuestionResponse {
 
     private String prompt;
 
-    private boolean required;
+    private String observationSection;
 
-    private boolean tabulable;
+    private String answerLabel;
+
+    private boolean required;
 
     private Integer scaleMin;
 
@@ -40,9 +42,4 @@ public class PracticeFormQuestionResponse {
 
     private List<PracticeFormOptionResponse> options;
 
-    private PracticeFormAnswerResponse answer;
-
-    private PracticeFormQuestionTabulationResponse tabulation;
-
-    private String studentInterpretation;
 }

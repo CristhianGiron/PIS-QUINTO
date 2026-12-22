@@ -113,6 +113,7 @@ public class SecurityConfig {
                                                                 "/api/faculties", "/api/faculties/**",
                                                                 "/api/careers", "/api/careers/**",
                                                                 "/api/academic-cycles", "/api/academic-cycles/**",
+                                                                "/api/academic-periods/institution/**",
                                                                 "/api/academic-periods/career/**",
                                                                 "/api/grades", "/api/grades/**",
                                                                 "/api/grade-parallels", "/api/grade-parallels/**",
@@ -131,7 +132,7 @@ public class SecurityConfig {
                                                 /*
                                                  * Gestión de prácticas
                                                  */
-                                                .requestMatchers(HttpMethod.GET, "/api/courses/*/cover", "/api/institutions/*/logo").authenticated()
+                                                .requestMatchers(HttpMethod.GET, "/api/courses/*/cover", "/api/practice-offerings/*/cover", "/api/institutions/*/logo").authenticated()
                                                 .requestMatchers(HttpMethod.DELETE, "/api/courses/*/force").hasRole("ADMIN")
                                                 .requestMatchers("/api/courses/*/enroll").denyAll()
                                                 .requestMatchers("/api/courses/*/practice-offerings", "/api/courses/*/practice-roster", "/api/practice-offerings/**")
@@ -156,7 +157,7 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/enrollments/*/incidents", "/api/enrollments/*/incidents/**", "/api/incidents/**")
                                                 .hasAnyRole("ESTUDIANTE","TUTOR_INSTITUCIONAL","TUTOR_PRACTICAS","DIRECTOR_PRACTICAS","ADMIN")
                                                 .requestMatchers(HttpMethod.POST,"/api/enrollments/*/document-versions/baseline")
-                                                .hasAnyRole("ESTUDIANTE","TUTOR_INSTITUCIONAL","TUTOR_PRACTICAS","DIRECTOR_PRACTICAS","ADMIN")
+                                                .hasAnyRole("TUTOR_INSTITUCIONAL","TUTOR_PRACTICAS","DIRECTOR_PRACTICAS","ADMIN")
                                                 .requestMatchers(HttpMethod.GET,"/api/enrollments/*/document-versions", "/api/enrollments/*/document-versions/**")
                                                 .hasAnyRole("ESTUDIANTE","TUTOR_INSTITUCIONAL","TUTOR_PRACTICAS","DIRECTOR_PRACTICAS","ADMIN")
                                                 .requestMatchers("/api/enrollments/*/deadlines")
@@ -361,6 +362,9 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.GET, "/api/practice-photos/review")
                                                 .hasAnyRole("TUTOR_PRACTICAS", "TUTOR_INSTITUCIONAL",
                                                                 "DIRECTOR_PRACTICAS", "ADMIN")
+                                                .requestMatchers(HttpMethod.GET, "/api/practice-photos/enrollment/*/pdf")
+                                                .hasAnyRole("ESTUDIANTE", "TUTOR_PRACTICAS", "TUTOR_INSTITUCIONAL",
+                                                                "DIRECTOR_PRACTICAS", "ADMIN")
                                                 .requestMatchers(HttpMethod.GET, "/api/practice-photos/enrollment/*")
                                                 .hasAnyRole("ESTUDIANTE", "TUTOR_PRACTICAS", "TUTOR_INSTITUCIONAL",
                                                                 "DIRECTOR_PRACTICAS", "ADMIN")
@@ -370,6 +374,19 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.GET, "/api/practice-photos/*")
                                                 .hasAnyRole("ESTUDIANTE", "TUTOR_PRACTICAS", "TUTOR_INSTITUCIONAL",
                                                                 "DIRECTOR_PRACTICAS", "ADMIN")
+
+                                                .requestMatchers(HttpMethod.POST, "/api/practice-attachments")
+                                                .hasRole("ESTUDIANTE")
+                                                .requestMatchers(HttpMethod.GET, "/api/practice-attachments/me")
+                                                .hasRole("ESTUDIANTE")
+                                                .requestMatchers(HttpMethod.GET, "/api/practice-attachments/review")
+                                                .hasAnyRole("TUTOR_PRACTICAS", "TUTOR_INSTITUCIONAL", "DIRECTOR_PRACTICAS", "ADMIN")
+                                                .requestMatchers(HttpMethod.GET, "/api/practice-attachments/enrollment/*")
+                                                .hasAnyRole("ESTUDIANTE", "TUTOR_PRACTICAS", "TUTOR_INSTITUCIONAL", "DIRECTOR_PRACTICAS", "ADMIN")
+                                                .requestMatchers(HttpMethod.GET, "/api/practice-attachments/*/content")
+                                                .hasAnyRole("ESTUDIANTE", "TUTOR_PRACTICAS", "TUTOR_INSTITUCIONAL", "DIRECTOR_PRACTICAS", "ADMIN")
+                                                .requestMatchers(HttpMethod.DELETE, "/api/practice-attachments/*")
+                                                .hasRole("ESTUDIANTE")
 
                                                 .requestMatchers(HttpMethod.POST, "/api/practice-schedules")
                                                 .hasRole("TUTOR_INSTITUCIONAL")
@@ -442,13 +459,11 @@ public class SecurityConfig {
                                                 .hasRole("ESTUDIANTE")
                                                 .requestMatchers(HttpMethod.POST, "/api/practice-forms/*/send")
                                                 .hasRole("ESTUDIANTE")
-                                                .requestMatchers(HttpMethod.POST, "/api/practice-forms/*/responses")
-                                                .hasAnyRole("ESTUDIANTE", "TUTOR_INSTITUCIONAL",
-                                                                "DIRECTORA_INSTITUCION")
-                                                .requestMatchers(HttpMethod.PATCH,
-                                                                "/api/practice-forms/*/questions/*/interpretation")
-                                                .hasRole("ESTUDIANTE")
                                                 .requestMatchers(HttpMethod.GET, "/api/practice-forms/*/pdf")
+                                                .hasAnyRole("ESTUDIANTE", "TUTOR_INSTITUCIONAL",
+                                                                "DIRECTORA_INSTITUCION", "TUTOR_PRACTICAS",
+                                                                "DIRECTOR_PRACTICAS", "ADMIN")
+                                                .requestMatchers(HttpMethod.GET, "/api/practice-forms/*/pdf/blank")
                                                 .hasAnyRole("ESTUDIANTE", "TUTOR_INSTITUCIONAL",
                                                                 "DIRECTORA_INSTITUCION", "TUTOR_PRACTICAS",
                                                                 "DIRECTOR_PRACTICAS", "ADMIN")

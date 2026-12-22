@@ -684,16 +684,7 @@ public class PracticeFollowUpReportService {
     }
 
     private String accountFullName(Account account) {
-
-        if (account == null || account.getPerson() == null) {
-            return account != null ? account.getUsername() : null;
-        }
-
-        String fullName = joinNames(
-                account.getPerson().getNames(),
-                account.getPerson().getLastNames());
-
-        return fullName != null ? fullName : account.getUsername();
+        return account == null ? null : DocumentPdfData.name(account);
     }
 
     private List<PdfExportService.PdfPracticeFollowUpSession> followUpSessions(

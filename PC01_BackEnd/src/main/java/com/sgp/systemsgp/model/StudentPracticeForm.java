@@ -98,9 +98,6 @@ public class StudentPracticeForm {
     @Builder.Default
     private List<StudentPracticeFormQuestion> questions = new ArrayList<>();
 
-    @OneToOne(mappedBy = "form", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private StudentPracticeFormResponse response;
-
     @Builder.Default
     private boolean deleted = false;
 
@@ -108,7 +105,18 @@ public class StudentPracticeForm {
 
     private LocalDateTime updatedAt;
 
-    private LocalDateTime answeredAt;
+    @Column(name = "completed_pdf_filename")
+    private String completedPdfFilename;
+
+    @Column(name = "completed_pdf_size")
+    private Long completedPdfSize;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "completed_pdf_uploaded_by")
+    private Account completedPdfUploadedBy;
+
+    @Column(name = "completed_pdf_uploaded_at")
+    private LocalDateTime completedPdfUploadedAt;
 
     private LocalDateTime deletedAt;
 }

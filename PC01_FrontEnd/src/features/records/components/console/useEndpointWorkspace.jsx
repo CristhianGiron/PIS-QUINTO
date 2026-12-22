@@ -64,9 +64,12 @@ export function useEndpointWorkspace({ module, roles, token }) {
     ? module.listPath
     : accessibleAltLists[0]?.path;
   const showFormOperation = canCreate || canUpdate;
-  const autoStudentEnrollment = isStudent && module.prefillFromEnrollment;
+  const autoStudentEnrollment = isStudent && module.prefillFromEnrollment && showFormOperation;
   const studentDirectDocumentMode =
     autoStudentEnrollment && canListPrimary && (canCreate || canUpdate);
+  const studentReadOnlyDetailMode =
+    isStudent && canListPrimary && Boolean(module.studentReadOnlyDetail);
+  const studentScopedDocumentMode = studentDirectDocumentMode || studentReadOnlyDetailMode;
   const initialActionBodies = useMemo(
     () =>
       Object.fromEntries(
@@ -90,7 +93,6 @@ export function useEndpointWorkspace({ module, roles, token }) {
   const [id, setId] = useState("");
   const [secondaryId, setSecondaryId] = useState("");
   const [letterheadFile, setLetterheadFile] = useState(null);
-  const [previewPath, setPreviewPath] = useState('');
   useEffect(() => { setLetterheadFile(null); }, [id, module.id]);
   const letterheadPicker = (
     <EntityImagePicker
@@ -120,8 +122,8 @@ export function useEndpointWorkspace({ module, roles, token }) {
   const operationTabs = useMemo(
     () =>
       [
-        !studentDirectDocumentMode && { id: "list", label: "Listado" },
-        selected && { id: "detail", label: "Detalle" },
+        !studentScopedDocumentMode && { id: "list", label: "Listado" },
+        (selected || studentReadOnlyDetailMode) && { id: "detail", label: "Detalle" },
         showFormOperation && {
           id: "form",
           label: selected ? "Editar" : "Crear",
@@ -133,7 +135,8 @@ export function useEndpointWorkspace({ module, roles, token }) {
       canReview,
       selected,
       showFormOperation,
-      studentDirectDocumentMode,
+      studentScopedDocumentMode,
+      studentReadOnlyDetailMode,
       visibleExtraActions.length,
     ],
   );
@@ -297,9 +300,15 @@ export function useEndpointWorkspace({ module, roles, token }) {
     try {
       const payload = await apiRequest(path, { token });
       const loaded = unwrapPage(payload);
-      const visibleRows = module.preserveInactiveRows
-        ? loaded
-        : filterInactiveForNonAdmin(loaded, roles);
+      // Dentro de una práctica abierta, limita el listado al estudiante y al
+      // expediente seleccionados; las rutas de revisión son de alcance global.
+      const enrollmentScoped = workspace
+        ? loaded.filter((row) => Number(row.enrollmentId) === Number(workspace.id))
+        : loaded;
+      const isManagedDocumentList = accessibleAltLists.some((item) => item.path === path);
+      const visibleRows = module.preserveInactiveRows && isManagedDocumentList
+        ? enrollmentScoped
+        : filterInactiveForNonAdmin(enrollmentScoped, roles);
 
       setRows(visibleRows);
       setLoadedListPath(path);
@@ -332,7 +341,7 @@ export function useEndpointWorkspace({ module, roles, token }) {
   useEffect(() => {
     let active = true;
 
-    if (!module.prefillFromEnrollment) {
+    if (!module.prefillFromEnrollment || !showFormOperation) {
       setEnrollmentRows([]);
       setEnrollmentLoading(false);
       return undefined;
@@ -371,7 +380,7 @@ export function useEndpointWorkspace({ module, roles, token }) {
     return () => {
       active = false;
     };
-  }, [module, roles, token, apiRequest, isStudent]);
+  }, [module, roles, token, apiRequest, isStudent, showFormOperation]);
 
   useEffect(() => {
     if (
@@ -506,14 +515,14 @@ export function useEndpointWorkspace({ module, roles, token }) {
   }, [activeOperation, operationTabs]);
 
   useEffect(() => {
-    setActiveOperation(studentDirectDocumentMode ? "form" : "list");
+    setActiveOperation(studentDirectDocumentMode ? "form" : studentReadOnlyDetailMode ? "detail" : "list");
     setStudentAutoOpenedKey("");
     setListLoaded(false);
-  }, [module.id, studentDirectDocumentMode]);
+  }, [module.id, studentDirectDocumentMode, studentReadOnlyDetailMode]);
 
   useEffect(() => {
     if (
-      !studentDirectDocumentMode ||
+      !studentScopedDocumentMode ||
       !listLoaded ||
       loading ||
       enrollmentLoading
@@ -540,6 +549,15 @@ export function useEndpointWorkspace({ module, roles, token }) {
       return;
     }
 
+    if (studentReadOnlyDetailMode) {
+      const nextKey = `${module.id}:empty`;
+      if (studentAutoOpenedKey !== nextKey) {
+        setStudentAutoOpenedKey(nextKey);
+        setActiveOperation("detail");
+      }
+      return;
+    }
+
     const nextKey = `${module.id}:create`;
 
     if (studentAutoOpenedKey === nextKey) {
@@ -558,7 +576,8 @@ export function useEndpointWorkspace({ module, roles, token }) {
     module.id,
     rows,
     studentAutoOpenedKey,
-    studentDirectDocumentMode,
+    studentReadOnlyDetailMode,
+    studentScopedDocumentMode,
   ]);
 
   useEffect(() => {
@@ -596,7 +615,7 @@ export function useEndpointWorkspace({ module, roles, token }) {
           setReviewBody(buildReviewValue(module, payload, roles));
         }
 
-        setActiveOperation(requestedOperation);
+        setActiveOperation(studentReadOnlyDetailMode ? "detail" : requestedOperation);
         setMessage("Registro cargado");
       } catch (requestError) {
         if (active) {
@@ -614,7 +633,7 @@ export function useEndpointWorkspace({ module, roles, token }) {
     return () => {
       active = false;
     };
-  }, [hashValue, module, roles, token, apiRequest, visibleExtraActions]);
+  }, [hashValue, module, roles, token, apiRequest, visibleExtraActions, studentReadOnlyDetailMode]);
 
   async function submitStructured(
     path,
@@ -898,6 +917,8 @@ export function useEndpointWorkspace({ module, roles, token }) {
     canReview,
     canListPrimary,
     studentDirectDocumentMode,
+    studentReadOnlyDetailMode,
+    studentScopedDocumentMode,
     rows,
     enrollmentRows,
     selected,
@@ -905,8 +926,6 @@ export function useEndpointWorkspace({ module, roles, token }) {
     secondaryId,
     setSecondaryId,
     letterheadFile,
-    previewPath,
-    setPreviewPath,
     letterheadPicker,
     body,
     setBody,

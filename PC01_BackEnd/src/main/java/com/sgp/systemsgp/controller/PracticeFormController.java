@@ -14,21 +14,25 @@ package com.sgp.systemsgp.controller;
 
 import com.sgp.systemsgp.dto.practiceform.CreatePracticeFormRequest;
 import com.sgp.systemsgp.dto.practiceform.PracticeFormResponse;
-import com.sgp.systemsgp.dto.practiceform.SubmitPracticeFormResponseRequest;
-import com.sgp.systemsgp.dto.practiceform.UpdatePracticeFormInterpretationRequest;
 import com.sgp.systemsgp.service.PracticeFormService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
@@ -112,6 +116,12 @@ public class PracticeFormController {
                 authentication.getName());
     }
 
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ESTUDIANTE')")
+    public void deleteForm(Authentication authentication, @PathVariable Long id) {
+        practiceFormService.deleteForm(id, authentication.getName());
+    }
+
     @GetMapping("/{id}/pdf")
     @PreAuthorize("hasAnyRole('ESTUDIANTE','TUTOR_INSTITUCIONAL','DIRECTORA_INSTITUCION','TUTOR_PRACTICAS','DIRECTOR_PRACTICAS','ADMIN')")
     public org.springframework.http.ResponseEntity<byte[]> exportPdf(
@@ -120,6 +130,34 @@ public class PracticeFormController {
         return PdfResponseFactory.attachment(
                 practiceFormService.exportPdf(id, authentication.getName()),
                 "Instrumento de práctica " + id + ".pdf");
+    }
+
+    @GetMapping("/{id}/pdf/blank")
+    @PreAuthorize("hasAnyRole('ESTUDIANTE','TUTOR_INSTITUCIONAL','DIRECTORA_INSTITUCION','TUTOR_PRACTICAS','DIRECTOR_PRACTICAS','ADMIN')")
+    public org.springframework.http.ResponseEntity<byte[]> exportBlankPdf(
+            Authentication authentication,
+            @PathVariable Long id) {
+        return PdfResponseFactory.attachment(
+                practiceFormService.exportBlankPdf(id, authentication.getName()),
+                "Instrumento en blanco " + id + ".pdf");
+    }
+
+    @PostMapping(value = "/{id}/completed-pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ESTUDIANTE','TUTOR_INSTITUCIONAL','DIRECTORA_INSTITUCION')")
+    public PracticeFormResponse uploadCompletedPdf(
+            Authentication authentication,
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file) {
+        return practiceFormService.uploadCompletedPdf(id, authentication.getName(), file);
+    }
+
+    @GetMapping("/{id}/completed-pdf")
+    @PreAuthorize("hasAnyRole('ESTUDIANTE','TUTOR_INSTITUCIONAL','DIRECTORA_INSTITUCION','TUTOR_PRACTICAS','DIRECTOR_PRACTICAS','ADMIN')")
+    public ResponseEntity<byte[]> completedPdf(Authentication authentication, @PathVariable Long id) {
+        PracticeFormService.CompletedPdf file = practiceFormService.completedPdf(id, authentication.getName());
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).contentLength(file.size())
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(file.filename()).build().toString())
+                .body(file.data());
     }
 
     @PostMapping("/{id}/duplicate")
@@ -157,31 +195,4 @@ public class PracticeFormController {
                 authentication.getName());
     }
 
-    @PostMapping("/{id}/responses")
-    @PreAuthorize("hasAnyRole('ESTUDIANTE','TUTOR_INSTITUCIONAL','DIRECTORA_INSTITUCION')")
-    public PracticeFormResponse submitResponse(
-            Authentication authentication,
-            @PathVariable Long id,
-            @Valid @RequestBody SubmitPracticeFormResponseRequest request) {
-
-        return practiceFormService.submitResponse(
-                id,
-                authentication.getName(),
-                request);
-    }
-
-    @PatchMapping("/{id}/questions/{questionId}/interpretation")
-    @PreAuthorize("hasRole('ESTUDIANTE')")
-    public PracticeFormResponse updateInterpretation(
-            Authentication authentication,
-            @PathVariable Long id,
-            @PathVariable Long questionId,
-            @Valid @RequestBody UpdatePracticeFormInterpretationRequest request) {
-
-        return practiceFormService.updateInterpretation(
-                id,
-                questionId,
-                authentication.getName(),
-                request);
-    }
 }

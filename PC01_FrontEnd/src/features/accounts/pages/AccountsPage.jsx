@@ -28,7 +28,7 @@ import { DataTable } from '../../../components/ui/DataTable';
 import { EntitySelect } from '../../../components/ui/EntitySelect';
 import { SearchableSelect } from '../../../components/ui/SearchableSelect';
 import { FilterPanel } from '../../../components/ui/FilterPanel';
-import { Field, Input, PasswordInput, Select } from '../../../components/ui/FormControls';
+import { Field, Input, PasswordInput, Select, Textarea } from '../../../components/ui/FormControls';
 import { Modal } from '../../../components/ui/Modal';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { SectionCard } from '../../../components/ui/SectionCard';
@@ -45,6 +45,8 @@ const INITIAL_FORM = {
   institutionalEmail: '',
   phone: '',
   address: '',
+  academicTitles: [],
+  academicTitlesVerified: false,
   role: 'ROLE_ESTUDIANTE',
   alsoPracticeRole: false,
   facultyId: '',
@@ -55,7 +57,7 @@ const INITIAL_FORM = {
   gradeParallelId: '',
 };
 
-export function AccountsPage() {
+export function AccountsPage({ route = '' }) {
   const defaults = useInstitutionalContext();
   const { token } = useAuth();
   const confirm = useConfirm();
@@ -73,6 +75,15 @@ export function AccountsPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const params = new URLSearchParams(route.split('?')[1] || '');
+    const requestedRole = params.get('role');
+    if (params.get('action') !== 'create' || !ROLES.includes(requestedRole)) return;
+    setFilters(current => ({ ...current, role: requestedRole }));
+    setForm(accountFormForRole(requestedRole, defaults));
+    setActiveView('create');
+  }, [defaults, route]);
 
   const loadAccounts = useCallback(async () => {
     setLoading(true);
@@ -357,6 +368,43 @@ export function AccountsPage() {
               )}
             </Field>
           ))}
+          {form.role !== 'ROLE_ESTUDIANTE' && (
+            <Field className="md:col-span-3" label="Títulos académicos">
+              <Textarea
+                aria-label="Títulos académicos"
+                maxLength={1600}
+                placeholder={'Un título por línea\nEj.: Magíster en Educación'}
+                rows={3}
+                value={(form.academicTitles || []).join('\n')}
+                onChange={(event) => setForm((current) => ({
+                  ...current,
+                  academicTitles: event.target.value
+                    .split('\n')
+                    .map((title) => title.trim())
+                    .filter(Boolean)
+                    .slice(0, 10),
+                  academicTitlesVerified: false,
+                }))}
+              />
+              <span className="mt-1 block text-xs text-muted">Escribe cada denominación tal como consta en el título. No se inventan ni convierten abreviaturas.</span>
+              {(form.academicTitles || []).length > 0 && (
+                <div className="mt-3 space-y-2">
+                  <label className="flex items-start gap-2 text-sm text-heading">
+                    <input
+                      checked={form.academicTitlesVerified}
+                      className="mt-1 size-4 accent-primary"
+                      onChange={(event) => setFormField('academicTitlesVerified', event.target.checked)}
+                      type="checkbox"
+                    />
+                    <span>Confirmo que las denominaciones fueron verificadas en el registro oficial correspondiente.</span>
+                  </label>
+                  <a className="text-sm font-medium text-link underline" href="https://www.senescyt.gob.ec/consulta-titulos-web/faces/vista/consulta/consulta.xhtml" rel="noreferrer" target="_blank">
+                    Consultar títulos en SENESCYT
+                  </a>
+                </div>
+              )}
+            </Field>
+          )}
           {filters.role ? (
             <Field label="Rol">
               <Input aria-readonly="true" readOnly value={formatRole(form.role)} />
@@ -589,6 +637,7 @@ function cleanAccountPayload(form) {
   const payload = Object.fromEntries(
     Object.entries(form)
       .filter(([key]) => key !== 'alsoPracticeRole')
+      .filter(([key]) => key !== 'academicTitles' || form.role !== 'ROLE_ESTUDIANTE')
       .filter(([key]) => key !== 'facultyId' || ['ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS'].includes(form.role))
       .filter(([key]) => key !== 'careerId' || ['ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS'].includes(form.role))
       .filter(([key]) => key !== 'academicCycleId' || accountRoleUsesAcademicCycle(form.role))

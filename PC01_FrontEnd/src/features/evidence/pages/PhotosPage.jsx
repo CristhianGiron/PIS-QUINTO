@@ -67,6 +67,7 @@ export function PhotosPage() {
   const [practiceDate, setPracticeDate] = useState('');
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [evidencePdfBusyId, setEvidencePdfBusyId] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [activeView, setActiveView] = useState(isStudent ? 'mine' : 'review');
@@ -230,6 +231,27 @@ export function PhotosPage() {
     }
   }
 
+  async function handleDownloadEvidenceGrid(enrollmentId) {
+    if (!enrollmentId) return;
+    setError('');
+    setEvidencePdfBusyId(String(enrollmentId));
+    try {
+      const blob = await apiBlob(`/api/practice-photos/enrollment/${enrollmentId}/pdf`, token);
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = 'Evidencias-fotograficas-APA7.pdf';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    } catch (requestError) {
+      setError(requestError.message || 'No se pudo generar el PDF de evidencias.');
+    } finally {
+      setEvidencePdfBusyId('');
+    }
+  }
+
   const approvedEnrollments = enrollments.filter(isActiveApprovedEnrollment);
   const filteredReviewPhotos = useMemo(
     () => filterPhotos(reviewPhotos, reviewFilters),
@@ -335,23 +357,36 @@ export function PhotosPage() {
       )}
 
       {isStudent && activeView === 'mine' && (
-        <PhotoSection
-          canDelete={!workspace || (workspace.status === 'APPROVED' && !workspace.archived && workspace.courseActive !== false)}
-          emptyText="Aun no has subido evidencias fotograficas."
-          photos={myPhotos}
-          showStudent={false}
-          title="Mis evidencias"
-          token={token}
-          onDelete={handleDelete}
-          onDownload={handleDownload}
-          onOpen={setFullscreenPhoto}
-        />
+        <>
+          {!workspace && approvedEnrollments.length > 1 && <div className="max-w-xl">
+            <Field label="Práctica para consultar sus evidencias">
+              <SearchableSelect options={approvedEnrollments.map(enrollment => ({ value: String(enrollment.id), label: enrollmentLabel(enrollment) }))}
+                value={String(selectedEnrollmentId || '')} onChange={setSelectedEnrollmentId}
+                placeholder="Seleccionar práctica" searchPlaceholder="Buscar práctica" />
+            </Field>
+          </div>}
+          <PhotoSection
+            canDelete={!workspace || (workspace.status === 'APPROVED' && !workspace.archived && workspace.courseActive !== false)}
+            emptyText="Aún no has subido evidencias fotográficas a esta práctica."
+            photos={myPhotos.filter(photo => String(photo.enrollmentId) === String(workspace?.id || selectedEnrollmentId || ''))}
+            showStudent={false}
+            title="Mis evidencias"
+            token={token}
+            pdfBusy={String(evidencePdfBusyId) === String(workspace?.id || selectedEnrollmentId || '')}
+            onDownloadEvidenceGrid={() => handleDownloadEvidenceGrid(workspace?.id || selectedEnrollmentId)}
+            onDelete={handleDelete}
+            onDownload={handleDownload}
+            onOpen={setFullscreenPhoto}
+          />
+        </>
       )}
       {canReview && activeView === 'review' && canGroupReviewPhotos && (
         <GroupedPhotoSection
           emptyText="No hay evidencias pendientes de revision."
           photos={filteredReviewPhotos}
           token={token}
+          pdfBusyId={evidencePdfBusyId}
+          onDownloadEvidenceGrid={handleDownloadEvidenceGrid}
           onDownload={handleDownload}
           onOpen={setFullscreenPhoto}
         />
@@ -446,9 +481,9 @@ function PracticeAttachmentsPanel({ apiRequest, workspace, token, isStudent, can
       {key:'originalFilename',header:'Documento'}, ...(!isStudent ? [{key:'studentIdentity',header:'Estudiante',render:r=><PersonCell person={r} fallback="Estudiante"/>}] : []),
       {key:'courseName',header:'Paralelo'}, {key:'description',header:'Descripción',render:r=>r.description||'—'},
       {key:'uploadedAt',header:'Fecha',render:r=>r.uploadedAt?new Date(r.uploadedAt).toLocaleDateString():'—'},
-      {key:'actions',header:'Acciones',render:r=><SecondaryButton icon={Download} onClick={()=>download(r)}>Descargar</SecondaryButton>},
+      {key:'actions',header:'Acciones',render:r=><ActionMenu label={`Opciones de ${r.originalFilename || 'anexo'}`} actions={[{key:'download',label:'Descargar PDF',icon:Download,onClick:()=>download(r)}]} />},
     ]} rows={rows} emptyText="Todavía no hay anexos PDF." onRowClick={download} />}
-  </SectionCard>;
+  </SectionCard>
 }
 
 function isActiveApprovedEnrollment(enrollment) {
@@ -464,10 +499,12 @@ function PhotoSection({
   showStudent = true,
   onDelete,
   onDownload,
+  onDownloadEvidenceGrid,
+  pdfBusy = false,
   onOpen,
 }) {
   return (
-    <SectionCard title={title} action={<span className="text-sm text-body">{photos.length}</span>}>
+    <SectionCard title={title} action={<div className="flex flex-wrap items-center gap-2"><span className="text-sm text-body">{photos.length}</span>{photos.length > 0 && onDownloadEvidenceGrid && <SecondaryButton className="!w-auto" icon={Download} loading={pdfBusy} onClick={onDownloadEvidenceGrid} type="button">PDF de evidencias</SecondaryButton>}</div>}>
       {photos.length === 0 ? (
         <EmptyState text={emptyText} />
       ) : (
@@ -616,7 +653,7 @@ function enrollmentLabelFromPhoto(photo) {
   ].filter(Boolean).join(' - ');
 }
 
-function GroupedPhotoSection({ photos, token, emptyText, onDownload, onOpen }) {
+function GroupedPhotoSection({ photos, token, emptyText, onDownload, onOpen, onDownloadEvidenceGrid, pdfBusyId = '' }) {
   const groups = groupPhotosByEnrollment(photos);
 
   if (photos.length === 0) {
@@ -631,7 +668,7 @@ function GroupedPhotoSection({ photos, token, emptyText, onDownload, onOpen }) {
     <div className="space-y-5">
       {groups.map((group) => (
         <SectionCard
-          action={<span className="text-sm text-body">{group.photos.length}</span>}
+          action={<div className="flex flex-wrap items-center gap-2"><span className="text-sm text-body">{group.photos.length}</span><SecondaryButton className="!w-auto" disabled={!group.photos.length} icon={Download} loading={String(pdfBusyId) === group.key} onClick={() => onDownloadEvidenceGrid?.(group.key)} type="button">PDF de evidencias</SecondaryButton></div>}
           description={group.description}
           key={group.key}
           title={group.label}

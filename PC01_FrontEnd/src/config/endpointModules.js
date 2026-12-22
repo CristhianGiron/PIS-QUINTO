@@ -48,6 +48,7 @@ const DOCUMENT_PREFILL_HIDDEN_FIELDS = ['courseId', 'educationalInstitutionId'];
 export const DOCUMENT_MODULES = [
   {
     id: 'activity-plans',
+    preserveInactiveRows: true,
     title: 'L.2. Plan de Actividades',
     documentOrder: 2,
     pdfFilename: 'L.2. Plan de Actividades.pdf',
@@ -56,6 +57,7 @@ export const DOCUMENT_MODULES = [
     listRoles: STUDENT_ROLES,
     altLists: [
       { label: 'Por revisar', path: '/api/activity-plans/review/summary', roles: PRACTICE_TUTOR_ROLES },
+      { label: 'Enviados', path: '/api/activity-plans/submitted/summary', roles: ['ROLE_ADMIN', 'ROLE_DIRECTOR_PRACTICAS'] },
     ],
     createPath: '/api/activity-plans',
     createRoles: STUDENT_ROLES,
@@ -87,6 +89,7 @@ export const DOCUMENT_MODULES = [
   },
   {
     id: 'practice-reports',
+    preserveInactiveRows: true,
     title: 'L.1. Informe de Actividades Cumplidas',
     documentOrder: 1,
     pdfFilename: 'L.1. Informe de Actividades Cumplidas.pdf',
@@ -95,6 +98,7 @@ export const DOCUMENT_MODULES = [
     listRoles: STUDENT_ROLES,
     altLists: [
       { label: 'Por revisar', path: '/api/practice-reports/review/summary', roles: PRACTICE_TUTOR_ROLES },
+      { label: 'Enviados', path: '/api/practice-reports/submitted/summary', roles: ['ROLE_ADMIN', 'ROLE_DIRECTOR_PRACTICAS'] },
     ],
     createPath: '/api/practice-reports',
     createRoles: STUDENT_ROLES,
@@ -127,6 +131,7 @@ export const DOCUMENT_MODULES = [
   },
   {
     id: 'final-reports',
+    preserveInactiveRows: true,
     title: 'L.3. Informe Tutor Institucional',
     documentOrder: 3,
     pdfFilename: 'L.3. Informe Tutor Institucional.pdf',
@@ -225,8 +230,11 @@ export const DOCUMENT_MODULES = [
   },
   {
     id: 'activity-evaluations',
+    preserveInactiveRows: true,
     title: 'L.4. Evaluación de Actividades',
     documentOrder: 4,
+    studentReadOnlyDetail: true,
+    studentReadOnlyDetailEmptyText: 'La evaluación aparecerá aquí cuando el tutor de prácticas la registre.',
     pdfFilename: 'L.4. Evaluación de Actividades.pdf',
     roles: ['ROLE_ESTUDIANTE', ...PRACTICE_DOCUMENT_READ_ROLES],
     listPath: '/api/activity-evaluations/me',
@@ -277,8 +285,11 @@ export const DOCUMENT_MODULES = [
   },
   {
     id: 'follow-up',
+    preserveInactiveRows: true,
     title: 'L.5. Reporte de Seguimiento',
     documentOrder: 5,
+    studentReadOnlyDetail: true,
+    studentReadOnlyDetailEmptyText: 'El reporte aparecerá aquí cuando el tutor de prácticas lo registre.',
     pdfFilename: 'L.5. Reporte de Seguimiento.pdf',
     roles: ['ROLE_ESTUDIANTE', ...PRACTICE_DOCUMENT_READ_ROLES],
     listPath: '/api/practice-follow-up-reports/me',
@@ -326,6 +337,7 @@ export const DOCUMENT_MODULES = [
   },
   {
     id: 'completed-records',
+    preserveInactiveRows: true,
     title: 'L.6. Registro de Actividades Cumplidas',
     documentOrder: 6,
     pdfFilename: 'L.6. Registro de Actividades Cumplidas.pdf',
@@ -334,6 +346,7 @@ export const DOCUMENT_MODULES = [
     listRoles: STUDENT_ROLES,
     altLists: [
       { label: 'Por revisar', path: '/api/completed-activity-records/review/summary', roles: PRACTICE_TUTOR_ROLES },
+      { label: 'Enviados', path: '/api/completed-activity-records/submitted/summary', roles: ['ROLE_ADMIN', 'ROLE_DIRECTOR_PRACTICAS'] },
     ],
     createPath: '/api/completed-activity-records',
     createRoles: STUDENT_ROLES,

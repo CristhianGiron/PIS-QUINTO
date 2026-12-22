@@ -17,6 +17,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 import java.util.Set;
+import java.util.List;
 
 @Data
 @Builder
@@ -37,6 +38,10 @@ public class AccountResponse {
     private String phone;
 
     private String address;
+
+    private List<String> academicTitles;
+
+    private boolean academicTitlesVerified;
 
     private Set<String> roles;
 

@@ -133,11 +133,11 @@ public class ActivityPlanService {
         List<ActivityPlan> plans = activityPlanRepository
                 .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username)
                 .stream()
-                .filter(plan -> isVisibleToReviewers(plan.getStatus()))
-                .filter(plan -> !plan.isPracticeTutorApproved())
+                .filter(plan -> isVisibleToReviewers(plan.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L2, plan.getId()))
                 .toList();
 
-        return mapPlansToResponses(plans);
+        return plans.stream().map(plan -> getById(plan.getId(), username)).toList();
     }
 
     public List<ReviewableDocumentSummaryResponse> reviewQueueSummaries(String username) {
@@ -145,21 +145,31 @@ public class ActivityPlanService {
         List<ActivityPlan> plans = activityPlanRepository
                 .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username)
                 .stream()
-                .filter(plan -> isVisibleToReviewers(plan.getStatus()))
-                .filter(plan -> !plan.isPracticeTutorApproved())
+                .filter(plan -> isVisibleToReviewers(plan.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L2, plan.getId()))
                 .toList();
 
         return mapPlansToSummaries(plans);
     }
 
     public List<ActivityPlanResponse> submittedDocuments(String username) {
-        getAccount(username);
-        return List.of();
+        Account account = getAccount(username);
+        return activityPlanRepository.findByDeletedFalse().stream()
+                .filter(plan -> isVisibleToReviewers(plan.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L2, plan.getId()))
+                .filter(plan -> canViewDirectorQueue(plan.getCourse(), account))
+                .map(plan -> getById(plan.getId(), username))
+                .toList();
     }
 
     public List<ReviewableDocumentSummaryResponse> submittedDocumentSummaries(String username) {
-        getAccount(username);
-        return List.of();
+        Account account = getAccount(username);
+        List<ActivityPlan> plans = activityPlanRepository.findByDeletedFalse().stream()
+                .filter(plan -> isVisibleToReviewers(plan.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L2, plan.getId()))
+                .filter(plan -> canViewDirectorQueue(plan.getCourse(), account))
+                .toList();
+        return mapPlansToSummaries(plans);
     }
 
     public ActivityPlanResponse getDefaults(
@@ -208,8 +218,16 @@ public class ActivityPlanService {
         Account account = getAccount(username);
 
         validateCanView(plan, account);
-
-        return mapToResponse(plan);
+        ActivityPlanResponse response = mapToResponse(plan);
+        if (plan.getStatus() == ActivityPlanStatus.DRAFT && !plan.getStudent().getId().equals(account.getId())) {
+            var submitted = documentVersions.publishedSnapshot(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L2, id, username, ActivityPlanResponse.class);
+            if (submitted.isPresent()) {
+                response = submitted.get();
+                response.setStatus(plan.getStatus().name());
+                response.setPendingStudentUpdate(true);
+            }
+        }
+        return response;
     }
 
     public byte[] exportApprovedPdf(Long id, String username) {
@@ -220,11 +238,28 @@ public class ActivityPlanService {
     }
 
     public byte[] exportCurrentPdf(Long id, String username) {
+        var document = getById(id, username);
+        if (document.isPendingStudentUpdate()) {
+            byte[] retained = documentVersions.retainedPdf(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L2, id);
+            if (retained == null) throw new NotFoundException("La última versión enviada no tiene un PDF conservado");
+            return retained;
+        }
         return renderPdf(id, username, false);
     }
 
     @Transactional
     public byte[] previewPdf(Long id, String username) {
+        ActivityPlanResponse plan = getById(id, username);
+        if (plan.isPendingStudentUpdate()) {
+            byte[] retained = documentVersions.retainedPdf(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L2, id);
+            if (retained == null) throw new NotFoundException("La última versión enviada no tiene un PDF conservado");
+            return PdfPreview.mark(retained);
+        }
+        if ("APPROVED".equals(plan.getStatus())) {
+            byte[] retained = documentVersions.retainedPdf(
+                    com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L2, id);
+            if (retained != null) return PdfPreview.mark(retained);
+        }
         return PdfPreview.mark(renderPdf(id, username, false));
     }
 
@@ -289,7 +324,7 @@ public class ActivityPlanService {
 
         validateStudentOwnsPlan(student, plan);
         validateEditable(plan);
-        documentVersions.baseline(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L2,plan.getId(),plan.getEnrollment(),username,mapToResponse(plan),null);
+        documentVersions.baseline(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L2,plan.getId(),plan.getEnrollment(),username,mapToResponse(plan),() -> renderPdf(plan.getId(),username,false));
 
         if (request.getEducationalInstitutionId() != null) {
             Institution institution = resolveEducationalInstitution(
@@ -333,7 +368,7 @@ public class ActivityPlanService {
         plan.setSubmittedAt(LocalDateTime.now());
 
         activityPlanRepository.save(plan);
-        documentVersions.record(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L2,plan.getId(),plan.getEnrollment(),username,"SUBMITTED",mapToResponse(plan),"APPROVED".equals(plan.getStatus().name()) ? () -> renderPdf(plan.getId(),username,true) : null);
+        documentVersions.record(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L2,plan.getId(),plan.getEnrollment(),username,"SUBMITTED",mapToResponse(plan),() -> renderPdf(plan.getId(),username,false));
         notificationService.notifyActivityPlanSubmitted(plan);
 
         return mapToResponse(plan);
@@ -464,7 +499,8 @@ public class ActivityPlanService {
             return;
         }
 
-        if (isVisibleToReviewers(plan.getStatus())
+        if ((isVisibleToReviewers(plan.getStatus())
+                || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L2, plan.getId()))
                 && (isAssignedPracticeTutor(plan, account)
                 || hasRole(account, RoleName.ROLE_ADMIN)
                 || isDirectorForCourse(plan.getCourse(), account))) {
@@ -562,7 +598,7 @@ public class ActivityPlanService {
 
     private void moveToDraftAfterStudentUpdate(ActivityPlan plan) {
 
-        if (plan.getStatus() == ActivityPlanStatus.SUBMITTED) {
+        if (plan.getStatus() == ActivityPlanStatus.SUBMITTED || plan.getStatus() == ActivityPlanStatus.NEEDS_CORRECTION) {
             plan.setStatus(ReviewWorkflowStateMachine.transition(
                     plan.getStatus(),
                     ActivityPlanStatus.DRAFT,
@@ -1157,6 +1193,7 @@ public class ActivityPlanService {
                 .id(plan.getId())
                 .documentType("ACTIVITY_PLAN")
                 .status(plan.getStatus().name())
+                .pendingStudentUpdate(plan.getStatus() == ActivityPlanStatus.DRAFT && documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L2, plan.getId()))
                 .reviewCycle(plan.getReviewCycle())
                 .enrollmentId(plan.getEnrollment().getId())
                 .courseId(course.getId())
@@ -1166,6 +1203,7 @@ public class ActivityPlanService {
                 .studentId(plan.getStudent().getId())
                 .studentUsername(plan.getStudent().getUsername())
                 .studentFullName(plan.getStudentFullName())
+                .studentProfileImageUrl(plan.getStudent().getProfileImage() != null ? "/api/account/" + plan.getStudent().getId() + "/image" : null)
                 .studentIdentification(plan.getStudentIdentification())
                 .academicCycleName(academicCycleName(plan.getStudent()))
                 .educationalInstitutionId(plan.getEducationalInstitution().getId())
@@ -1202,16 +1240,7 @@ public class ActivityPlanService {
     }
 
     private String accountFullName(Account account) {
-
-        if (account == null || account.getPerson() == null) {
-            return accountUsername(account);
-        }
-
-        String fullName = joinNames(
-                account.getPerson().getNames(),
-                account.getPerson().getLastNames());
-
-        return fullName != null ? fullName : account.getUsername();
+        return account == null ? null : DocumentPdfData.name(account);
     }
 
     private String academicCycleName(Account account) {

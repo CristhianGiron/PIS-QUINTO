@@ -911,6 +911,7 @@ public class EnrollmentService {
                 .courseName(course.getName())
                 .practiceId(enrollment.getPractice()==null?null:enrollment.getPractice().getId())
                 .practiceName(enrollment.getPractice()==null?course.getName():enrollment.getPractice().getName())
+                .practiceColor(enrollment.getPractice()==null?"#355C7D":enrollment.getPractice().getColor())
                 .courseActive(course.isActive())
                 .groupId(
                         group != null

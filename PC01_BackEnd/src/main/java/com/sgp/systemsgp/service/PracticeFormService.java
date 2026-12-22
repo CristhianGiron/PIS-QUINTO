@@ -15,15 +15,9 @@ package com.sgp.systemsgp.service;
 import com.sgp.systemsgp.dto.practiceform.CreatePracticeFormOptionRequest;
 import com.sgp.systemsgp.dto.practiceform.CreatePracticeFormQuestionRequest;
 import com.sgp.systemsgp.dto.practiceform.CreatePracticeFormRequest;
-import com.sgp.systemsgp.dto.practiceform.PracticeFormAnswerRequest;
-import com.sgp.systemsgp.dto.practiceform.PracticeFormAnswerResponse;
 import com.sgp.systemsgp.dto.practiceform.PracticeFormOptionResponse;
 import com.sgp.systemsgp.dto.practiceform.PracticeFormQuestionResponse;
-import com.sgp.systemsgp.dto.practiceform.PracticeFormQuestionTabulationResponse;
 import com.sgp.systemsgp.dto.practiceform.PracticeFormResponse;
-import com.sgp.systemsgp.dto.practiceform.PracticeFormResponseSummary;
-import com.sgp.systemsgp.dto.practiceform.SubmitPracticeFormResponseRequest;
-import com.sgp.systemsgp.dto.practiceform.UpdatePracticeFormInterpretationRequest;
 import com.sgp.systemsgp.enums.EnrollmentStatus;
 import com.sgp.systemsgp.enums.InstitutionType;
 import com.sgp.systemsgp.enums.PracticeFormKind;
@@ -39,30 +33,28 @@ import com.sgp.systemsgp.model.Enrollment;
 import com.sgp.systemsgp.model.Institution;
 import com.sgp.systemsgp.model.Person;
 import com.sgp.systemsgp.model.StudentPracticeForm;
-import com.sgp.systemsgp.model.StudentPracticeFormAnswer;
 import com.sgp.systemsgp.model.StudentPracticeFormOption;
 import com.sgp.systemsgp.model.StudentPracticeFormQuestion;
-import com.sgp.systemsgp.model.StudentPracticeFormResponse;
+import com.sgp.systemsgp.model.StudentPracticeFormPdf;
 import com.sgp.systemsgp.service.pdf.PdfExportService;
 import com.sgp.systemsgp.repository.AccountRepository;
 import com.sgp.systemsgp.repository.EnrollmentRepository;
 import com.sgp.systemsgp.repository.StudentPracticeFormRepository;
-import com.sgp.systemsgp.repository.StudentPracticeFormResponseRepository;
+import com.sgp.systemsgp.repository.StudentPracticeFormPdfRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -75,9 +67,10 @@ import java.util.stream.Collectors;
 public class PracticeFormService {
 
     private static final int MAX_SCALE_RANGE = 20;
+    private static final long MAX_COMPLETED_PDF_SIZE = 20L * 1024L * 1024L;
 
     private final StudentPracticeFormRepository practiceFormRepository;
-    private final StudentPracticeFormResponseRepository practiceFormResponseRepository;
+    private final StudentPracticeFormPdfRepository practiceFormPdfRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final AccountRepository accountRepository;
     private final PracticeAccessService practiceAccessService;
@@ -163,7 +156,7 @@ public class PracticeFormService {
                 .findByTargetAccount_UsernameAndFormKindAndStatusInAndDeletedFalseOrderByCreatedAtDesc(
                         username,
                         PracticeFormKind.INTERVIEW,
-                        List.of(PracticeFormStatus.SENT, PracticeFormStatus.ANSWERED))
+                        List.of(PracticeFormStatus.SENT, PracticeFormStatus.PDF_RECEIVED))
                 .stream()
                 .map(form -> mapToResponse(form, false))
                 .toList();
@@ -188,101 +181,98 @@ public class PracticeFormService {
 
         validateCanView(form, account);
 
-        return mapToResponse(form, true, isTargetAccount(form, account));
+        return mapToResponse(form, true);
     }
 
     public byte[] exportPdf(Long id, String username) {
         PracticeFormResponse form = getById(id, username);
-        return exportPdf(form);
+        if (form.getCompletedPdfUrl() != null) return completedPdf(id, username).data();
+        return exportBlankPdf(id, username);
     }
 
-    public byte[] exportPdfForEnrollment(Long id,Long enrollmentId,String username){
-        PracticeFormResponse form=getById(id,username);
-        if(!Objects.equals(form.getEnrollmentId(),enrollmentId))throw new AccessDeniedException("El instrumento no pertenece a esta práctica");
-        return exportPdf(form);
-    }
-
-    private byte[] exportPdf(PracticeFormResponse form) {
-        String kind = form.getFormKind() == PracticeFormKind.OBSERVATION
-                ? "Ficha de observación" : "Entrevista";
-        List<PdfExportService.PdfField> general = new ArrayList<>();
-        general.add(pdfExportService.field("@subheading", "Datos del instrumento"));
-        general.add(pdfExportService.field("Tipo", kind));
-        general.add(pdfExportService.field("Título", form.getTitle()));
-        general.add(pdfExportService.field("Descripción", form.getDescription()));
-        general.add(pdfExportService.field("Estudiante", form.getStudentFullName()));
-        general.add(pdfExportService.field("Paralelo", form.getCourseName()));
-        general.add(pdfExportService.field("Institución", form.getEducationalInstitutionName()));
-        general.add(pdfExportService.field("Asignado a", form.getTarget()));
-        general.add(pdfExportService.field("Estado", readableFormStatus(form.getStatus())));
-        general.add(pdfExportService.field("Creado", form.getCreatedAt()));
-        if (form.getResponse() != null) {
-            general.add(pdfExportService.field("Respondido por", form.getResponse().getRespondent()));
-            general.add(pdfExportService.field("Respondido", form.getResponse().getSubmittedAt()));
+    public byte[] exportBlankPdf(Long id, String username) {
+        PracticeFormResponse form = getById(id, username);
+        if (form.getFormKind() != PracticeFormKind.INTERVIEW
+                && form.getFormKind() != PracticeFormKind.OBSERVATION) {
+            throw new BadRequestException("La descarga en blanco no está disponible para este instrumento.");
         }
+        List<PdfExportService.PdfInterviewQuestion> questions = (form.getQuestions() == null
+                ? List.<PracticeFormQuestionResponse>of() : form.getQuestions()).stream()
+                .map(question -> new PdfExportService.PdfInterviewQuestion(
+                        question.getOrder(), question.getPrompt(), "", question.getType().name(),
+                        question.getOptions() == null ? List.of() : question.getOptions().stream()
+                                .map(PracticeFormOptionResponse::getLabel).toList(),
+                        question.getScaleMin(), question.getScaleMax(), question.getObservationSection(),
+                        question.getAnswerLabel()))
+                .toList();
+        boolean observation = form.getFormKind() == PracticeFormKind.OBSERVATION;
+        String studentName = observation ? form.getStudentFullName() : null;
+        String tutorName = observation ? form.getInstitutionalTutorName() : null;
+        return pdfExportService.createPracticeFormPdf(form.getTitle(), questions, studentName, tutorName, null,
+                true, observation,
+                form.getEducationalInstitutionName(), form.getCourseName());
+    }
 
-        List<PdfExportService.PdfSection> sections = new ArrayList<>();
-        sections.add(pdfExportService.section("Información general", general));
-        for (PracticeFormQuestionResponse question : form.getQuestions()) {
-            List<PdfExportService.PdfField> fields = new ArrayList<>();
-            fields.add(pdfExportService.field("@paragraph", question.getPrompt()));
-            fields.add(pdfExportService.field("Tipo de pregunta", readableQuestionType(question.getType())));
-            if (question.getOptions() != null && !question.getOptions().isEmpty()) {
-                fields.add(pdfExportService.field("Opciones", question.getOptions().stream()
-                        .map(PracticeFormOptionResponse::getLabel).collect(Collectors.joining("\n"))));
-            }
-            fields.add(pdfExportService.field("Respuesta", answerText(question.getAnswer())));
-            if (StringUtils.hasText(question.getStudentInterpretation())) {
-                fields.add(pdfExportService.field("Interpretación", question.getStudentInterpretation()));
-            }
-            PracticeFormQuestionTabulationResponse tabulation = question.getTabulation();
-            if (tabulation != null && tabulation.isTabulable()) {
-                if (tabulation.getCounts() != null && !tabulation.getCounts().isEmpty()) {
-                    fields.add(pdfExportService.field("Resultados", tabulation.getCounts().entrySet().stream()
-                            .map(entry -> entry.getKey() + ": " + entry.getValue())
-                            .collect(Collectors.joining("\n"))));
-                }
-                if (tabulation.getNumericAverage() != null) {
-                    fields.add(pdfExportService.field("Promedio", tabulation.getNumericAverage()));
-                }
-            }
-            int order = question.getOrder() == null ? sections.size() : question.getOrder();
-            sections.add(pdfExportService.section("Pregunta " + order, fields));
+    @Transactional
+    public PracticeFormResponse uploadCompletedPdf(Long id, String username, MultipartFile file) {
+        StudentPracticeForm form = getForm(id);
+        Account uploader = getAccount(username);
+        validateCanUploadPdf(form, uploader);
+        PracticeAccessService.requireOperationalEnrollment(form.getEnrollment());
+        if (form.getStatus() != PracticeFormStatus.SENT && form.getStatus() != PracticeFormStatus.PDF_RECEIVED) {
+            throw new BadRequestException("El formulario debe estar enviado antes de adjuntar el PDF firmado");
         }
-        String title = StringUtils.hasText(form.getTitle()) ? form.getTitle() : kind;
-        return pdfExportService.createPdf(kind + ": " + title, sections);
-    }
-
-    private String answerText(PracticeFormAnswerResponse answer) {
-        if (answer == null) return "Sin respuesta registrada";
-        if (StringUtils.hasText(answer.getTextAnswer())) return answer.getTextAnswer();
-        if (answer.getNumberAnswer() != null) return answer.getNumberAnswer().toPlainString();
-        if (answer.getBooleanAnswer() != null) return answer.getBooleanAnswer() ? "Sí" : "No";
-        if (answer.getSelectedOptions() != null && !answer.getSelectedOptions().isEmpty()) {
-            return String.join("\n", answer.getSelectedOptions());
+        if (file == null || file.isEmpty()) {
+            throw new BadRequestException("Selecciona el PDF completado y firmado");
         }
-        return "Sin respuesta registrada";
+        if (file.getSize() > MAX_COMPLETED_PDF_SIZE) {
+            throw new BadRequestException("El PDF escaneado no puede superar 20 MB");
+        }
+        String filename = StringUtils.cleanPath(Objects.requireNonNullElse(file.getOriginalFilename(), "formulario-firmado.pdf"));
+        if (filename.contains("..") || !filename.toLowerCase(Locale.ROOT).endsWith(".pdf")) {
+            throw new BadRequestException("El archivo debe ser un PDF válido");
+        }
+        try {
+            byte[] data = file.getBytes();
+            if (data.length < 5 || data[0] != '%' || data[1] != 'P' || data[2] != 'D' || data[3] != 'F' || data[4] != '-') {
+                throw new BadRequestException("El archivo seleccionado no contiene un documento PDF válido");
+            }
+            form.setCompletedPdfFilename(filename);
+            form.setCompletedPdfSize((long) data.length);
+            form.setCompletedPdfUploadedBy(uploader);
+            form.setCompletedPdfUploadedAt(LocalDateTime.now());
+            form.setStatus(PracticeFormStatus.PDF_RECEIVED);
+            practiceFormRepository.save(form);
+            StudentPracticeFormPdf pdf = practiceFormPdfRepository.findByFormId(form.getId())
+                    .orElseGet(() -> new StudentPracticeFormPdf(form, data));
+            pdf.setData(data);
+            practiceFormPdfRepository.save(pdf);
+            return mapToResponse(form, true);
+        } catch (java.io.IOException exception) {
+            throw new BadRequestException("No se pudo leer el PDF seleccionado");
+        }
     }
 
-    private String readableQuestionType(PracticeFormQuestionType type) {
-        if (type == null) return "Pregunta";
-        return switch (type) {
-            case OPEN_TEXT -> "Respuesta abierta";
-            case SINGLE_CHOICE -> "Opción única";
-            case MULTIPLE_CHOICE -> "Selección múltiple";
-            case YES_NO -> "Sí / No";
-            case SCALE -> "Escala";
-            case NUMBER -> "Número";
-        };
+    public CompletedPdf completedPdf(Long id, String username) {
+        StudentPracticeForm form = getForm(id);
+        validateCanView(form, getAccount(username));
+        StudentPracticeFormPdf pdf = practiceFormPdfRepository.findByFormId(form.getId())
+                .orElseThrow(() -> new NotFoundException("Todavía no se ha subido el PDF completado"));
+        if (pdf.getData() == null) {
+            throw new NotFoundException("Todavía no se ha subido el PDF completado");
+        }
+        return new CompletedPdf(pdf.getData(), form.getCompletedPdfFilename(), form.getCompletedPdfSize());
     }
 
-    private String readableFormStatus(PracticeFormStatus status) {
-        if (status == null) return "Sin estado";
-        return switch (status) {
-            case DRAFT -> "Borrador";
-            case SENT -> "Enviada";
-            case ANSWERED -> "Respondida";
-        };
+    public record CompletedPdf(byte[] data, String filename, Long size) { }
+
+    public byte[] exportPdfForEnrollment(Long id, Long enrollmentId, String username) {
+        PracticeFormResponse form = getById(id, username);
+        if (!Objects.equals(form.getEnrollmentId(), enrollmentId)) {
+            throw new AccessDeniedException("El instrumento no pertenece a esta práctica");
+        }
+        if (form.getCompletedPdfUrl() != null) return completedPdf(id, username).data();
+        return exportBlankPdf(id, username);
     }
 
     @Transactional
@@ -317,7 +307,7 @@ public class PracticeFormService {
 
         practiceFormRepository.save(form);
 
-        return mapToResponse(form, true, true);
+        return mapToResponse(form, true);
     }
 
     @Transactional
@@ -337,7 +327,7 @@ public class PracticeFormService {
 
         practiceFormRepository.save(form);
 
-        return mapToResponse(form, true, true);
+        return mapToResponse(form, true);
     }
 
     @Transactional
@@ -373,85 +363,18 @@ public class PracticeFormService {
     }
 
     @Transactional
-    public PracticeFormResponse submitResponse(
-            Long id,
-            String username,
-            SubmitPracticeFormResponseRequest request) {
-
-        StudentPracticeForm form = getForm(id);
-        Account respondent = getAccount(username);
-        boolean draft = Boolean.TRUE.equals(request.getDraft());
-
-        validateCanRespond(form, respondent);
-        PracticeAccessService.requireOperationalEnrollment(form.getEnrollment());
-        validateCanReceiveResponse(form, draft);
-
-        Map<Long, PracticeFormAnswerRequest> answersByQuestion = indexAnswerRequests(request.getAnswers(), draft);
-
-        StudentPracticeFormResponse response = resolveEditableResponse(form, respondent);
-        response.getAnswers().clear();
-
-        Set<Long> consumedQuestionIds = new HashSet<>();
-        for (StudentPracticeFormQuestion question : sortedQuestions(form)) {
-            PracticeFormAnswerRequest answerRequest = answersByQuestion.get(question.getId());
-            if (answerRequest != null) {
-                consumedQuestionIds.add(question.getId());
-            }
-
-            if (!hasMeaningfulAnswer(question, answerRequest)) {
-                if (!draft && question.isRequired()) {
-                    throw new BadRequestException(
-                            "La pregunta '" + question.getPrompt() + "' es obligatoria");
-                }
-                continue;
-            }
-
-            response.getAnswers().add(buildAnswer(response, question, answerRequest));
-        }
-
-        validateNoUnknownAnswers(answersByQuestion, consumedQuestionIds);
-
-        if (!draft && response.getAnswers().isEmpty()) {
-            throw new BadRequestException(
-                    "Debe responder al menos una pregunta del formulario");
-        }
-
-        form.setResponse(response);
-        if (draft) {
-            response.setSubmittedAt(null);
-            form.setStatus(PracticeFormStatus.SENT);
-            form.setAnsweredAt(null);
-        } else {
-            response.setSubmittedAt(LocalDateTime.now());
-            form.setStatus(PracticeFormStatus.ANSWERED);
-            form.setAnsweredAt(response.getSubmittedAt());
-        }
-
-        practiceFormResponseRepository.save(response);
-
-        return mapToResponse(form, true);
-    }
-
-    @Transactional
-    public PracticeFormResponse updateInterpretation(
-            Long id,
-            Long questionId,
-            String username,
-            UpdatePracticeFormInterpretationRequest request) {
-
+    public void deleteForm(Long id, String username) {
         StudentPracticeForm form = getForm(id);
         Account student = getAccount(username);
-
         validateStudentOwnsForm(student, form);
         PracticeAccessService.requireOperationalEnrollment(form.getEnrollment());
-
-        StudentPracticeFormQuestion question = findQuestion(form, questionId);
-
-        question.setStudentInterpretation(normalizeText(request.getInterpretation()));
-
+        if (form.getStatus() == PracticeFormStatus.PDF_RECEIVED && form.getFormKind() == PracticeFormKind.INTERVIEW) {
+            throw new BadRequestException("Los documentos firmados recibidos se conservan en el historial y no se pueden eliminar.");
+        }
+        form.setDeleted(true);
+        form.setDeletedAt(LocalDateTime.now());
+        form.setUpdatedAt(LocalDateTime.now());
         practiceFormRepository.save(form);
-
-        return mapToResponse(form, true);
     }
 
     private Account getAccount(String username) {
@@ -496,7 +419,7 @@ public class PracticeFormService {
         if (form.getStudent() == null
                 || !Objects.equals(form.getStudent().getId(), student.getId())) {
             throw new AccessDeniedException(
-                    "Solo el estudiante creador puede interpretar este formulario");
+                    "Solo el estudiante creador puede modificar este formulario");
         }
     }
 
@@ -596,7 +519,7 @@ public class PracticeFormService {
         }
 
         throw new BadRequestException(
-                "Debe seleccionar quién responderá el formulario");
+                "Debe seleccionar el destinatario del formulario");
     }
 
     private void validateActiveAccount(
@@ -628,57 +551,14 @@ public class PracticeFormService {
                 "No puedes ver este formulario de práctica");
     }
 
-    private void validateCanRespond(
+    private void validateCanUploadPdf(
             StudentPracticeForm form,
-            Account respondent) {
+            Account recipient) {
 
-        if (!isTargetAccount(form, respondent)) {
+        if (!isTargetAccount(form, recipient)) {
             throw new AccessDeniedException(
-                    "Solo la persona asignada puede responder este formulario");
+                    "Solo el destinatario asignado puede cargar el PDF firmado");
         }
-    }
-
-    private void validateCanReceiveResponse(
-            StudentPracticeForm form,
-            boolean draft) {
-
-        if (form.getStatus() != PracticeFormStatus.SENT) {
-            throw new BadRequestException(
-                    "Este formulario ya fue respondido");
-        }
-
-        StudentPracticeFormResponse response = form.getResponse() != null
-                ? form.getResponse()
-                : practiceFormResponseRepository.findByForm_Id(form.getId()).orElse(null);
-
-        if (response != null && response.getSubmittedAt() != null) {
-            throw new BadRequestException(
-                    "Este formulario ya tiene una respuesta registrada");
-        }
-    }
-
-    private StudentPracticeFormResponse resolveEditableResponse(
-            StudentPracticeForm form,
-            Account respondent) {
-
-        StudentPracticeFormResponse response = form.getResponse() != null
-                ? form.getResponse()
-                : practiceFormResponseRepository.findByForm_Id(form.getId()).orElse(null);
-
-        if (response == null) {
-            return StudentPracticeFormResponse.builder()
-                    .form(form)
-                    .respondent(respondent)
-                    .build();
-        }
-
-        if (response.getRespondent() == null
-                || !Objects.equals(response.getRespondent().getId(), respondent.getId())) {
-            throw new AccessDeniedException(
-                    "Solo la persona asignada puede editar este borrador de respuesta");
-        }
-
-        return response;
     }
 
     private boolean isStudentOwner(
@@ -736,7 +616,7 @@ public class PracticeFormService {
                         username,
                         globalAccess,
                         formKind,
-                        PracticeFormStatus.ANSWERED)
+                        PracticeFormStatus.PDF_RECEIVED)
                 .stream()
                 .filter(form -> canViewManagedForm(form, account))
                 .map(form -> mapToResponse(form, false))
@@ -760,7 +640,7 @@ public class PracticeFormService {
             if (requestedTargetRole != null
                     && requestedTargetRole != PracticeFormTargetRole.STUDENT_SELF) {
                 throw new BadRequestException(
-                        "Las fichas de observación las responde el estudiante");
+                        "El destinatario de la ficha de observación es el estudiante creador");
             }
 
             return PracticeFormTargetRole.STUDENT_SELF;
@@ -769,7 +649,7 @@ public class PracticeFormService {
         if (requestedTargetRole == null
                 || requestedTargetRole == PracticeFormTargetRole.STUDENT_SELF) {
             throw new BadRequestException(
-                    "Debe seleccionar quién responderá el formulario");
+                    "Debe seleccionar el destinatario del formulario");
         }
 
         return requestedTargetRole;
@@ -785,6 +665,8 @@ public class PracticeFormService {
                     .questionOrder(sourceQuestion.getQuestionOrder())
                     .type(sourceQuestion.getType())
                     .prompt(sourceQuestion.getPrompt())
+                    .observationSection(sourceQuestion.getObservationSection())
+                    .answerLabel(sourceQuestion.getAnswerLabel())
                     .required(sourceQuestion.isRequired())
                     .scaleMin(sourceQuestion.getScaleMin())
                     .scaleMax(sourceQuestion.getScaleMax())
@@ -834,6 +716,12 @@ public class PracticeFormService {
             int questionOrder = index + 1;
             PracticeFormQuestionType type = request.getType();
 
+            String observationSection = normalizeText(request.getObservationSection());
+            if (StringUtils.hasText(observationSection)
+                    && !Set.of("B", "C", "D").contains(observationSection.toUpperCase(Locale.ROOT))) {
+                throw new BadRequestException("El apartado de observación debe ser B, C o D.");
+            }
+
             validateQuestionRequest(request, questionOrder);
 
             StudentPracticeFormQuestion question = StudentPracticeFormQuestion.builder()
@@ -843,6 +731,9 @@ public class PracticeFormService {
                     .prompt(normalizeRequiredText(
                             request.getPrompt(),
                             "La pregunta " + questionOrder + " es obligatoria"))
+                    .observationSection(StringUtils.hasText(observationSection)
+                            ? observationSection.toUpperCase(Locale.ROOT) : null)
+                    .answerLabel(normalizeText(request.getAnswerLabel()))
                     .required(request.getRequired() == null || request.getRequired())
                     .scaleMin(type == PracticeFormQuestionType.SCALE ? request.getScaleMin() : null)
                     .scaleMax(type == PracticeFormQuestionType.SCALE ? request.getScaleMax() : null)
@@ -948,233 +839,6 @@ public class PracticeFormService {
         return new ArrayList<>(uniqueLabels);
     }
 
-    private Map<Long, PracticeFormAnswerRequest> indexAnswerRequests(
-            List<PracticeFormAnswerRequest> answerRequests,
-            boolean draft) {
-
-        if (answerRequests == null || answerRequests.isEmpty()) {
-            if (draft) {
-                return Map.of();
-            }
-
-            throw new BadRequestException(
-                    "Debe enviar al menos una respuesta");
-        }
-
-        Map<Long, PracticeFormAnswerRequest> answersByQuestion = new LinkedHashMap<>();
-
-        for (PracticeFormAnswerRequest answerRequest : answerRequests) {
-            if (answerRequest == null) {
-                throw new BadRequestException(
-                        "Una respuesta no puede estar vacía");
-            }
-
-            Long questionId = answerRequest.getQuestionId();
-
-            if (questionId == null) {
-                throw new BadRequestException(
-                        "Cada respuesta debe indicar la pregunta");
-            }
-
-            if (answersByQuestion.containsKey(questionId)) {
-                throw new BadRequestException(
-                        "No se puede responder dos veces la misma pregunta");
-            }
-
-            answersByQuestion.put(questionId, answerRequest);
-        }
-
-        return answersByQuestion;
-    }
-
-    private void validateNoUnknownAnswers(
-            Map<Long, PracticeFormAnswerRequest> answersByQuestion,
-            Set<Long> consumedQuestionIds) {
-
-        for (Long questionId : answersByQuestion.keySet()) {
-            if (!consumedQuestionIds.contains(questionId)) {
-                throw new BadRequestException(
-                        "Una de las respuestas no pertenece a este formulario");
-            }
-        }
-    }
-
-private StudentPracticeFormAnswer buildAnswer(
-            StudentPracticeFormResponse response,
-            StudentPracticeFormQuestion question,
-            PracticeFormAnswerRequest request) {
-
-        PracticeFormQuestionType type = question.getType();
-        StudentPracticeFormAnswer answer = StudentPracticeFormAnswer.builder()
-                .response(response)
-                .question(question)
-                .build();
-
-        if (type == PracticeFormQuestionType.OPEN_TEXT) {
-            answer.setTextAnswer(normalizeRequiredAnswerText(question, request.getTextAnswer()));
-            return answer;
-        }
-
-        if (type == PracticeFormQuestionType.YES_NO) {
-            answer.setBooleanAnswer(request.getBooleanAnswer());
-            return answer;
-        }
-
-        if (type == PracticeFormQuestionType.SCALE) {
-            validateNumericAnswer(question, request.getNumberAnswer(), true);
-            answer.setNumberAnswer(request.getNumberAnswer());
-            return answer;
-        }
-
-        if (type == PracticeFormQuestionType.NUMBER) {
-            validateNumericAnswer(question, request.getNumberAnswer(), false);
-            answer.setNumberAnswer(request.getNumberAnswer());
-            return answer;
-        }
-
-        // CORREGIDO: Ahora manejamos Set<String> para ser compatibles con la nueva entidad
-        // Si normalizeSelectedOptions ya devuelve un Set, puedes quitar el "new HashSet<>(...)"
-        Set<String> selectedOptions = new HashSet<>(normalizeSelectedOptions(request.getSelectedOptions()));
-        validateSelectedOptions(question, selectedOptions);
-        answer.setSelectedOptions(selectedOptions);
-
-        return answer;
-    }
-
-    private boolean hasMeaningfulAnswer(
-            StudentPracticeFormQuestion question,
-            PracticeFormAnswerRequest request) {
-
-        if (request == null) {
-            return false;
-        }
-
-        return switch (question.getType()) {
-            case OPEN_TEXT -> StringUtils.hasText(request.getTextAnswer());
-            case YES_NO -> request.getBooleanAnswer() != null;
-            case SCALE, NUMBER -> request.getNumberAnswer() != null;
-            case SINGLE_CHOICE, MULTIPLE_CHOICE -> !normalizeSelectedOptions(request.getSelectedOptions()).isEmpty();
-        };
-    }
-
-    private String normalizeRequiredAnswerText(
-            StudentPracticeFormQuestion question,
-            String value) {
-
-        String normalized = normalizeText(value);
-
-        if (question.isRequired() && !StringUtils.hasText(normalized)) {
-            throw new BadRequestException(
-                    "La pregunta '" + question.getPrompt() + "' es obligatoria");
-        }
-
-        return normalized;
-    }
-
-    private void validateNumericAnswer(
-            StudentPracticeFormQuestion question,
-            BigDecimal value,
-            boolean scaleAnswer) {
-
-        if (question.isRequired() && value == null) {
-            throw new BadRequestException(
-                    "La pregunta '" + question.getPrompt() + "' es obligatoria");
-        }
-
-        if (value == null) {
-            return;
-        }
-
-        if (!scaleAnswer) {
-            return;
-        }
-
-        if (!isWholeNumber(value)) {
-            throw new BadRequestException(
-                    "La respuesta de escala debe ser un número entero");
-        }
-
-        BigDecimal min = BigDecimal.valueOf(question.getScaleMin());
-        BigDecimal max = BigDecimal.valueOf(question.getScaleMax());
-
-        if (value.compareTo(min) < 0 || value.compareTo(max) > 0) {
-            throw new BadRequestException(
-                    "La respuesta de escala debe estar entre "
-                            + question.getScaleMin() + " y " + question.getScaleMax());
-        }
-    }
-
-    private boolean isWholeNumber(BigDecimal value) {
-
-        return value.stripTrailingZeros().scale() <= 0;
-    }
-
-    private List<String> normalizeSelectedOptions(List<String> selectedOptions) {
-
-        if (selectedOptions == null) {
-            return List.of();
-        }
-
-        List<String> normalizedOptions = selectedOptions
-                .stream()
-                .map(this::normalizeText)
-                .filter(StringUtils::hasText)
-                .toList();
-
-        Set<String> uniqueOptions = new LinkedHashSet<>(normalizedOptions);
-
-        if (uniqueOptions.size() != normalizedOptions.size()) {
-            throw new BadRequestException(
-                    "No se puede seleccionar la misma opción más de una vez");
-        }
-
-        return new ArrayList<>(uniqueOptions);
-    }
-
-   private void validateSelectedOptions(
-            StudentPracticeFormQuestion question,
-            Set<String> selectedOptions) { // <- CAMBIADO AQUÍ: List por Set
-
-        if (selectedOptions.isEmpty()) {
-            if (question.isRequired()) {
-                throw new BadRequestException(
-                        "La pregunta '" + question.getPrompt() + "' es obligatoria");
-            }
-            return;
-        }
-
-        if (question.getType() == PracticeFormQuestionType.SINGLE_CHOICE
-                && selectedOptions.size() != 1) {
-            throw new BadRequestException(
-                    "La pregunta '" + question.getPrompt() + "' permite una sola opción");
-        }
-
-        Set<String> validOptions = question.getOptions()
-                .stream()
-                .map(StudentPracticeFormOption::getLabel)
-                .collect(Collectors.toCollection(LinkedHashSet::new));
-
-        for (String selectedOption : selectedOptions) {
-            if (!validOptions.contains(selectedOption)) {
-                throw new BadRequestException(
-                        "La opción '" + selectedOption + "' no pertenece a la pregunta '"
-                                + question.getPrompt() + "'");
-            }
-        }
-    }
-
-    private StudentPracticeFormQuestion findQuestion(
-            StudentPracticeForm form,
-            Long questionId) {
-
-        return form.getQuestions()
-                .stream()
-                .filter(question -> Objects.equals(question.getId(), questionId))
-                .findFirst()
-                .orElseThrow(() -> new NotFoundException(
-                        "Pregunta no encontrada en este formulario"));
-    }
-
     private List<StudentPracticeFormQuestion> sortedQuestions(StudentPracticeForm form) {
 
         return form.getQuestions()
@@ -1215,14 +879,6 @@ private StudentPracticeFormAnswer buildAnswer(
             StudentPracticeForm form,
             boolean includeQuestions) {
 
-        return mapToResponse(form, includeQuestions, false);
-    }
-
-    private PracticeFormResponse mapToResponse(
-            StudentPracticeForm form,
-            boolean includeQuestions,
-            boolean includeDraftResponse) {
-
         Enrollment enrollment = form.getEnrollment();
         Course course = enrollment != null
                 ? enrollment.getCourse()
@@ -1241,6 +897,8 @@ private StudentPracticeFormAnswer buildAnswer(
                 .coverImageUrl(EntityImageService.practiceCoverUrl(enrollment != null ? enrollment.getPractice() : null))
                 .student(student != null ? student.getUsername() : null)
                 .studentFullName(person != null ? joinNames(person.getNames(), person.getLastNames()) : null)
+                .institutionalTutorName(fullNameOrUsername(
+                        InstitutionalAssignmentResolver.institutionalTutor(enrollment)))
                 .educationalInstitutionId(
                         form.getEducationalInstitution() != null
                                 ? form.getEducationalInstitution().getId()
@@ -1256,55 +914,31 @@ private StudentPracticeFormAnswer buildAnswer(
                 .title(form.getTitle())
                 .description(form.getDescription())
                 .createdAt(form.getCreatedAt())
-                .answeredAt(form.getAnsweredAt())
-                .response(mapResponseSummary(form.getResponse(), includeDraftResponse))
-                .questions(includeQuestions ? mapQuestions(form, includeDraftResponse) : List.of())
+                .completedPdfFilename(form.getCompletedPdfFilename())
+                .completedPdfSize(form.getCompletedPdfSize())
+                .completedPdfUploadedAt(form.getCompletedPdfUploadedAt())
+                .completedPdfUploadedBy(form.getCompletedPdfUploadedBy() == null ? null : form.getCompletedPdfUploadedBy().getUsername())
+                .completedPdfUrl(form.getCompletedPdfFilename() == null ? null : "/api/practice-forms/" + form.getId() + "/completed-pdf")
+                .questions(includeQuestions ? mapQuestions(form) : List.of())
                 .build();
     }
 
-    private List<PracticeFormQuestionResponse> mapQuestions(
-            StudentPracticeForm form,
-            boolean includeDraftResponse) {
-
-        StudentPracticeFormResponse response = visibleResponse(form.getResponse(), includeDraftResponse);
-        Map<Long, StudentPracticeFormAnswer> answerByQuestion = response != null
-                ? response
-                        .getAnswers()
-                        .stream()
-                        .collect(Collectors.toMap(
-                                answer -> answer.getQuestion().getId(),
-                                Function.identity(),
-                                (left, right) -> left,
-                                LinkedHashMap::new))
-                : Map.of();
-
-        return sortedQuestions(form)
-                .stream()
-                .map(question -> mapQuestion(
-                        question,
-                        answerByQuestion.get(question.getId()),
-                        response))
-                .toList();
+    private List<PracticeFormQuestionResponse> mapQuestions(StudentPracticeForm form) {
+        return sortedQuestions(form).stream().map(this::mapQuestion).toList();
     }
 
-    private PracticeFormQuestionResponse mapQuestion(
-            StudentPracticeFormQuestion question,
-            StudentPracticeFormAnswer answer,
-            StudentPracticeFormResponse response) {
-
+    private PracticeFormQuestionResponse mapQuestion(StudentPracticeFormQuestion question) {
         return PracticeFormQuestionResponse.builder()
                 .id(question.getId())
                 .order(question.getQuestionOrder())
                 .type(question.getType())
                 .prompt(question.getPrompt())
+                .observationSection(question.getObservationSection())
+                .answerLabel(question.getAnswerLabel())
                 .required(question.isRequired())
-                .tabulable(isTabulable(question.getType()))
                 .scaleMin(question.getScaleMin())
                 .scaleMax(question.getScaleMax())
                 .options(mapOptions(question))
-                .answer(mapAnswer(answer))
-                .tabulation(mapTabulation(question, response))
-                .studentInterpretation(question.getStudentInterpretation())
                 .build();
     }
 
@@ -1320,225 +954,8 @@ private StudentPracticeFormAnswer buildAnswer(
                 .toList();
     }
 
-    private PracticeFormAnswerResponse mapAnswer(StudentPracticeFormAnswer answer) {
-
-        if (answer == null) {
-            return null;
-        }
-
-        return PracticeFormAnswerResponse.builder()
-                .questionId(answer.getQuestion().getId())
-                .textAnswer(answer.getTextAnswer())
-                .numberAnswer(answer.getNumberAnswer())
-                .booleanAnswer(answer.getBooleanAnswer())
-                .selectedOptions(answer.getSelectedOptions())
-                .build();
-    }
-
-    private StudentPracticeFormResponse visibleResponse(
-            StudentPracticeFormResponse response,
-            boolean includeDraftResponse) {
-
-        if (response == null) {
-            return null;
-        }
-
-        if (response.getSubmittedAt() == null && !includeDraftResponse) {
-            return null;
-        }
-
-        return response;
-    }
-
-    private PracticeFormResponseSummary mapResponseSummary(
-            StudentPracticeFormResponse response,
-            boolean includeDraftResponse) {
-
-        StudentPracticeFormResponse visibleResponse = visibleResponse(response, includeDraftResponse);
-
-        if (visibleResponse == null) {
-            return null;
-        }
-
-        return PracticeFormResponseSummary.builder()
-                .id(visibleResponse.getId())
-                .respondent(fullNameOrUsername(visibleResponse.getRespondent()))
-                .submittedAt(visibleResponse.getSubmittedAt())
-                .build();
-    }
-
-    private PracticeFormQuestionTabulationResponse mapTabulation(
-            StudentPracticeFormQuestion question,
-            StudentPracticeFormResponse response) {
-
-        if (!isTabulable(question.getType())) {
-            return PracticeFormQuestionTabulationResponse.builder()
-                    .questionId(question.getId())
-                    .tabulable(false)
-                    .counts(Map.of())
-                    .numericCount(0L)
-                    .build();
-        }
-
-        List<StudentPracticeFormAnswer> answers = response == null
-                ? List.of()
-                : response.getAnswers()
-                        .stream()
-                        .filter(answer -> Objects.equals(answer.getQuestion().getId(), question.getId()))
-                        .toList();
-
-        return switch (question.getType()) {
-            case SINGLE_CHOICE, MULTIPLE_CHOICE -> mapChoiceTabulation(question, answers);
-            case YES_NO -> mapYesNoTabulation(question, answers);
-            case SCALE -> mapNumericTabulation(question, answers, true);
-            case NUMBER -> mapNumericTabulation(question, answers, true);
-            case OPEN_TEXT -> PracticeFormQuestionTabulationResponse.builder()
-                    .questionId(question.getId())
-                    .tabulable(false)
-                    .counts(Map.of())
-                    .numericCount(0L)
-                    .build();
-        };
-    }
-
-    private boolean isTabulable(PracticeFormQuestionType type) {
-
-        return type != PracticeFormQuestionType.OPEN_TEXT;
-    }
-
-    private PracticeFormQuestionTabulationResponse mapChoiceTabulation(
-            StudentPracticeFormQuestion question,
-            List<StudentPracticeFormAnswer> answers) {
-
-        Map<String, Long> counts = sortedOptions(question)
-                .stream()
-                .collect(Collectors.toMap(
-                        StudentPracticeFormOption::getLabel,
-                        option -> 0L,
-                        (left, right) -> left,
-                        LinkedHashMap::new));
-
-        for (StudentPracticeFormAnswer answer : answers) {
-            for (String option : answer.getSelectedOptions()) {
-                counts.merge(option, 1L, Long::sum);
-            }
-        }
-
-        return PracticeFormQuestionTabulationResponse.builder()
-                .questionId(question.getId())
-                .tabulable(true)
-                .counts(counts)
-                .numericCount(0L)
-                .build();
-    }
-
-    private PracticeFormQuestionTabulationResponse mapYesNoTabulation(
-            StudentPracticeFormQuestion question,
-            List<StudentPracticeFormAnswer> answers) {
-
-        Map<String, Long> counts = new LinkedHashMap<>();
-        counts.put("Sí", 0L);
-        counts.put("No", 0L);
-
-        for (StudentPracticeFormAnswer answer : answers) {
-            if (answer.getBooleanAnswer() == null) {
-                continue;
-            }
-
-            counts.merge(Boolean.TRUE.equals(answer.getBooleanAnswer()) ? "Sí" : "No", 1L, Long::sum);
-        }
-
-        return PracticeFormQuestionTabulationResponse.builder()
-                .questionId(question.getId())
-                .tabulable(true)
-                .counts(counts)
-                .numericCount(0L)
-                .build();
-    }
-
-    private PracticeFormQuestionTabulationResponse mapNumericTabulation(
-            StudentPracticeFormQuestion question,
-            List<StudentPracticeFormAnswer> answers,
-            boolean includeCounts) {
-
-        List<BigDecimal> values = answers
-                .stream()
-                .map(StudentPracticeFormAnswer::getNumberAnswer)
-                .filter(Objects::nonNull)
-                .toList();
-
-        Map<String, Long> counts = includeCounts
-                ? initializeScaleCounts(question)
-                : Map.of();
-
-        if (includeCounts) {
-            for (BigDecimal value : values) {
-                counts.merge(formatNumber(value), 1L, Long::sum);
-            }
-        }
-
-        return PracticeFormQuestionTabulationResponse.builder()
-                .questionId(question.getId())
-                .tabulable(true)
-                .counts(counts)
-                .numericCount((long) values.size())
-                .numericAverage(average(values))
-                .numericMin(values.stream().min(BigDecimal::compareTo).orElse(null))
-                .numericMax(values.stream().max(BigDecimal::compareTo).orElse(null))
-                .build();
-    }
-
-    private Map<String, Long> initializeScaleCounts(StudentPracticeFormQuestion question) {
-
-        Map<String, Long> counts = new LinkedHashMap<>();
-
-        if (question.getScaleMin() == null || question.getScaleMax() == null) {
-            return counts;
-        }
-
-        for (int value = question.getScaleMin(); value <= question.getScaleMax(); value++) {
-            counts.put(String.valueOf(value), 0L);
-        }
-
-        return counts;
-    }
-
-    private BigDecimal average(List<BigDecimal> values) {
-
-        if (values.isEmpty()) {
-            return null;
-        }
-
-        BigDecimal sum = values
-                .stream()
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        return sum.divide(
-                BigDecimal.valueOf(values.size()),
-                2,
-                RoundingMode.HALF_UP)
-                .stripTrailingZeros();
-    }
-
-    private String formatNumber(BigDecimal value) {
-
-        return value.stripTrailingZeros().toPlainString();
-    }
-
     private String fullNameOrUsername(Account account) {
-
-        if (account == null) {
-            return null;
-        }
-
-        Person person = account.getPerson();
-        String fullName = person != null
-                ? joinNames(person.getNames(), person.getLastNames())
-                : null;
-
-        return fullName != null
-                ? fullName
-                : account.getUsername();
+        return account == null ? null : DocumentPdfData.name(account);
     }
 
     private String joinNames(

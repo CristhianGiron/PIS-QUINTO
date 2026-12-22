@@ -14,6 +14,8 @@ package com.sgp.systemsgp.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "persons")
@@ -41,4 +43,15 @@ public class Person {
 
     @Column(unique = true)
     private String institutionalEmail;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "person_academic_titles", joinColumns = @JoinColumn(name = "person_id"))
+    @OrderColumn(name = "title_order")
+    @Column(name = "academic_title", nullable = false, length = 160)
+    @Builder.Default
+    private List<String> academicTitles = new ArrayList<>();
+
+    @Column(name = "academic_titles_verified", nullable = false)
+    @Builder.Default
+    private boolean academicTitlesVerified = false;
 }

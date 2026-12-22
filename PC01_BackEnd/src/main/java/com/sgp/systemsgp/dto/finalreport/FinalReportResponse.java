@@ -136,6 +136,7 @@ public class FinalReportResponse {
     private List<FeedbackHistoryResponse> feedbackHistory;
 
     private String status;
+    private boolean pendingStudentUpdate;
 
     private Integer reviewCycle;
 

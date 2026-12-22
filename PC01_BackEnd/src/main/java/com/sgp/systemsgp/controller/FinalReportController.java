@@ -204,7 +204,7 @@ public class FinalReportController {
             @PathVariable Long id) {
 
         return PdfResponseFactory.attachment(
-                finalReportService.exportApprovedPdf(
+                finalReportService.exportCurrentPdf(
                         id,
                         authentication.getName()),
                 "L.3. Informe Tutor Institucional.pdf");

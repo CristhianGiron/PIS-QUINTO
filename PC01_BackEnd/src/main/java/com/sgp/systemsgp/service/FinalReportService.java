@@ -200,11 +200,11 @@ public class FinalReportService {
         List<FinalReport> reports = finalReportRepository
                 .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username)
                 .stream()
-                .filter(report -> isVisibleToReviewers(report.getStatus()))
-                .filter(report -> !report.isPracticeTutorApproved())
+                .filter(report -> isVisibleToReviewers(report.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3, report.getId()))
                 .toList();
 
-        return mapReportsToResponses(reports);
+        return reports.stream().map(report -> getById(report.getId(), username)).toList();
     }
 
     public List<ReviewableDocumentSummaryResponse> practiceReviewQueueSummaries(String username) {
@@ -212,8 +212,8 @@ public class FinalReportService {
         List<FinalReport> reports = finalReportRepository
                 .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username)
                 .stream()
-                .filter(report -> isVisibleToReviewers(report.getStatus()))
-                .filter(report -> !report.isPracticeTutorApproved())
+                .filter(report -> isVisibleToReviewers(report.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3, report.getId()))
                 .toList();
 
         return mapReportsToSummaries(reports);
@@ -235,11 +235,11 @@ public class FinalReportService {
                 .values()
                 .stream()
                 .filter(report -> isAssignedInstitutionalTutor(report, account))
-                .filter(report -> isVisibleToReviewers(report.getStatus()))
-                .filter(report -> !report.isPracticeTutorApproved())
+                .filter(report -> isVisibleToReviewers(report.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3, report.getId()))
                 .toList();
 
-        return mapReportsToResponses(visibleReports);
+        return visibleReports.stream().map(report -> getById(report.getId(), username)).toList();
     }
 
     public List<ReviewableDocumentSummaryResponse> institutionalReviewQueueSummaries(String username) {
@@ -258,8 +258,8 @@ public class FinalReportService {
                 .values()
                 .stream()
                 .filter(report -> isAssignedInstitutionalTutor(report, account))
-                .filter(report -> isVisibleToReviewers(report.getStatus()))
-                .filter(report -> !report.isPracticeTutorApproved())
+                .filter(report -> isVisibleToReviewers(report.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3, report.getId()))
                 .toList();
 
         return mapReportsToSummaries(visibleReports);
@@ -269,24 +269,24 @@ public class FinalReportService {
 
         Account account = getAccount(username);
         List<FinalReport> reports = finalReportRepository
-                .findByStatusInAndDeletedFalse(REVIEWER_VISIBLE_STATUSES)
+                .findByDeletedFalse()
                 .stream()
-                .filter(report -> report.getStatus() == FinalReportStatus.SUBMITTED)
-                .filter(FinalReport::isPracticeTutorApproved)
+                .filter(report -> isVisibleToReviewers(report.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3, report.getId()))
                 .filter(report -> canViewDirectorQueue(report.getCourse(), account))
                 .toList();
 
-        return mapReportsToResponses(reports);
+        return reports.stream().map(report -> getById(report.getId(), username)).toList();
     }
 
     public List<ReviewableDocumentSummaryResponse> submittedDocumentSummaries(String username) {
 
         Account account = getAccount(username);
         List<FinalReport> reports = finalReportRepository
-                .findByStatusInAndDeletedFalse(REVIEWER_VISIBLE_STATUSES)
+                .findByDeletedFalse()
                 .stream()
-                .filter(report -> report.getStatus() == FinalReportStatus.SUBMITTED)
-                .filter(FinalReport::isPracticeTutorApproved)
+                .filter(report -> isVisibleToReviewers(report.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3, report.getId()))
                 .filter(report -> canViewDirectorQueue(report.getCourse(), account))
                 .toList();
 
@@ -332,8 +332,16 @@ public class FinalReportService {
         Account account = getAccount(username);
 
         validateCanView(report, account);
-
-        return mapToResponse(report);
+        FinalReportResponse response = mapToResponse(report);
+        if (report.getStatus() == FinalReportStatus.DRAFT && !report.getStudent().getId().equals(account.getId())) {
+            var submitted = documentVersions.publishedSnapshot(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3, id, username, FinalReportResponse.class);
+            if (submitted.isPresent()) {
+                response = submitted.get();
+                response.setStatus(report.getStatus().name());
+                response.setPendingStudentUpdate(true);
+            }
+        }
+        return response;
     }
 
     public byte[] exportApprovedPdf(Long id, String username) {
@@ -344,11 +352,28 @@ public class FinalReportService {
     }
 
     public byte[] exportCurrentPdf(Long id, String username) {
+        var document = getById(id, username);
+        if (document.isPendingStudentUpdate()) {
+            byte[] retained = documentVersions.retainedPdf(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3, id);
+            if (retained == null) throw new NotFoundException("La última versión enviada no tiene un PDF conservado");
+            return retained;
+        }
         return renderPdf(id, username, false);
     }
 
     @Transactional
     public byte[] previewPdf(Long id, String username) {
+        FinalReportResponse report = getById(id, username);
+        if (report.isPendingStudentUpdate()) {
+            byte[] retained = documentVersions.retainedPdf(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3, id);
+            if (retained == null) throw new NotFoundException("La última versión enviada no tiene un PDF conservado");
+            return PdfPreview.mark(retained);
+        }
+        if ("APPROVED".equals(report.getStatus())) {
+            byte[] retained = documentVersions.retainedPdf(
+                    com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3, id);
+            if (retained != null) return PdfPreview.mark(retained);
+        }
         return PdfPreview.mark(renderPdf(id, username, false));
     }
 
@@ -406,7 +431,7 @@ public class FinalReportService {
 
         validateStudentOwnsReport(student, report);
         validateEditable(report);
-        documentVersions.baseline(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3,report.getId(),report.getEnrollment(),username,mapToResponse(report),null);
+        documentVersions.baseline(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3,report.getId(),report.getEnrollment(),username,mapToResponse(report),() -> renderPdf(report.getId(),username,false));
 
         if (request.getEducationalInstitutionId() != null) {
             Institution institution = resolveEducationalInstitution(
@@ -448,7 +473,7 @@ public class FinalReportService {
         report.setSubmittedAt(LocalDateTime.now());
 
         finalReportRepository.save(report);
-        documentVersions.record(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3,report.getId(),report.getEnrollment(),username,"SUBMITTED",mapToResponse(report),"APPROVED".equals(report.getStatus().name()) ? () -> renderPdf(report.getId(),username,true) : null);
+        documentVersions.record(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3,report.getId(),report.getEnrollment(),username,"SUBMITTED",mapToResponse(report),() -> renderPdf(report.getId(),username,false));
         notificationService.notifyFinalReportSubmitted(report);
 
         return mapToResponse(report);
@@ -840,7 +865,7 @@ public class FinalReportService {
 
     private void moveToDraftAfterStudentUpdate(FinalReport report) {
 
-        if (report.getStatus() == FinalReportStatus.SUBMITTED) {
+        if (report.getStatus() == FinalReportStatus.SUBMITTED || report.getStatus() == FinalReportStatus.NEEDS_CORRECTION) {
             report.setStatus(ReviewWorkflowStateMachine.transition(
                     report.getStatus(),
                     FinalReportStatus.DRAFT,
@@ -1429,6 +1454,7 @@ public class FinalReportService {
                 .id(report.getId())
                 .documentType("FINAL_REPORT")
                 .status(report.getStatus().name())
+                .pendingStudentUpdate(report.getStatus() == FinalReportStatus.DRAFT && documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L3, report.getId()))
                 .reviewCycle(report.getReviewCycle())
                 .enrollmentId(report.getEnrollment().getId())
                 .courseId(course.getId())
@@ -1438,6 +1464,7 @@ public class FinalReportService {
                 .studentId(report.getStudent().getId())
                 .studentUsername(report.getStudent().getUsername())
                 .studentFullName(report.getStudentFullName())
+                .studentProfileImageUrl(report.getStudent().getProfileImage() != null ? "/api/account/" + report.getStudent().getId() + "/image" : null)
                 .studentIdentification(report.getStudentIdentification())
                 .academicCycleName(academicCycleName(report.getStudent()))
                 .educationalInstitutionId(report.getEducationalInstitution().getId())
@@ -1478,16 +1505,7 @@ public class FinalReportService {
     }
 
     private String accountFullName(Account account) {
-
-        if (account == null || account.getPerson() == null) {
-            return accountUsername(account);
-        }
-
-        String fullName = joinNames(
-                account.getPerson().getNames(),
-                account.getPerson().getLastNames());
-
-        return fullName != null ? fullName : account.getUsername();
+        return account == null ? null : DocumentPdfData.name(account);
     }
 
     private String academicCycleName(Account account) {

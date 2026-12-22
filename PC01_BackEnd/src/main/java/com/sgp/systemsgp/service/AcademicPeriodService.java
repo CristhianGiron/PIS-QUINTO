@@ -31,6 +31,15 @@ public class AcademicPeriodService {
         return periods.findByInstitution_IdOrderByStartDateDescIdDesc(institution.getId()).stream().map(this::response).toList();
     }
 
+    public List<AcademicPeriodResponse> byInstitution(Long institutionId) {
+        var institution = institutions.findByIdAndDeletedFalse(institutionId)
+                .orElseThrow(() -> new NotFoundException("Universidad no encontrada"));
+        if (institution.getType() != com.sgp.systemsgp.enums.InstitutionType.UNIVERSIDAD)
+            throw new BadRequestException("Los periodos lectivos pertenecen a una universidad");
+        return periods.findByInstitution_IdOrderByStartDateDescIdDesc(institutionId).stream()
+                .map(this::response).toList();
+    }
+
     @Transactional
     public AcademicPeriodResponse create(CreateAcademicPeriodRequest request) {
         var institution = institutions.findByIdAndDeletedFalse(request.getInstitutionId()).orElseThrow(() -> new NotFoundException("Universidad no encontrada"));

@@ -140,7 +140,7 @@ public class ActivityPlanController {
             @PathVariable Long id) {
 
         return PdfResponseFactory.attachment(
-                activityPlanService.exportApprovedPdf(
+                activityPlanService.exportCurrentPdf(
                         id,
                         authentication.getName()),
                 "L.2. Plan de Actividades.pdf");

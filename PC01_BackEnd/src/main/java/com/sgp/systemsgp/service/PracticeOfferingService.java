@@ -80,6 +80,7 @@ public class PracticeOfferingService {
         if (request.startDate()!=null && request.endDate()!=null && request.endDate().isBefore(request.startDate()))
             throw new BadRequestException("La fecha final no puede ser anterior al inicio");
         return response(practices.save(PracticeOffering.builder().course(course).name(request.name().strip()).capacity(request.capacity())
+            .color(normalizeColor(request.color()))
             .startDate(request.startDate()).endDate(request.endDate()).createdBy(actor).createdAt(LocalDateTime.now()).build()));
     }
     @Transactional
@@ -96,6 +97,7 @@ public class PracticeOfferingService {
             throw new BadRequestException("Los cupos no pueden ser menores que los " + assigned + " estudiantes ya inscritos en esta práctica");
         practice.setName(request.name().strip());
         practice.setCapacity(request.capacity());
+        if (request.color() != null) practice.setColor(normalizeColor(request.color()));
         practice.setStartDate(request.startDate());
         practice.setEndDate(request.endDate());
         return response(practices.save(practice));
@@ -109,6 +111,12 @@ public class PracticeOfferingService {
     }
     private PracticeOfferingResponse response(PracticeOffering p) {
         return new PracticeOfferingResponse(p.getId(),p.getCourse().getId(),p.getName(),p.getCapacity(),p.getStartDate(),p.getEndDate(),p.isEnrollmentOpen(),
-            enrollments.countByPractice_IdAndStatus(p.getId(), EnrollmentStatus.APPROVED), EntityImageService.practiceCoverUrl(p));
+            enrollments.countByPractice_IdAndStatus(p.getId(), EnrollmentStatus.APPROVED), EntityImageService.practiceCoverUrl(p), p.getColor());
+    }
+
+    private String normalizeColor(String color) {
+        if (color == null || !color.matches("#[0-9A-Fa-f]{6}"))
+            throw new BadRequestException("Selecciona un color válido para la práctica");
+        return color.toUpperCase(java.util.Locale.ROOT);
     }
 }

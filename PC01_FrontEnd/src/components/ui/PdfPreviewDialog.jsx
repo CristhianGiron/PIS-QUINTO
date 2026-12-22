@@ -16,7 +16,7 @@ import { useAuth } from '../../features/auth/context/AuthContext';
 import { Modal } from './Modal';
 import { SecondaryButton } from './ActionBar';
 
-export function PdfPreviewDialog({ path, onClose }) {
+export function PdfPreviewDialog({ path, onClose, title = "Vista previa del PDF" }) {
   const { token } = useAuth();
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
@@ -31,10 +31,10 @@ export function PdfPreviewDialog({ path, onClose }) {
     }).catch(error => { if (active) setError(error.message || 'No se pudo cargar la vista previa.'); });
     return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [path, token, attempt]);
-  return <Modal open={Boolean(path)} title="Vista previa del PDF" onClose={onClose} maxWidth="max-w-6xl"
+  return <Modal open={Boolean(path)} title={title} onClose={onClose} maxWidth="max-w-6xl"
     footer={<SecondaryButton onClick={onClose}>Cerrar vista previa</SecondaryButton>}>
     <div className="space-y-3">
-      <p className="rounded-lg border border-info/30 bg-info-soft p-3 text-sm text-info-strong">Revisa los datos, el membrete, las horas y los espacios de firma. Esta vista previa no envía ni aprueba el documento.</p>
+      <p className="rounded-lg border border-info/30 bg-info-soft p-3 text-sm text-info-strong">Revisa el documento antes de descargarlo. La vista previa conserva el formato del PDF que se generará.</p>
       {error ? <div role="alert" className="space-y-3 rounded-lg border border-danger/30 bg-danger-soft p-3 text-sm text-danger-strong"><p>{error}</p><SecondaryButton onClick={() => setAttempt(value => value + 1)}>Reintentar vista previa</SecondaryButton></div>
         : !url ? <p role="status">Generando vista previa…</p>
         : <><div className="flex flex-wrap gap-3 text-sm"><a className="text-primary underline" href={url} target="_blank" rel="noreferrer">Abrir en otra pestaña</a><a className="text-primary underline" href={url} download="vista-previa.pdf">Descargar vista previa</a></div><iframe title="Documento PDF de vista previa" src={url} className="h-[60vh] min-h-80 w-full rounded-lg border border-line" /><p className="text-xs text-muted">Si tu navegador no muestra el documento, utiliza Abrir en otra pestaña o Descargar vista previa.</p></>}

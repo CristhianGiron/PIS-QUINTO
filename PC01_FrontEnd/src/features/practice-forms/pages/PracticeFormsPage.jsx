@@ -11,11 +11,12 @@
  */
 
 import { Select as SystemSelect } from "../../../components/ui/FormControls";
-import { ActionBar, SecondaryButton } from "../../../components/ui/ActionBar";
+import { SecondaryButton } from "../../../components/ui/ActionBar";
+import { ActionMenu } from "../../../components/ui/ActionMenu";
 import { Alert } from "../../../components/ui/Alert";
 import { DataTable } from "../../../components/ui/DataTable";
 import { DraftRecovery } from "../../../components/ui/DraftRecovery";
-import { Eye, RefreshCw, Save } from "lucide-react";
+import { Eye, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { FORM_MODES } from "../model/formConfig";
 import { ModuleTab, ModuleTabs } from "../../../components/ui/ModuleTabs";
 import { PageHeader } from "../../../components/ui/PageHeader";
@@ -23,7 +24,7 @@ import { PracticeFormBuilder } from "../components/PracticeFormBuilder";
 import { PracticeFormDetail } from "../components/PracticeFormDetail";
 import { SectionCard } from "../../../components/ui/SectionCard";
 import { StatusBadge } from "../../../components/ui/StatusBadge";
-import { buildCreatePayload, buildResponsePayload, emptyDraft, formToDraft, isApprovedEnrollment, responseDraftFromQuestions, targetRoleLabel } from "../model/formPayloads";
+import { buildCreatePayload, emptyDraft, formToDraft, isApprovedEnrollment, targetRoleLabel } from "../model/formPayloads";
 import { formatDateTime } from "../../../utils/format";
 import { apiBlob, unwrapPage } from "../../../api/client";
 import { useAuth } from "../../auth/context/AuthContext";
@@ -32,7 +33,6 @@ import { useConfirm } from "../../../components/ui/ConfirmDialog";
 import { usePracticeRequest, usePracticeWorkspace } from "../../practices/context/PracticeWorkspaceContext";
 import { useRecoverableDraft } from "../../../hooks/useRecoverableDraft";
 import { workflowCopy } from "../../../config/roleExperience";
-import { StudentDetails } from '../../accounts/components/StudentDetails';
 import { PersonCell } from '../../../components/PersonCell';
 
 export function PracticeFormsPage({ mode = 'interviews' }) {
@@ -63,16 +63,11 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
   const [editingForm, setEditingForm] = useState(null);
   const [draft, setDraft] = useState(() => emptyDraft(mode));
   const recovery = useRecoverableDraft(`practice-forms:${mode}:${workspace?.id || 'global'}:${editingForm?.id || 'new'}`, setDraft, activeView==='create');
-  const [responseDraft, setResponseDraft] = useState({});
-  const [interpretationDrafts, setInterpretationDrafts] = useState({});
-  const interpretationFormIdRef = useRef(null);
-  const [detailView, setDetailView] = useState('view');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [sendingDraft, setSendingDraft] = useState(false);
-  const [responding, setResponding] = useState(false);
-  const [savingResponseDraft, setSavingResponseDraft] = useState(false);
-  const [savingInterpretationId, setSavingInterpretationId] = useState(null);
+  const [uploadingCompletedPdf, setUploadingCompletedPdf] = useState(false);
+  const [completedPdfPreviewUrl, setCompletedPdfPreviewUrl] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
@@ -150,28 +145,34 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
   }, [selectedForm]);
 
   useEffect(() => {
-    const questions = selectedForm?.questions || [];
-    const changedForm = interpretationFormIdRef.current !== selectedForm?.id;
-    const savedInterpretations = Object.fromEntries(
-      questions.map((question) => [question.id, question.studentInterpretation || ''])
-    );
-    setInterpretationDrafts(current => changedForm ? savedInterpretations : { ...savedInterpretations, ...current });
-    setResponseDraft(responseDraftFromQuestions(questions));
-    if (changedForm) setDetailView('view');
-    interpretationFormIdRef.current = selectedForm?.id;
-  }, [selectedForm]);
+    let objectUrl = '';
+    let cancelled = false;
+    if (selectedForm?.completedPdfUrl) {
+      apiBlob(selectedForm.completedPdfUrl, token).then((blob) => {
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setCompletedPdfPreviewUrl(objectUrl);
+      }).catch((requestError) => {
+        if (!cancelled) setError(requestError.message || 'No se pudo abrir el PDF firmado.');
+      });
+    } else {
+      setCompletedPdfPreviewUrl('');
+    }
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [selectedForm?.id, selectedForm?.completedPdfUrl, token]);
 
   const [recipientView,setRecipientView]=useState('pending');
-  const recipientForms=assignedForms.filter(form=>recipientView==='pending'?form.status==='SENT':form.status==='ANSWERED');
+  const recipientForms=assignedForms.filter(form=>recipientView==='pending'?form.status==='SENT':form.status==='PDF_RECEIVED');
   const visibleForms = activeView === 'assigned' ? recipientForms : activeView === 'managed' ? managedForms : myForms;
   const selectedIsAssigned = assignedForms.some((form) => form.id === selectedForm?.id);
-  const selectedIsManaged = managedForms.some((form) => form.id === selectedForm?.id);
   const selectedIsMine = myForms.some((form) => form.id === selectedForm?.id);
-  const canRespondSelected =
-    operational && selectedForm?.status === 'SENT' &&
+  const canUploadSignedPdfSelected =
+    operational && (selectedForm?.status === 'SENT' || (selectedForm?.status === 'PDF_RECEIVED' && !selectedForm?.completedPdfUrl)) &&
     ((canResolveAssigned && selectedIsAssigned) ||
-      (config.selfAnswered && isStudent && selectedIsMine));
-  const canInterpretSelected = operational && isStudent && selectedIsMine && selectedForm?.status === 'ANSWERED';
+      (config.studentIsRecipient && isStudent && selectedIsMine));
   const canEditDraftSelected = operational && isStudent && selectedIsMine && selectedForm?.status === 'DRAFT';
 
   async function handleViewForm(id) {
@@ -192,10 +193,10 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
       ? { key: 'studentIdentity', header: 'Estudiante', render: row => <PersonCell person={row} fallback="Estudiante" /> }
       : activeView === 'managed'
         ? { key: 'studentIdentity', header: 'Estudiante', render: row => <PersonCell person={row} fallback="Estudiante" /> }
-      : config.selfAnswered
+      : config.studentIsRecipient
         ? activeView === 'mine'
           ? null
-          : { key: 'target', header: 'Respondida por', render: () => 'Estudiante' }
+          : { key: 'target', header: 'Destinatario', render: () => 'Estudiante' }
         : { key: 'target', header: 'Asignado a', render: (row) => row.target || targetRoleLabel(row.targetRole) },
     {
       key: 'status',
@@ -209,18 +210,17 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
     },
     {
       key: 'actions',
-      header: '',
+      header: 'Acciones',
       render: (row) => (
-        <ActionBar>
-          <SecondaryButton icon={Eye} onClick={() => handleViewForm(row.id)} type="button">
-            Ver
-          </SecondaryButton>
-          {operational && isStudent && activeView === 'mine' && row.status === 'DRAFT' && (
-            <SecondaryButton icon={Save} onClick={() => handleEditDraft(row)} type="button">
-              Editar
-            </SecondaryButton>
-          )}
-        </ActionBar>
+        <ActionMenu label={`Opciones de ${config.singular}`} actions={[
+          { key: 'view', label: 'Abrir', icon: Eye, onClick: () => handleViewForm(row.id) },
+          ...(operational && isStudent && activeView === 'mine' && row.status === 'DRAFT'
+            ? [{ key: 'edit', label: 'Editar borrador', icon: Pencil, onClick: () => handleEditDraft(row) }]
+            : []),
+          ...(operational && isStudent && activeView === 'mine' && (row.status !== 'PDF_RECEIVED' || config.studentIsRecipient)
+            ? [{ key: 'delete', label: 'Eliminar', icon: Trash2, onClick: () => handleDeleteForm(row), tone: 'danger' }]
+            : []),
+        ]} />
       ),
     },
   ].filter(Boolean);
@@ -296,9 +296,9 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
 
     const accepted = await confirm({
       title: editingForm?.id ? `Enviar borrador` : `Crear y enviar ${config.singular}`,
-      description: config.selfAnswered
-        ? 'La ficha quedará lista para registrar respuestas.'
-        : 'La entrevista quedará disponible para la persona asignada.',
+      description: config.studentIsRecipient
+        ? 'La ficha quedará disponible para descargarla, completarla a mano y subir el PDF firmado.'
+        : 'El PDF en blanco quedará disponible para el destinatario.',
       details: draft.title || config.singular,
       confirmLabel: 'Enviar',
       tone: 'warning',
@@ -315,7 +315,7 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
     try {
       const sent = await persistDraft(draft, false);
 
-      setMessage(config.selfAnswered ? 'Ficha enviada correctamente.' : 'Entrevista enviada correctamente.');
+      setMessage(config.studentIsRecipient ? 'Ficha enviada correctamente.' : 'Entrevista enviada correctamente.');
       setEditingForm(null);
       recovery.markClean();
       setDraft(emptyDraft(mode));
@@ -360,7 +360,7 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
 
     const accepted = await confirm({
       title: 'Enviar borrador',
-      description: `La ${config.singular} dejara de ser editable y pasara al flujo de respuesta.`,
+      description: `La ${config.singular} dejara de ser editable y pasará al destinatario para completar en papel.`,
       details: selectedForm.title,
       confirmLabel: 'Enviar',
       tone: 'warning',
@@ -388,32 +388,25 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
     }
   }
 
-  async function handleDuplicate(form) {
-    if (!form?.id) return;
-
+  async function handleDeleteForm(form) {
+    if (!form?.id || !isStudent || activeView !== 'mine' || (form.status === 'PDF_RECEIVED' && !config.studentIsRecipient)) return;
     const accepted = await confirm({
-      title: `Duplicar ${config.singular}`,
-      description: 'Se copiara la estructura de preguntas, sin copiar respuestas.',
+      title: `Eliminar ${config.singular}`,
+      description: 'Se quitará de tu lista. Los formularios con PDF firmado recibido se conservan en el historial.',
       details: form.title,
-      confirmLabel: 'Duplicar',
-      tone: 'warning',
+      confirmLabel: 'Eliminar',
+      tone: 'danger',
     });
-
     if (!accepted) return;
 
     setSaving(true);
     setError('');
     setMessage('');
-
     try {
-      const duplicated = await apiRequest(`/api/practice-forms/${form.id}/duplicate`, {
-        method: 'POST',
-        token,
-      });
-
-      setMessage(`${config.singular[0].toUpperCase() + config.singular.slice(1)} duplicada correctamente.`);
+      await apiRequest(`/api/practice-forms/${form.id}`, { method: 'DELETE', token });
+      if (selectedForm?.id === form.id) setSelectedForm(null);
       await loadData();
-      await loadFormDetail(duplicated.id);
+      setMessage(`${config.singular[0].toUpperCase() + config.singular.slice(1)} eliminada.`);
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -421,121 +414,58 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
     }
   }
 
-  async function handleDownloadPdf() {
+  async function handleDownloadBlankPdf() {
     if (!selectedForm?.id) return;
     try {
-      const blob = await apiBlob(`/api/practice-forms/${selectedForm.id}/pdf`, token);
+      const blob = await apiBlob(`/api/practice-forms/${selectedForm.id}/pdf/blank`, token);
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `Instrumento de práctica ${selectedForm.id}.pdf`;
+      link.download = `Formato de ${config.singular} ${selectedForm.id}.pdf`;
       document.body.appendChild(link);
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (requestError) {
-      setError(requestError.message || 'No se pudo descargar el PDF.');
+      setError(requestError.message || 'No se pudo descargar la entrevista en blanco.');
     }
   }
 
-  async function persistResponseDraft(asDraft) {
-    if (!selectedForm) {
-      return null;
-    }
-
-    const payload = buildResponsePayload(selectedForm.questions || [], responseDraft, asDraft);
-
-    return apiRequest(`/api/practice-forms/${selectedForm.id}/responses`, {
-      method: 'POST',
-      token,
-      body: {
-        ...payload,
-        draft: asDraft,
-      },
-    });
-  }
-
-  async function handleSaveResponseDraft() {
-    setSavingResponseDraft(true);
-    setError('');
-    setMessage('');
-
+  async function handleDownloadCompletedPdf(form = selectedForm) {
+    if (!form?.completedPdfUrl) return;
     try {
-      const saved = await persistResponseDraft(true);
-
-      setMessage('Borrador de respuestas guardado.');
-      await loadData();
-      if (saved?.id) {
-        await loadFormDetail(saved.id);
-        setDetailView('respond');
-      }
+      const blob = await apiBlob(form.completedPdfUrl, token);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = form.completedPdfFilename || `Documento firmado ${form.id}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setSavingResponseDraft(false);
+      setError(requestError.message || 'No se pudo descargar el PDF firmado.');
     }
   }
 
-  async function handleSubmitAnswers(event) {
-    event.preventDefault();
-
-    if (!selectedForm) {
-      return;
-    }
-
-    const accepted = await confirm({
-      title: 'Enviar respuestas',
-      description: 'Tus respuestas quedaran registradas para la entrevista seleccionada.',
-      details: selectedForm.title,
-      confirmLabel: 'Enviar respuestas',
-      tone: 'warning',
-    });
-
-    if (!accepted) {
-      return;
-    }
-
-    setResponding(true);
+  async function handleUploadCompletedPdf(file) {
+    if (!selectedForm?.id || !file) return;
+    setUploadingCompletedPdf(true);
     setError('');
     setMessage('');
-
     try {
-      await persistResponseDraft(false);
-
-      setMessage('Respuesta registrada correctamente.');
-      await loadData();
-      await loadFormDetail(selectedForm.id);
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setResponding(false);
-    }
-  }
-
-  async function handleSaveInterpretation(questionId) {
-    if (!selectedForm) {
-      return;
-    }
-
-    setSavingInterpretationId(questionId);
-    setError('');
-    setMessage('');
-
-    try {
-      await apiRequest(`/api/practice-forms/${selectedForm.id}/questions/${questionId}/interpretation`, {
-        method: 'PATCH',
-        token,
-        body: {
-          interpretation: interpretationDrafts[questionId] || '',
-        },
+      const body = new FormData();
+      body.append('file', file);
+      await apiRequest(`/api/practice-forms/${selectedForm.id}/completed-pdf`, {
+        method: 'POST', token, body,
       });
-
-      setMessage('Interpretación guardada.');
+      setMessage('PDF firmado recibido. Ya está disponible para visualizarlo.');
+      await loadData();
       await loadFormDetail(selectedForm.id);
     } catch (requestError) {
-      setError(requestError.message);
+      setError(requestError.message || 'No se pudo cargar el PDF firmado.');
     } finally {
-      setSavingInterpretationId(null);
+      setUploadingCompletedPdf(false);
     }
   }
 
@@ -563,7 +493,7 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
           {[
             isStudent && ['mine', config.mineTab],
             canResolveAssigned && ['assigned', 'Mis entrevistas'],
-            canReviewManaged && ['managed', 'Respondidas'],
+            canReviewManaged && ['managed', 'PDF recibidos'],
             isStudent && operational && ['create', config.createTab],
           ]
             .filter(Boolean)
@@ -602,18 +532,18 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
               activeView === 'assigned'
                 ? config.assignedTitle
                 : activeView === 'managed'
-                  ? `${config.plural[0].toUpperCase() + config.plural.slice(1)} respondidas`
+                  ? `${config.plural[0].toUpperCase() + config.plural.slice(1)} con PDF recibido`
                   : config.createdTitle
             }
             description={
               activeView === 'assigned'
-                ? `Consulta tus entrevistas pendientes o el historial de respuestas enviadas.`
+                ? `Consulta los documentos enviados y los PDF firmados que ya recibiste.`
                 : activeView === 'managed'
-                  ? `Selecciona una ${config.singular} respondida para revisar sus respuestas.`
-                : `Selecciona una ${config.singular} para ver respuestas e interpretaciones.`
+                  ? `Selecciona una ${config.singular} para consultar el PDF y sus datos.`
+                : `Selecciona una ${config.singular} para consultar el PDF y sus datos.`
             }
           >
-            {activeView==='assigned'&&<div className="mb-4"><label className="text-sm text-body">Mostrar entrevistas<SystemSelect aria-label="Estado de mis entrevistas" className="ml-3 !w-auto" value={recipientView} onChange={e=>setRecipientView(e.target.value)}><option value="pending">Pendientes de respuesta</option><option value="answered">Historial de respondidas</option></SystemSelect></label></div>}
+            {activeView==='assigned'&&<div className="mb-4"><label className="text-sm text-body">Mostrar documentos<SystemSelect aria-label="Estado de los documentos asignados" className="ml-3 !w-auto" value={recipientView} onChange={e=>setRecipientView(e.target.value)}><option value="pending">Pendientes de recibir</option><option value="received">PDF recibidos</option></SystemSelect></label></div>}
             <DataTable
               toolbarActions={listActions}
               columns={formColumns}
@@ -621,9 +551,19 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
               emptyText={loading ? `Cargando ${config.plural}` : config.emptyText}
               loading={loading}
               rows={visibleForms}
-              detailsTitle="Ficha del estudiante"
-              detailsDescription="Datos principales del estudiante asociado a este formulario."
-              renderDetails={row => <StudentDetails student={row} />}
+              detailsTitle={config.singular[0].toUpperCase() + config.singular.slice(1)}
+              detailsDescription="Datos principales del instrumento seleccionado."
+              renderDetails={row => (
+                <dl className="grid gap-4 sm:grid-cols-2">
+                  <div className="sm:col-span-2"><dt className="text-sm text-muted">Nombre</dt><dd className="mt-1 break-words text-heading">{row.title || '—'}</dd></div>
+                  {row.description && <div className="sm:col-span-2"><dt className="text-sm text-muted">Descripción</dt><dd className="mt-1 whitespace-pre-wrap break-words text-heading">{row.description}</dd></div>}
+                  <div><dt className="text-sm text-muted">Paralelo</dt><dd className="mt-1 text-heading">{row.courseName || '—'}</dd></div>
+                  <div><dt className="text-sm text-muted">Destinatario</dt><dd className="mt-1 text-heading">{config.studentIsRecipient ? 'Estudiante' : row.target || targetRoleLabel(row.targetRole) || '—'}</dd></div>
+                  <div><dt className="text-sm text-muted">Estado</dt><dd className="mt-1"><StatusBadge status={row.status} /></dd></div>
+                  <div><dt className="text-sm text-muted">Creado</dt><dd className="mt-1 text-heading">{formatDateTime(row.createdAt)}</dd></div>
+                  {row.completedPdfUploadedAt && <div><dt className="text-sm text-muted">PDF recibido</dt><dd className="mt-1 text-heading">{formatDateTime(row.completedPdfUploadedAt)}</dd></div>}
+                </dl>
+              )}
               onRowClick={row => handleViewForm(row.id)}
             />
           </SectionCard>
@@ -634,32 +574,19 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
             tabIndex={-1}
           >
             <PracticeFormDetail
-              canInterpret={canInterpretSelected}
-              canRespond={canRespondSelected}
-              canDuplicate={operational && isStudent && selectedIsMine}
+              canUploadSignedPdf={canUploadSignedPdfSelected}
               canEditDraft={canEditDraftSelected}
-              canReview={selectedIsManaged}
               hideOwnIdentity={isStudent && selectedIsMine}
               config={config}
-              detailView={detailView}
               form={selectedForm}
-              interpretationDrafts={interpretationDrafts}
-              responseDraft={responseDraft}
-              responding={responding}
-              savingResponseDraft={savingResponseDraft}
+              uploadingCompletedPdf={uploadingCompletedPdf}
+              completedPdfPreviewUrl={completedPdfPreviewUrl}
               sendingDraft={sendingDraft}
-              savingInterpretationId={savingInterpretationId}
-              setInterpretationDrafts={setInterpretationDrafts}
-              setDetailView={setDetailView}
-              setResponseDraft={setResponseDraft}
               onEditDraft={handleEditDraft}
-              onPrint={() => window.print()}
-              onDownloadPdf={handleDownloadPdf}
-              onDuplicate={handleDuplicate}
+              onDownloadBlankPdf={handleDownloadBlankPdf}
+              onDownloadCompletedPdf={handleDownloadCompletedPdf}
               onSendDraft={handleSendSelectedDraft}
-              onSaveResponseDraft={handleSaveResponseDraft}
-              onSaveInterpretation={handleSaveInterpretation}
-              onSubmitAnswers={handleSubmitAnswers}
+              onUploadCompletedPdf={handleUploadCompletedPdf}
             />
           </div>
         </div>
@@ -671,4 +598,3 @@ export function PracticeFormsPage({ mode = 'interviews' }) {
 export function ObservationFormsPage() {
   return <PracticeFormsPage mode="observations" />;
 }
-export { Tabulation } from "../components/Tabulation";

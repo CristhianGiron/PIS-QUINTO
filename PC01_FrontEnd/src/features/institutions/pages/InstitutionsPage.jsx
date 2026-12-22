@@ -269,6 +269,10 @@ export function InstitutionsPage({ scope = "practice", embedded = false, onOpen 
       setLoading(false);
       return;
     }
+    if (editingId && removeLogo && !logoFile && !await confirm({ title: 'Quitar logotipo institucional', description: 'El logotipo dejará de mostrarse en las pantallas y documentos que usan la identidad de esta institución.', details: form.name || 'Institución seleccionada', confirmLabel: 'Quitar logotipo', tone: 'danger' })) {
+      setLoading(false);
+      return;
+    }
 
     try {
       const saved = await apiRequest(

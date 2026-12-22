@@ -26,7 +26,6 @@ import { GuidedForm } from "../../../../components/forms/GuidedForm";
 import { ListFilters } from "./ListFilters";
 import { ListToolbar } from "../../../../components/ui/ListToolbar";
 import { ModuleTab, ModuleTabs } from "../../../../components/ui/ModuleTabs";
-import { PdfPreviewDialog } from "../../../../components/ui/PdfPreviewDialog";
 import { ReviewFeedbackForm, ReviewWorkspace } from "./DocumentReview";
 import { SectionCard } from "../../../../components/ui/SectionCard";
 import { StatusBadge } from "../../../../components/ui/StatusBadge";
@@ -39,6 +38,7 @@ import { enrollmentLabel, fillEnrollmentInstitutionFields, getOperationTitle, im
 import { formatValue } from "../../../../utils/format";
 import { useEndpointWorkspace } from "./useEndpointWorkspace";
 import { Modal } from "../../../../components/ui/Modal";
+import { PdfPreviewDialog } from "../../../../components/ui/PdfPreviewDialog";
 import { apiBlob, apiRequest } from "../../../../api/client";
 import { getStoredAuth } from "../../../auth/authStorage";
 import { usePracticeRequest } from "../../../practices/context/PracticeWorkspaceContext";
@@ -48,15 +48,15 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
   const scopedRequest = usePracticeRequest();
   const [annexDialog, setAnnexDialog] = useState(null);
   const [annexOptions, setAnnexOptions] = useState([]);
-  const [annexAvailability, setAnnexAvailability] = useState({ agreementAvailable: false, photos: [] });
+  const [annexAvailability, setAnnexAvailability] = useState({ agreementAvailable: false, photos: [], attachments: [] });
   const [selectedAnnexIds, setSelectedAnnexIds] = useState([]);
   const [annexOptionsLoading, setAnnexOptionsLoading] = useState(false);
   const [annexBusy, setAnnexBusy] = useState(false);
   const [annexError, setAnnexError] = useState("");
+  const [pdfPreviewPath, setPdfPreviewPath] = useState("");
   const {
     workspace,
     confirm,
-    confirmingSubmitId,
     isStudent,
     accessibleAltLists,
     visibleExtraActions,
@@ -66,7 +66,8 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
     canSubmit,
     canReview,
     canListPrimary,
-    studentDirectDocumentMode,
+    studentReadOnlyDetailMode,
+    studentScopedDocumentMode,
     rows,
     enrollmentRows,
     selected,
@@ -74,8 +75,6 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
     secondaryId,
     setSecondaryId,
     letterheadFile,
-    previewPath,
-    setPreviewPath,
     letterheadPicker,
     body,
     setBody,
@@ -119,12 +118,12 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
     startCreate
   } = useEndpointWorkspace({ module, roles, token });
 
-  async function openL1PdfOptions(action, record) {
+  async function openL1PdfOptions(record) {
     if (module.id !== "practice-reports") return false;
-    setAnnexDialog({ action, record });
+    setAnnexDialog({ record });
     setSelectedAnnexIds([]);
     setAnnexOptions([]);
-    setAnnexAvailability({ agreementAvailable: false, photos: [] });
+    setAnnexAvailability({ agreementAvailable: false, photos: [], attachments: [] });
     setAnnexError("");
     if (!record?.enrollmentId) return true;
     setAnnexOptionsLoading(true);
@@ -137,7 +136,7 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
         scopedRequest(`/api/enrollments/${record.enrollmentId}/document-versions`, { token: requestToken }),
         scopedRequest(`/api/practice-reports/${record.id}/annex-options`, { token: requestToken }),
       ]);
-      setAnnexAvailability(availability || { agreementAvailable: false, photos: [] });
+      setAnnexAvailability(availability || { agreementAvailable: false, photos: [], attachments: [] });
       const latest = new Map();
       for (const version of versions || []) {
         if (version.hasPdf && ["L2", "L3", "L4", "L5", "L6"].includes(version.kind) && !latest.has(version.kind)) {
@@ -146,6 +145,15 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
       }
       const available = [...latest.values()];
       if (availability?.agreementAvailable) available.push({ source: "agreement", key: "agreement", order: 1, kind: "AGREEMENT", label: "Convenio u oficio institucional" });
+      for (const attachment of availability?.attachments || []) available.push({
+        id: attachment.id,
+        source: "attachment",
+        key: `attachment-${attachment.id}`,
+        order: 2,
+        kind: "ATTACHMENT",
+        label: attachment.description || attachment.filename || "Documento complementario",
+        filename: attachment.filename,
+      });
       if (availability?.photos?.length) available.push({ source: "photos", key: "photos", order: 7, kind: "PHOTOS", label: `Evidencias fotográficas (${availability.photos.length})` });
       if (isStudent) {
         const results = await Promise.allSettled([
@@ -176,7 +184,9 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
     const params = selected.flatMap((option) => {
       if (option.source === "agreement") return ["includeAgreement=true"];
       if (option.source === "photos") return (annexAvailability.photos || []).map((photo) => `annexPhotoIds=${encodeURIComponent(photo.id)}`);
-      const name = option.source === "version" ? "annexVersionIds" : option.source === "form" ? "annexFormIds" : "annexPlanIds";
+      const name = option.source === "version" ? "annexVersionIds"
+        : option.source === "form" ? "annexFormIds"
+          : option.source === "plan" ? "annexPlanIds" : "annexAttachmentIds";
       return [`${name}=${encodeURIComponent(option.id)}`];
     });
     return params.length ? `?${params.join("&")}` : "";
@@ -186,23 +196,19 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
     if (!annexDialog?.record?.id) return;
     setAnnexBusy(true);
     setAnnexError("");
-    const { action, record } = annexDialog;
+    const { record } = annexDialog;
     const query = annexQuery();
     const base = module.pdfPath(record.id);
     try {
-      if (action === "preview") {
-        setPreviewPath(`${base}/preview${query}`);
-      } else {
-        const blob = await apiBlob(`${base}${query}`, token);
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = module.pdfFilename || "L.1.pdf";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
+      const blob = await apiBlob(`${base}${query}`, token);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = module.pdfFilename || "L.1.pdf";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       setAnnexDialog(null);
     } catch (requestError) {
       setAnnexError(requestError.message || "No se pudo generar el PDF.");
@@ -211,15 +217,45 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
     }
   }
 
-  async function handlePreviewPdf(record) {
-    if (await openL1PdfOptions("preview", record)) return;
-    setPreviewPath(`${module.pdfPath(record.id)}/preview`);
-  }
-
   async function handleDownloadPdf(record) {
-    if (await openL1PdfOptions("download", record)) return;
+    if (await openL1PdfOptions(record)) return;
     downloadPdf(record);
   }
+
+  async function handlePreviewPdf(record) {
+    if (!record?.id || !module.pdfPath) return;
+    if (module.id === "practice-reports") {
+      if (await openL1PdfOptions(record)) return;
+    }
+    setPdfPreviewPath(`${module.pdfPath(record.id)}/preview`);
+  }
+
+  function previewL1Pdf() {
+    if (!annexDialog?.record?.id) return;
+    const previewPath = `${module.pdfPath(annexDialog.record.id)}/preview${annexQuery()}`;
+    setAnnexDialog(null);
+    setPdfPreviewPath(previewPath);
+  }
+  const selectedDocumentActions = [
+    module.pdfPath && selected?.id && {
+      key: "preview-pdf",
+      label: "Ver PDF",
+      icon: Eye,
+      onClick: () => handlePreviewPdf(selected),
+    },
+    canExportPdf && canExportPdfRecord(selected, module.id) && {
+      key: "download-pdf",
+      label: "Descargar PDF",
+      icon: Download,
+      onClick: () => handleDownloadPdf(selected),
+    },
+    canUpdate && canEditRecord(selected) && {
+      key: "edit-document",
+      label: "Editar",
+      icon: Pencil,
+      onClick: () => setActiveOperation("form"),
+    },
+  ].filter(Boolean);
   const columns = [
     { key: "record", header: module.id === 'practice-schedules' ? 'Jornada' : 'Documento', render: row => row.title || row.planningUnitTitle || [module.title, row.startDate ? formatValue(row.startDate, 'startDate') : row.createdAt ? formatValue(row.createdAt, 'createdAt') : null].filter(Boolean).join(' · ') },
     { key: 'createdAt', header: 'Creado', render: row => formatValue(row.createdAt, 'createdAt') },
@@ -236,7 +272,9 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
     {
       key: "status",
       header: "Estado",
-      render: (row) => <StatusBadge status={row.status || row.active} />,
+      render: (row) => row.pendingStudentUpdate
+        ? <StatusBadge status="DRAFT" label="Actualización pendiente" title="Se conserva aquí la última versión que el estudiante envió. Los cambios nuevos aún no se han enviado." />
+        : <StatusBadge status={row.status || row.active} />,
     },
     {
       key: "actions",
@@ -284,7 +322,7 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
                   },
                 ]
               : []),
-            ...(canExportPdf && canExportPdfRecord(row)
+            ...(canExportPdf && canExportPdfRecord(row, module.id)
               ? [
                   {
                     key: "pdf",
@@ -347,9 +385,9 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
                 <ActionBar>
                   {module.pdfPath && (id ? canUpdate : canCreate) && <SecondaryButton disabled={loading || !studentEnrollmentResolved} icon={Eye} onClick={async () => {
                     const saved = await submitStructured(id ? module.updatePath(id) : module.createPath,
-                      id ? (module.updateMethod || 'PUT') : 'POST', body, 'Borrador guardado para la vista previa.');
-                    if (saved?.id) { setActiveOperation('detail'); await handlePreviewPdf(saved); }
-                  }}>Guardar y ver PDF</SecondaryButton>}
+                      id ? (module.updateMethod || 'PUT') : 'POST', body, 'Borrador guardado.');
+                    if (saved?.id) setActiveOperation('detail');
+                  }}>Guardar y ver documento</SecondaryButton>}
                   {(id ? canUpdate : canCreate) && (
                     <PrimaryButton
                       disabled={
@@ -393,14 +431,13 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
 
   return (
     <div className="sgp-document-workspace space-y-4">
-      <PdfPreviewDialog path={previewPath} onClose={() => setPreviewPath('')} />
       <Modal
         open={Boolean(annexDialog)}
         onClose={() => !annexBusy && setAnnexDialog(null)}
         title="Adjuntos del L.1"
         description="Elige documentos de esta práctica para añadirlos después del informe. Si no marcas ninguno, el PDF incluirá solo el L.1."
         maxWidth="max-w-xl"
-        footer={<div className="flex justify-end gap-3"><SecondaryButton disabled={annexBusy} onClick={() => setAnnexDialog(null)}>Cancelar</SecondaryButton><PrimaryButton loading={annexBusy} onClick={continueL1Pdf}>{annexDialog?.action === "preview" ? "Ver vista previa" : "Descargar PDF"}</PrimaryButton></div>}
+        footer={<div className="flex flex-wrap justify-end gap-3"><SecondaryButton disabled={annexBusy} icon={Eye} onClick={previewL1Pdf}>Ver vista previa</SecondaryButton><SecondaryButton disabled={annexBusy || !canExportPdfRecord(annexDialog?.record, module.id)} icon={Download} loading={annexBusy} onClick={continueL1Pdf}>Descargar PDF</SecondaryButton></div>}
       >
         <div className="space-y-3">
           {annexError && <Alert tone="error">{annexError}</Alert>}
@@ -412,12 +449,13 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
             const checked = selectedAnnexIds.includes(version.key);
             return <label key={version.key} className="flex min-w-0 cursor-pointer items-center gap-2 rounded-md border border-line px-2.5 py-2 hover:bg-panel-soft">
               <input type="checkbox" className="h-4 w-4 shrink-0 accent-primary" checked={checked} onChange={(event) => setSelectedAnnexIds((current) => event.target.checked ? [...current, version.key] : current.filter((key) => key !== version.key))} />
-              <span className="min-w-0"><span className="block truncate text-sm font-medium text-heading">{version.label || labels[version.kind]}</span><span className="block truncate text-xs text-muted">{version.source === "version" ? `Versión ${version.revisionNumber} · ${version.documentStatus === "APPROVED" ? "Aprobado" : version.documentStatus === "SUBMITTED" ? "En revisión" : "Borrador"}` : version.source === "plan" ? "PDF adjunto" : version.source === "agreement" ? "PDF de la institución" : version.source === "photos" ? `${annexAvailability.photos.length} fotografías` : "Formulario de esta práctica"}</span></span>
+              <span className="min-w-0"><span className="block truncate text-sm font-medium text-heading">{version.label || labels[version.kind]}</span><span className="block truncate text-xs text-muted">{version.source === "version" ? `Versión ${version.revisionNumber} · ${version.documentStatus === "APPROVED" ? "Aprobado" : version.documentStatus === "SUBMITTED" ? "En revisión" : "Borrador"}` : version.source === "plan" ? "PDF adjunto" : version.source === "agreement" ? "PDF de la institución" : version.source === "attachment" ? version.filename || "PDF adjunto a esta práctica" : version.source === "photos" ? `${annexAvailability.photos.length} fotografías` : "Formulario de esta práctica"}</span></span>
             </label>;
           })}
           </div>
         </div>
       </Modal>
+      <PdfPreviewDialog path={pdfPreviewPath} onClose={() => setPdfPreviewPath("")} />
       <div className="flex min-w-0 items-center justify-between gap-3 border-b border-line">
         <ModuleTabs className="min-w-0 flex-1">
           {operationTabs.map((tab) => (
@@ -474,9 +512,9 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
 
       {activeOperation !== "list" && (
         <SectionCard
-          title={activeOperation === "form" ? undefined : getOperationTitle(activeOperation, selected)}
-          action={
-            !studentDirectDocumentMode && activeOperation !== "form" && (
+          title={activeOperation === "form" ? undefined : activeOperation === "detail" ? `Detalle · ${module.title || "Documento"}` : getOperationTitle(activeOperation, selected)}
+          action={activeOperation !== "form" && <ActionBar>
+            {!studentScopedDocumentMode && (
               <SecondaryButton
                 icon={List}
                 onClick={() => setActiveOperation("list")}
@@ -484,8 +522,25 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
               >
                 Volver al listado
               </SecondaryButton>
-            )
-          }
+            )}
+            {activeOperation === "detail" && canSubmit && canSubmitRecord(selected) && (
+              <PrimaryButton
+                disabled={loading || !id}
+                icon={Send}
+                loading={loading}
+                onClick={() => submitRecord(selected)}
+                type="button"
+              >
+                Enviar a revisión
+              </PrimaryButton>
+            )}
+            {activeOperation === "detail" && selectedDocumentActions.length > 0 && (
+              <ActionMenu actions={selectedDocumentActions.map((action) => ({
+                ...action,
+                disabled: loading || (action.key === "download-pdf" && !id),
+              }))} label="Más opciones del documento" />
+            )}
+          </ActionBar>}
         >
           <div className="min-w-0 max-w-full space-y-4">
             {error && <Alert tone="error">{error}</Alert>}
@@ -524,52 +579,11 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
 
             {activeOperation === "detail" && (
               <div className="min-w-0 max-w-full space-y-4">
-                <DataInspector data={selected} moduleId={module.id} token={token} />
+                <DataInspector data={selected} emptyText={studentReadOnlyDetailMode ? module.studentReadOnlyDetailEmptyText : undefined} moduleId={module.id} token={token} />
                 {canSubmit && canSubmitRecord(selected) && (
                   <DocumentDraftStatus
                     readiness={getDocumentReadiness(module.id, selected)}
                   />
-                )}
-                {((canUpdate && canEditRecord(selected)) ||
-                  (canSubmit && canSubmitRecord(selected)) ||
-                  canExportPdf) && (
-                  <ActionBar>
-                    {canExportPdf && selected?.id && <SecondaryButton disabled={loading} icon={Eye} onClick={() => handlePreviewPdf(selected)}>Vista previa del PDF</SecondaryButton>}
-                    {canUpdate && canEditRecord(selected) && (
-                      <SecondaryButton
-                        disabled={
-                          loading || confirmingSubmitId === selected?.id || !id
-                        }
-                        icon={Pencil}
-                        onClick={() => setActiveOperation("form")}
-                        type="button"
-                      >
-                        Editar
-                      </SecondaryButton>
-                    )}
-                    {canSubmit && canSubmitRecord(selected) && (
-                      <SecondaryButton
-                        disabled={loading || !id}
-                        icon={Send}
-                        loading={loading}
-                        onClick={() => submitRecord(selected)}
-                        type="button"
-                      >
-                        Enviar a revisión
-                      </SecondaryButton>
-                    )}
-                    {canExportPdf && canExportPdfRecord(selected) && (
-                      <SecondaryButton
-                        disabled={loading || !id}
-                        icon={Download}
-                        loading={loading}
-                        onClick={() => handleDownloadPdf(selected)}
-                        type="button"
-                      >
-                        Descargar PDF
-                      </SecondaryButton>
-                    )}
-                  </ActionBar>
                 )}
               </div>
             )}
@@ -814,7 +828,7 @@ export function EndpointModule({ module, roles, token, enableListFilters }) {
       )}
       {activeOperation === 'form' && studentEnrollmentResolved && <EditorActions>
         {isStudent && module.submitPath && <p className="basis-full text-xs text-muted">Guardar borrador no envía el documento. Envíalo a revisión desde el detalle.</p>}
-        <div className="min-w-0 flex-1"><p role="status" aria-live="polite" className="break-words text-sm text-body">{draft.status ? `${draft.status}${draft.status === 'Guardado en el servidor' ? ' · Copia privada' : ''}` : 'Guarda el borrador para actualizar el documento.'}</p><details className="mt-1 text-sm text-muted"><summary className="w-fit cursor-pointer rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus">Ayuda con el guardado</summary><p className="mt-2 max-w-prose">El autoguardado conserva una copia privada. Guardar borrador actualiza el documento. Guardar y ver PDF permite revisar su formato; el envío a revisión se realiza desde el detalle.</p></details>{draft.retry && /No se pudo/.test(draft.status) && <SecondaryButton onClick={draft.retry} disabled={loading}>Reintentar autoguardado</SecondaryButton>}</div>
+        <div className="min-w-0 flex-1"><p role="status" aria-live="polite" className="break-words text-sm text-body">{draft.status ? `${draft.status}${draft.status === 'Guardado en el servidor' ? ' · Copia privada' : ''}` : 'Guarda el borrador para actualizar el documento.'}</p><details className="mt-1 text-sm text-muted"><summary className="w-fit cursor-pointer rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus">Ayuda con el guardado</summary><p className="mt-2 max-w-prose">El autoguardado conserva una copia privada. Guardar borrador actualiza el documento. Guardar y ver documento abre su contenido en esta página; el envío a revisión se realiza desde el detalle.</p></details>{draft.retry && /No se pudo/.test(draft.status) && <SecondaryButton onClick={draft.retry} disabled={loading}>Reintentar autoguardado</SecondaryButton>}</div>
         {formActions}
       </EditorActions>}
     </div>

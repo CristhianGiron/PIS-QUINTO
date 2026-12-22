@@ -78,6 +78,15 @@ public class PracticeAttachmentService {
         return new PracticePhotoFileResponse(a.getData(), "application/pdf", a.getOriginalFilename(), a.getFileSize());
     }
 
+    @Transactional(readOnly = true)
+    public PracticePhotoFileResponse contentForEnrollment(Long id, Long enrollmentId, String username) {
+        PracticeAttachment attachment = item(id);
+        if (!Objects.equals(attachment.getEnrollment().getId(), enrollmentId)) {
+            throw new AccessDeniedException("El anexo no pertenece a esta práctica.");
+        }
+        return content(id, username);
+    }
+
     private void validate(MultipartFile f) {
         if (f == null || f.isEmpty()) throw new BadRequestException("Selecciona un archivo PDF.");
         if (f.getSize() > MAX_SIZE) throw new BadRequestException("El PDF no puede superar 10 MB.");

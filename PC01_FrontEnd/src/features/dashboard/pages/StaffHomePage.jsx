@@ -20,6 +20,7 @@ import { setHashRoute } from '../../../utils/routes';
 import { PracticeWorkspacePage } from '../../practices/pages/PracticeWorkspacePage';
 import { InstitutionWorkPage } from '../../institutions/pages/InstitutionWorkPage';
 import { AdminQuickActions } from '../components/AdminQuickActions';
+import { AdminAcademicPeriods } from '../components/AdminAcademicPeriods';
 
 const TASK_ICONS = { practices: GraduationCap, universities: University, institutions: Building2, accounts: UserCog, 'practice-archive': Archive };
 
@@ -45,6 +46,7 @@ export function StaffHomePage(props) {
   const renderTask = task => <WorkflowCard key={task.route} Icon={TASK_ICONS[task.route]} area={{ universities: 'academic', institutions: 'institution', accounts: 'people', 'practice-archive': 'records' }[task.route] || 'practice'} title={task.title} description={task.description} onClick={() => setHashRoute(task.route)} />;
   return <>
     <PageHeader bannerPlacement="PAGE_HEADER" eyebrow="Mi espacio" title={`Hola, ${firstName}`} description={welcomeCopy} />
+    {admin && <AdminAcademicPeriods />}
     <section aria-label="Acceso a las prácticas" className="relative isolate overflow-hidden rounded-2xl border border-primary/20 p-6 shadow-card md:p-8" style={{background:'linear-gradient(112deg,var(--color-primary-strong) 0%,var(--color-primary) 62%,var(--color-info-strong) 100%)'}}>
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-4 -top-12 h-48 w-48 rounded-full border border-white/10" />

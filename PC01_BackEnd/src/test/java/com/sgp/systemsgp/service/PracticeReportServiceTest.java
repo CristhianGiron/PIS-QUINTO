@@ -12,6 +12,7 @@
 
 package com.sgp.systemsgp.service;
 import com.sgp.systemsgp.service.documentversion.PracticeDocumentVersionService;
+import com.sgp.systemsgp.service.pdf.EvidenceGridPdfService;
 import com.sgp.systemsgp.service.pdf.PdfExportService;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -101,6 +102,8 @@ class PracticeReportServiceTest {
                 org.mockito.Mockito.mock(PracticeFormService.class),
                 org.mockito.Mockito.mock(DidacticPlanService.class),
                 org.mockito.Mockito.mock(PracticePhotoService.class),
+                org.mockito.Mockito.mock(PracticeAttachmentService.class),
+                org.mockito.Mockito.mock(EvidenceGridPdfService.class),
                 org.mockito.Mockito.mock(org.springframework.jdbc.core.JdbcTemplate.class));
     }
 

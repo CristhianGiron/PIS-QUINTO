@@ -102,7 +102,7 @@ public class CourseController {
     }
 
     @PostMapping("/{id}/groups")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TUTOR_PRACTICAS')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DIRECTOR_PRACTICAS', 'TUTOR_PRACTICAS')")
     public CourseGroupResponse createGroup(
             Authentication authentication,
             @PathVariable Long id,
@@ -115,7 +115,7 @@ public class CourseController {
     }
 
     @PatchMapping("/groups/{groupId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TUTOR_PRACTICAS')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DIRECTOR_PRACTICAS', 'TUTOR_PRACTICAS')")
     public CourseGroupResponse updateGroup(
             Authentication authentication,
             @PathVariable Long groupId,

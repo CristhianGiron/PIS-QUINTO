@@ -13,6 +13,7 @@
 package com.sgp.systemsgp.service;
 import com.sgp.systemsgp.service.documentversion.PracticeDocumentVersionService;
 import com.sgp.systemsgp.service.pdf.PdfExportService;
+import com.sgp.systemsgp.service.pdf.EvidenceGridPdfService;
 import com.sgp.systemsgp.service.PracticePhotoService;
 
 import com.sgp.systemsgp.dto.practicereport.CreatePracticeReportRequest;
@@ -82,6 +83,8 @@ public class PracticeReportService {
     private final PracticeFormService practiceFormService;
     private final DidacticPlanService didacticPlanService;
     private final PracticePhotoService practicePhotoService;
+    private final PracticeAttachmentService practiceAttachmentService;
+    private final EvidenceGridPdfService evidenceGridPdfService;
     private final JdbcTemplate jdbcTemplate;
 
     @Transactional
@@ -139,33 +142,43 @@ public class PracticeReportService {
     }
 
     public List<PracticeReportResponse> submittedDocuments(String username) {
-        getAccount(username);
-        return List.of();
+        Account account = getAccount(username);
+        return practiceReportRepository.findByDeletedFalse().stream()
+                .filter(report -> isVisibleToReviewers(report.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L1, report.getId()))
+                .filter(report -> canViewDirectorQueue(report.getCourse(), account))
+                .map(report -> getById(report.getId(), username))
+                .toList();
     }
 
     public List<ReviewableDocumentSummaryResponse> submittedDocumentSummaries(String username) {
-        getAccount(username);
-        return List.of();
+        Account account = getAccount(username);
+        List<PracticeReport> reports = practiceReportRepository.findByDeletedFalse().stream()
+                .filter(report -> isVisibleToReviewers(report.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L1, report.getId()))
+                .filter(report -> canViewDirectorQueue(report.getCourse(), account))
+                .toList();
+        return mapReportsToSummaries(reports);
     }
 
     public List<PracticeReportResponse> reviewQueue(String username) {
 
         List<PracticeReport> reports = practiceReportRepository
-                .findByCourse_PracticeTutor_UsernameAndStatusInAndCourse_ActiveTrueAndCourse_DeletedFalseAndDeletedFalse(
-                        username,
-                        REVIEWER_VISIBLE_STATUSES);
-        reports = reports.stream().filter(report -> !report.isPracticeTutorApproved()).toList();
+                .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username).stream()
+                .filter(report -> isVisibleToReviewers(report.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L1, report.getId()))
+                .toList();
 
-        return mapReportsToResponses(reports);
+        return reports.stream().map(report -> getById(report.getId(), username)).toList();
     }
 
     public List<ReviewableDocumentSummaryResponse> reviewQueueSummaries(String username) {
 
         List<PracticeReport> reports = practiceReportRepository
-                .findByCourse_PracticeTutor_UsernameAndStatusInAndCourse_ActiveTrueAndCourse_DeletedFalseAndDeletedFalse(
-                        username,
-                        REVIEWER_VISIBLE_STATUSES);
-        reports = reports.stream().filter(report -> !report.isPracticeTutorApproved()).toList();
+                .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username).stream()
+                .filter(report -> isVisibleToReviewers(report.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L1, report.getId()))
+                .toList();
 
         return mapReportsToSummaries(reports);
     }
@@ -209,8 +222,16 @@ public class PracticeReportService {
         Account account = getAccount(username);
 
         validateCanView(report, account);
-
-        return mapToResponse(report);
+        PracticeReportResponse response = mapToResponse(report);
+        if (report.getStatus() == PracticeReportStatus.DRAFT && !report.getStudent().getId().equals(account.getId())) {
+            var submitted = documentVersions.publishedSnapshot(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L1, id, username, PracticeReportResponse.class);
+            if (submitted.isPresent()) {
+                response = submitted.get();
+                response.setStatus(report.getStatus().name());
+                response.setPendingStudentUpdate(true);
+            }
+        }
+        return response;
     }
 
     public byte[] exportApprovedPdf(Long id, String username) {
@@ -222,11 +243,25 @@ public class PracticeReportService {
     }
 
     public byte[] exportApprovedPdf(Long id,String username,List<Long> annexVersionIds,List<Long> annexFormIds,List<Long> annexPlanIds,List<Long> annexPhotoIds,boolean includeAgreement){
+        return exportApprovedPdf(id, username, annexVersionIds, annexFormIds, annexPlanIds, annexPhotoIds, List.of(), includeAgreement);
+    }
+
+    public byte[] exportApprovedPdf(Long id,String username,List<Long> annexVersionIds,List<Long> annexFormIds,List<Long> annexPlanIds,List<Long> annexPhotoIds,List<Long> annexAttachmentIds,boolean includeAgreement){
         var document=getById(id,username);
         validateApprovedForExport(document.getStatus());
         // Keep retained versions as immutable history; downloads use the current
         // renderer so new annex pages and layout fixes also reach existing reports.
-        return renderPdf(id,username,true,annexVersionIds,annexFormIds,annexPlanIds,annexPhotoIds,includeAgreement);
+        return renderPdf(id,username,true,annexVersionIds,annexFormIds,annexPlanIds,annexPhotoIds,annexAttachmentIds,includeAgreement);
+    }
+
+    public byte[] exportCurrentPdf(Long id,String username,List<Long> annexVersionIds,List<Long> annexFormIds,List<Long> annexPlanIds,List<Long> annexPhotoIds,List<Long> annexAttachmentIds,boolean includeAgreement){
+        var document = getById(id, username);
+        if (document.isPendingStudentUpdate()) {
+            byte[] retained = documentVersions.retainedPdf(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L1, id);
+            if (retained == null) throw new NotFoundException("La última versión enviada no tiene un PDF conservado");
+            return retained;
+        }
+        return renderPdf(id,username,false,annexVersionIds,annexFormIds,annexPlanIds,annexPhotoIds,annexAttachmentIds,includeAgreement);
     }
 
     @Transactional
@@ -241,7 +276,17 @@ public class PracticeReportService {
 
     @Transactional
     public byte[] previewPdf(Long id,String username,List<Long> annexVersionIds,List<Long> annexFormIds,List<Long> annexPlanIds,List<Long> annexPhotoIds,boolean includeAgreement){
-        return PdfPreview.mark(renderPdf(id,username,false,annexVersionIds,annexFormIds,annexPlanIds,annexPhotoIds,includeAgreement));
+        return previewPdf(id, username, annexVersionIds, annexFormIds, annexPlanIds, annexPhotoIds, List.of(), includeAgreement);
+    }
+
+    public byte[] previewPdf(Long id,String username,List<Long> annexVersionIds,List<Long> annexFormIds,List<Long> annexPlanIds,List<Long> annexPhotoIds,List<Long> annexAttachmentIds,boolean includeAgreement){
+        var document = getById(id, username);
+        if (document.isPendingStudentUpdate()) {
+            byte[] retained = documentVersions.retainedPdf(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L1, id);
+            if (retained == null) throw new NotFoundException("La última versión enviada no tiene un PDF conservado");
+            return PdfPreview.mark(retained);
+        }
+        return PdfPreview.mark(renderPdf(id,username,false,annexVersionIds,annexFormIds,annexPlanIds,annexPhotoIds,annexAttachmentIds,includeAgreement));
     }
 
     public L1AnnexOptions annexOptions(Long id,String username){
@@ -251,18 +296,21 @@ public class PracticeReportService {
         boolean agreement=institutionId!=null&&jdbcTemplate.queryForObject("SELECT COUNT(*) FROM institution_agreement_documents WHERE institution_id = ?",Integer.class,institutionId)>0;
         List<AnnexPhotoOption> photos=practicePhotoService.enrollmentPhotos(report.getEnrollment().getId(),username).stream()
                 .map(photo->new AnnexPhotoOption(photo.getId(),photo.getOriginalFilename(),photo.getPracticeDate(),photo.getDescription())).toList();
-        return new L1AnnexOptions(agreement,photos);
+        List<PracticeAttachmentOption> attachments = practiceAttachmentService.forEnrollment(report.getEnrollment().getId(), username)
+                .stream().map(item -> new PracticeAttachmentOption(item.id(), item.originalFilename(), item.description()))
+                .toList();
+        return new L1AnnexOptions(agreement,photos,attachments);
     }
 
     private byte[] renderPdf(Long id, String username, boolean requireApproved) {
-        return renderPdf(id,username,requireApproved,List.of(),List.of(),List.of(),List.of(),false);
+        return renderPdf(id,username,requireApproved,List.of(),List.of(),List.of(),List.of(),List.of(),false);
     }
 
     private byte[] renderPdf(Long id, String username, boolean requireApproved,List<Long> annexVersionIds) {
-        return renderPdf(id,username,requireApproved,annexVersionIds,List.of(),List.of(),List.of(),false);
+        return renderPdf(id,username,requireApproved,annexVersionIds,List.of(),List.of(),List.of(),List.of(),false);
     }
 
-    private byte[] renderPdf(Long id,String username,boolean requireApproved,List<Long> annexVersionIds,List<Long> annexFormIds,List<Long> annexPlanIds,List<Long> annexPhotoIds,boolean includeAgreement){
+    private byte[] renderPdf(Long id,String username,boolean requireApproved,List<Long> annexVersionIds,List<Long> annexFormIds,List<Long> annexPlanIds,List<Long> annexPhotoIds,List<Long> annexAttachmentIds,boolean includeAgreement){
 
         PracticeReportResponse report = getById(id, username);
         if (requireApproved) validateApprovedForExport(report.getStatus());
@@ -307,10 +355,10 @@ public class PracticeReportService {
                         pdfExportService.field("Estudiante", report.getStudentFullName()),
                         pdfExportService.field("Tutor Academico", DocumentPdfData.name(course.getPracticeTutor())),
                         pdfExportService.field("Rol", DocumentPdfData.tutorRole(course) + "\nTUTOR ACADÉMICO")))));
-        return appendAnnexPdfs(reportPdf,entity,annexVersionIds,annexFormIds,annexPlanIds,annexPhotoIds,includeAgreement,username);
+        return appendAnnexPdfs(reportPdf,entity,annexVersionIds,annexFormIds,annexPlanIds,annexPhotoIds,annexAttachmentIds,includeAgreement,username);
     }
 
-    private byte[] appendAnnexPdfs(byte[] reportPdf,PracticeReport report,List<Long> versionIds,List<Long> formIds,List<Long> planIds,List<Long> photoIds,boolean includeAgreement,String username){
+    private byte[] appendAnnexPdfs(byte[] reportPdf,PracticeReport report,List<Long> versionIds,List<Long> formIds,List<Long> planIds,List<Long> photoIds,List<Long> attachmentIds,boolean includeAgreement,String username){
         Long enrollmentId=report.getEnrollment().getId();
         var annexes=documentVersions.annexPdfs(enrollmentId,versionIds,username);
         List<AttachedAnnex> attached=new ArrayList<>();
@@ -332,15 +380,22 @@ public class PracticeReportService {
         List<com.sgp.systemsgp.service.pdf.PdfExportService.PdfEvidenceImage> photos=new ArrayList<>();
         for(Long photoId:new java.util.LinkedHashSet<>(photoIds==null?List.of():photoIds)){
             var photo=practicePhotoService.getContentForEnrollment(photoId,enrollmentId,username);
-            String label=photo.getOriginalFilename();
-            photos.add(new PdfExportService.PdfEvidenceImage(label,photo.getData()));
+            var metadata=practicePhotoService.getById(photoId,username);
+            photos.add(new PdfExportService.PdfEvidenceImage(photo.getOriginalFilename(),photo.getData(),
+                    metadata.getPracticeDate(),metadata.getDescription()));
         }
-        if(!photos.isEmpty())attached.add(new AttachedAnnex(7,"Evidencias de la Práctica Preprofesional Realizada",pdfExportService.createEvidencePdf(photos)));
+        if(!photos.isEmpty())attached.add(new AttachedAnnex(7,"Evidencias de la Práctica Preprofesional Realizada",evidenceGridPdfService.create(photos)));
         for(Long formId:new java.util.LinkedHashSet<>(formIds==null?List.of():formIds)){
             var form=practiceFormService.getById(formId,username);
             boolean observation=form.getFormKind()==com.sgp.systemsgp.enums.PracticeFormKind.OBSERVATION;
             String title=observation ? "ANEXO 2: Instrumento de observación: Ficha de observación áulica" : "ANEXO 1: Instrumento de recolección de datos. Encuesta e entrevista";
             attached.add(new AttachedAnnex(observation?9:8,title,practiceFormService.exportPdfForEnrollment(formId,enrollmentId,username)));
+        }
+        for(Long attachmentId:new java.util.LinkedHashSet<>(attachmentIds==null?List.of():attachmentIds)){
+            var item=practiceAttachmentService.contentForEnrollment(attachmentId,enrollmentId,username);
+            attached.add(new AttachedAnnex(1,
+                    item.getOriginalFilename()==null||item.getOriginalFilename().isBlank()?"Documento complementario":item.getOriginalFilename(),
+                    item.getData()));
         }
         for(Long planId:new java.util.LinkedHashSet<>(planIds==null?List.of():planIds)){
             var pdf=didacticPlanService.uploadedPdfForEnrollment(planId,enrollmentId,username);
@@ -364,7 +419,8 @@ public class PracticeReportService {
 
     private record AttachedAnnex(int order,String title,byte[] content){}
     public record AnnexPhotoOption(Long id,String filename,java.time.LocalDate practiceDate,String description){}
-    public record L1AnnexOptions(boolean agreementAvailable,List<AnnexPhotoOption> photos){}
+    public record PracticeAttachmentOption(Long id,String filename,String description){}
+    public record L1AnnexOptions(boolean agreementAvailable,List<AnnexPhotoOption> photos,List<PracticeAttachmentOption> attachments){}
 
     @Transactional
     public PracticeReportResponse update(
@@ -377,7 +433,7 @@ public class PracticeReportService {
 
         validateStudentOwnsReport(student, report);
         validateEditable(report);
-        documentVersions.baseline(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L1,report.getId(),report.getEnrollment(),username,mapToResponse(report),null);
+        documentVersions.baseline(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L1,report.getId(),report.getEnrollment(),username,mapToResponse(report),() -> renderPdf(report.getId(),username,false));
 
         if (request.getEducationalInstitutionId() != null) {
             Institution institution = resolveEducationalInstitution(
@@ -420,7 +476,7 @@ public class PracticeReportService {
         report.setSubmittedAt(LocalDateTime.now());
 
         practiceReportRepository.save(report);
-        documentVersions.record(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L1,report.getId(),report.getEnrollment(),username,"SUBMITTED",mapToResponse(report),"APPROVED".equals(report.getStatus().name()) ? () -> renderPdf(report.getId(),username,true) : null);
+        documentVersions.record(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L1,report.getId(),report.getEnrollment(),username,"SUBMITTED",mapToResponse(report),() -> renderPdf(report.getId(),username,false));
         notificationService.notifyPracticeReportSubmitted(report);
 
         return mapToResponse(report);
@@ -579,7 +635,8 @@ public class PracticeReportService {
             return;
         }
 
-        if (isVisibleToReviewers(report.getStatus())
+        if ((isVisibleToReviewers(report.getStatus())
+                || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L1, report.getId()))
                 && (isAssignedPracticeTutor(report, account)
                 || hasRole(account, RoleName.ROLE_ADMIN)
                 || isDirectorForCourse(report.getCourse(), account))) {
@@ -666,7 +723,7 @@ public class PracticeReportService {
 
     private void moveToDraftAfterStudentUpdate(PracticeReport report) {
 
-        if (report.getStatus() == PracticeReportStatus.SUBMITTED) {
+        if (report.getStatus() == PracticeReportStatus.SUBMITTED || report.getStatus() == PracticeReportStatus.NEEDS_CORRECTION) {
             report.setStatus(ReviewWorkflowStateMachine.transition(
                     report.getStatus(),
                     PracticeReportStatus.DRAFT,
@@ -1164,6 +1221,7 @@ public class PracticeReportService {
                 .id(report.getId())
                 .documentType("PRACTICE_REPORT")
                 .status(report.getStatus().name())
+                .pendingStudentUpdate(report.getStatus() == PracticeReportStatus.DRAFT && documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L1, report.getId()))
                 .reviewCycle(report.getReviewCycle())
                 .enrollmentId(report.getEnrollment().getId())
                 .courseId(course.getId())
@@ -1173,6 +1231,7 @@ public class PracticeReportService {
                 .studentId(report.getStudent().getId())
                 .studentUsername(report.getStudent().getUsername())
                 .studentFullName(report.getStudentFullName())
+                .studentProfileImageUrl(report.getStudent().getProfileImage() != null ? "/api/account/" + report.getStudent().getId() + "/image" : null)
                 .studentIdentification(report.getStudentIdentification())
                 .academicCycleName(academicCycleName(report.getStudent()))
                 .educationalInstitutionId(report.getEducationalInstitution().getId())
@@ -1209,16 +1268,7 @@ public class PracticeReportService {
     }
 
     private String accountFullName(Account account) {
-
-        if (account == null || account.getPerson() == null) {
-            return accountUsername(account);
-        }
-
-        String fullName = joinNames(
-                account.getPerson().getNames(),
-                account.getPerson().getLastNames());
-
-        return fullName != null ? fullName : account.getUsername();
+        return account == null ? null : DocumentPdfData.name(account);
     }
 
     private String academicCycleName(Account account) {

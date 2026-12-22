@@ -37,6 +37,12 @@ export function DocumentApprovalStatus({ data }) {
         </Badge>
       </div>
 
+      {data.pendingStudentUpdate && (
+        <p className="mt-2 rounded-md border border-info/30 bg-info-soft px-3 py-2 text-sm text-info-strong">
+          El estudiante está preparando una actualización. Aquí se muestra la última versión que envió; los cambios nuevos aparecerán cuando pulse «Enviar actualización».
+        </p>
+      )}
+
       <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {reviews.map((review) => (
           <article

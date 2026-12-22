@@ -31,6 +31,7 @@ public class ReviewableDocumentSummaryResponse {
     private Long id;
     private String documentType;
     private String status;
+    private boolean pendingStudentUpdate;
     private Integer reviewCycle;
 
     private Long enrollmentId;
@@ -42,6 +43,7 @@ public class ReviewableDocumentSummaryResponse {
     private Long studentId;
     private String studentUsername;
     private String studentFullName;
+    private String studentProfileImageUrl;
     private String studentIdentification;
     private String academicCycleName;
 

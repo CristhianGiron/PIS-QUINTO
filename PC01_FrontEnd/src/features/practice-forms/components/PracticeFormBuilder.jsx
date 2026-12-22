@@ -203,10 +203,10 @@ export function PracticeFormBuilder({
               value={draft.enrollmentId} required disabled={loading} onChange={value => updateDraft('enrollmentId', value)}
               placeholder="Selecciona la práctica que corresponde a este formulario" searchPlaceholder="Buscar práctica" />
           </Field>}
-          {mode !== 'observations' && <Field label="Quién responderá">
+          {mode !== 'observations' && <Field label="Destinatario">
             {targetOptions.filter(option => !option.disabled).length > 1 ? <Select disabled={!selectedEnrollment} required value={draft.targetRole} onChange={event => updateDraft('targetRole', event.target.value)}>
               {targetOptions.map(({ disabled, label, value }) => <option disabled={disabled} key={value} value={value}>{label}</option>)}
-            </Select> : <p className="py-2 text-sm text-body">{targetOptions.find(option => !option.disabled)?.label || 'No hay una persona asignada para responder.'}</p>}
+            </Select> : <p className="py-2 text-sm text-body">{targetOptions.find(option => !option.disabled)?.label || 'No hay una persona que recibirá el PDF.'}</p>}
           </Field>}
 
           <Field className="lg:col-span-2" label="Título">
@@ -304,6 +304,18 @@ export function PracticeFormBuilder({
                 </Field>
 
                 <div className="space-y-4">
+                  {mode === 'observations' && (
+                    <Field label="Apartado de la ficha">
+                      <Select
+                        value={question.observationSection || 'D'}
+                        onChange={(event) => updateQuestion(index, { observationSection: event.target.value })}
+                      >
+                        <option value="B">B. Planificación microcurricular</option>
+                        <option value="C">C. Actitud del docente</option>
+                        <option value="D">D. Desarrollo de la clase</option>
+                      </Select>
+                    </Field>
+                  )}
                   <Field label="Tipo">
                     <Select
                       value={question.type}
@@ -326,6 +338,16 @@ export function PracticeFormBuilder({
                     Obligatoria
                   </label>
                 </div>
+
+                {mode === 'observations' && question.observationSection === 'D' && (
+                  <Field label="Etiqueta en la tabla (por ejemplo: Tema, Objetivo o Recursos)">
+                    <Input
+                      maxLength={80}
+                      value={question.answerLabel || ''}
+                      onChange={(event) => updateQuestion(index, { answerLabel: event.target.value })}
+                    />
+                  </Field>
+                )}
 
                 {CHOICE_TYPES.has(question.type) && (
                   <div className="space-y-3 lg:col-span-2">

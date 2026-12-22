@@ -52,7 +52,21 @@ function ActivateConfirmation() {
 test('the same action keeps its semantic color inside a confirmation',()=>{
  render(<ConfirmProvider><ActivateConfirmation/></ConfirmProvider>);
  fireEvent.click(screen.getByRole('button',{name:'Solicitar activación'}));
+ expect(screen.getByRole('button',{name:'Continuar'})).toHaveAttribute('data-intent','success');
+ fireEvent.click(screen.getByRole('button',{name:'Continuar'}));
+ expect(screen.getByRole('dialog',{name:'Confirmación final'})).toBeInTheDocument();
  expect(screen.getByRole('button',{name:'Activar'})).toHaveAttribute('data-intent','success');
  fireEvent.click(screen.getByRole('button',{name:'Cancelar'}));
  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('high impact confirmation requires both steps before resolving true',async()=>{
+ function Example(){const confirm=useConfirm();const [accepted,setAccepted]=useState(null);return <><button onClick={async()=>setAccepted(await confirm({title:'Eliminar registro',confirmLabel:'Eliminar',tone:'danger'}))}>Eliminar registro</button><output>{String(accepted)}</output></>;}
+ render(<ConfirmProvider><Example/></ConfirmProvider>);
+ fireEvent.click(screen.getByRole('button',{name:'Eliminar registro'}));
+ fireEvent.click(screen.getByRole('button',{name:'Continuar'}));
+ expect(screen.getByRole('dialog',{name:'Confirmación final'})).toBeInTheDocument();
+ expect(screen.getByText('null')).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'Eliminar'}));
+ expect(await screen.findByText('true')).toBeInTheDocument();
 });

@@ -144,11 +144,11 @@ public class CompletedActivityRecordService {
         List<CompletedActivityRecord> records = completedActivityRecordRepository
                 .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username)
                 .stream()
-                .filter(record -> isVisibleToReviewers(record.getStatus()))
-                .filter(record -> !record.isPracticeTutorApproved())
+                .filter(record -> isVisibleToReviewers(record.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L6, record.getId()))
                 .toList();
 
-        return mapRecordsToResponses(records);
+        return records.stream().map(record -> getById(record.getId(), username)).toList();
     }
 
     public List<ReviewableDocumentSummaryResponse> reviewQueueSummaries(String username) {
@@ -156,21 +156,31 @@ public class CompletedActivityRecordService {
         List<CompletedActivityRecord> records = completedActivityRecordRepository
                 .findByCourse_PracticeTutor_UsernameAndDeletedFalse(username)
                 .stream()
-                .filter(record -> isVisibleToReviewers(record.getStatus()))
-                .filter(record -> !record.isPracticeTutorApproved())
+                .filter(record -> isVisibleToReviewers(record.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L6, record.getId()))
                 .toList();
 
         return mapRecordsToSummaries(records);
     }
 
     public List<CompletedActivityRecordResponse> submittedDocuments(String username) {
-        getAccount(username);
-        return List.of();
+        Account account = getAccount(username);
+        return completedActivityRecordRepository.findByDeletedFalse().stream()
+                .filter(record -> isVisibleToReviewers(record.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L6, record.getId()))
+                .filter(record -> canViewDirectorQueue(record.getCourse(), account))
+                .map(record -> getById(record.getId(), username))
+                .toList();
     }
 
     public List<ReviewableDocumentSummaryResponse> submittedDocumentSummaries(String username) {
-        getAccount(username);
-        return List.of();
+        Account account = getAccount(username);
+        List<CompletedActivityRecord> records = completedActivityRecordRepository.findByDeletedFalse().stream()
+                .filter(record -> isVisibleToReviewers(record.getStatus())
+                        || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L6, record.getId()))
+                .filter(record -> canViewDirectorQueue(record.getCourse(), account))
+                .toList();
+        return mapRecordsToSummaries(records);
     }
 
     public CompletedActivityRecordResponse getDefaults(
@@ -212,21 +222,49 @@ public class CompletedActivityRecordService {
         Account account = getAccount(username);
 
         validateCanView(record, account);
-
-        return mapToResponse(record);
+        CompletedActivityRecordResponse response = mapToResponse(record);
+        if (record.getStatus() == CompletedActivityRecordStatus.DRAFT && !record.getStudent().getId().equals(account.getId())) {
+            var submitted = documentVersions.publishedSnapshot(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L6, id, username, CompletedActivityRecordResponse.class);
+            if (submitted.isPresent()) {
+                response = submitted.get();
+                response.setStatus(record.getStatus().name());
+                response.setPendingStudentUpdate(true);
+            }
+        }
+        return response;
     }
 
     @Transactional
     public byte[] exportApprovedPdf(Long id, String username) {
-        var document=getById(id,username);
-        validateApprovedForExport(document.getStatus());
-        byte[] retained=documentVersions.retainedPdf(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L6,id);
-        return retained==null?renderPdf(id,username,true):retained;
+        var record = getById(id, username);
+        validateApprovedForExport(record.getStatus());
+        // Use the active template for current preview/downloads. Historical snapshots
+        // remain available from the document-version history.
+        return renderPdf(id, username, true);
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] downloadPdf(Long id, String username) {
+        // Students and authorized reviewers can download the current document at
+        // any workflow stage; renderPdf enforces the same ownership/view rules.
+        var document = getById(id, username);
+        if (document.isPendingStudentUpdate()) {
+            byte[] retained = documentVersions.retainedPdf(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L6, id);
+            if (retained == null) throw new NotFoundException("La última versión enviada no tiene un PDF conservado");
+            return retained;
+        }
+        return renderPdf(id, username, false);
     }
 
     @Transactional
     public byte[] previewPdf(Long id, String username) {
-        return PdfPreview.mark(renderPdf(id, username, false));
+        var document = getById(id, username);
+        if (document.isPendingStudentUpdate()) {
+            byte[] retained = documentVersions.retainedPdf(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L6, id);
+            if (retained == null) throw new NotFoundException("La última versión enviada no tiene un PDF conservado");
+            return PdfPreview.markDocument(retained);
+        }
+        return PdfPreview.markDocument(renderPdf(id, username, false));
     }
 
     private byte[] renderPdf(Long id, String username, boolean requireApproved) {
@@ -270,7 +308,7 @@ public class CompletedActivityRecordService {
 
         validateStudentOwnsRecord(student, record);
         validateEditable(record);
-        documentVersions.baseline(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L6,record.getId(),record.getEnrollment(),username,mapToResponse(record),null);
+        documentVersions.baseline(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L6,record.getId(),record.getEnrollment(),username,mapToResponse(record),() -> renderPdf(record.getId(),username,false));
 
         if (request.getEducationalInstitutionId() != null) {
             Institution institution = resolveEducationalInstitution(
@@ -313,7 +351,7 @@ public class CompletedActivityRecordService {
         record.setSubmittedAt(LocalDateTime.now());
 
         completedActivityRecordRepository.save(record);
-        documentVersions.record(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L6,record.getId(),record.getEnrollment(),username,"SUBMITTED",mapToResponse(record),"APPROVED".equals(record.getStatus().name()) ? () -> renderPdf(record.getId(),username,true) : null);
+        documentVersions.record(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L6,record.getId(),record.getEnrollment(),username,"SUBMITTED",mapToResponse(record),() -> renderPdf(record.getId(),username,false));
         notificationService.notifyCompletedActivityRecordSubmitted(record);
 
         return mapToResponse(record);
@@ -453,7 +491,8 @@ public class CompletedActivityRecordService {
             return;
         }
 
-        if (isVisibleToReviewers(record.getStatus())
+        if ((isVisibleToReviewers(record.getStatus())
+                || documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L6, record.getId()))
                 && (isAssignedPracticeTutor(record, account)
                 || hasRole(account, RoleName.ROLE_ADMIN)
                 || isDirectorForCourse(record.getCourse(), account))) {
@@ -540,7 +579,7 @@ public class CompletedActivityRecordService {
 
     private void moveToDraftAfterStudentUpdate(CompletedActivityRecord record) {
 
-        if (record.getStatus() == CompletedActivityRecordStatus.SUBMITTED) {
+        if (record.getStatus() == CompletedActivityRecordStatus.SUBMITTED || record.getStatus() == CompletedActivityRecordStatus.NEEDS_CORRECTION) {
             record.setStatus(ReviewWorkflowStateMachine.transition(
                     record.getStatus(),
                     CompletedActivityRecordStatus.DRAFT,
@@ -1225,6 +1264,7 @@ public class CompletedActivityRecordService {
                 .id(record.getId())
                 .documentType("COMPLETED_ACTIVITY_RECORD")
                 .status(record.getStatus().name())
+                .pendingStudentUpdate(record.getStatus() == CompletedActivityRecordStatus.DRAFT && documentVersions.hasPublishedSubmission(com.sgp.systemsgp.enums.documentversion.PracticeDocumentKind.L6, record.getId()))
                 .reviewCycle(record.getReviewCycle())
                 .enrollmentId(record.getEnrollment().getId())
                 .courseId(course.getId())
@@ -1234,6 +1274,7 @@ public class CompletedActivityRecordService {
                 .studentId(record.getStudent().getId())
                 .studentUsername(record.getStudent().getUsername())
                 .studentFullName(record.getStudentFullName())
+                .studentProfileImageUrl(record.getStudent().getProfileImage() != null ? "/api/account/" + record.getStudent().getId() + "/image" : null)
                 .studentIdentification(record.getStudentIdentification())
                 .academicCycleName(academicCycleName(record.getStudent()))
                 .educationalInstitutionId(record.getEducationalInstitution().getId())
@@ -1267,16 +1308,7 @@ public class CompletedActivityRecordService {
     }
 
     private String accountFullName(Account account) {
-
-        if (account == null || account.getPerson() == null) {
-            return accountUsername(account);
-        }
-
-        String fullName = joinNames(
-                account.getPerson().getNames(),
-                account.getPerson().getLastNames());
-
-        return fullName != null ? fullName : account.getUsername();
+        return account == null ? null : DocumentPdfData.name(account);
     }
 
     private String academicCycleName(Account account) {

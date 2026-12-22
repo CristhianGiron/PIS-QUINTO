@@ -27,7 +27,7 @@ final class ReviewWorkflowStateMachine {
     private static final Map<String, Set<String>> ALLOWED_TRANSITIONS = Map.of(
             DRAFT, Set.of(SUBMITTED),
             SUBMITTED, Set.of(DRAFT, SUBMITTED, NEEDS_CORRECTION, APPROVED),
-            NEEDS_CORRECTION, Set.of(SUBMITTED),
+            NEEDS_CORRECTION, Set.of(DRAFT, SUBMITTED),
             APPROVED, Set.of());
 
     private ReviewWorkflowStateMachine() {

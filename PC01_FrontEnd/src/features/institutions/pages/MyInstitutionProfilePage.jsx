@@ -8,11 +8,13 @@ import { PrimaryButton, SecondaryButton } from '../../../components/ui/ActionBar
 import { Field, Input } from '../../../components/ui/FormControls';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { SectionCard } from '../../../components/ui/SectionCard';
+import { useConfirm } from '../../../components/ui/ConfirmDialog';
 
 const EMPTY_PROFILE = { address: '', phone: '', email: '', website: '' };
 
 export function MyInstitutionProfilePage() {
   const { token } = useAuth();
+  const confirm = useConfirm();
   const [institution, setInstitution] = useState(null);
   const [form, setForm] = useState(EMPTY_PROFILE);
   const [logoFile, setLogoFile] = useState(null);
@@ -86,6 +88,7 @@ export function MyInstitutionProfilePage() {
   }
 
   async function removeLogo() {
+    if (!await confirm({ title: 'Quitar logotipo institucional', description: 'El logotipo dejará de mostrarse en las pantallas y documentos que usan la identidad de esta institución.', details: institution?.name || '', confirmLabel: 'Quitar logotipo', tone: 'danger' })) return;
     setLogoBusy(true);
     setError('');
     setMessage('');

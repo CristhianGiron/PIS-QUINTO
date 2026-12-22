@@ -92,6 +92,424 @@ final class PdfWriter extends PdfLayoutSupport {
         addPage();
     }
 
+    void writeInterviewDocument(String title, List<PdfInterviewQuestion> questions,
+            String interviewer, String respondent, String responseDate,
+            boolean blankCopy, boolean observation, String institution, String course) throws IOException {
+        if (observation) {
+            writeObservationDocument(title, questions, interviewer, respondent, responseDate,
+                    blankCopy, institution, course);
+            return;
+        }
+        writeAcademicHeader();
+        y = pageHeight() - 112F;
+        writeCentered(observation ? "FICHA DE OBSERVACIÓN" : "CUESTIONARIO DE ENTREVISTA",
+                boldFont, 15F, 20F);
+        if (title != null && !title.isBlank()
+                && !title.trim().equalsIgnoreCase("entrevista")) {
+            writeCentered(safeText(title).toUpperCase(Locale.forLanguageTag("es-EC")), boldFont, 12F, 17F);
+        }
+        verticalSpace(8F);
+        if (blankCopy) {
+            writeLabeledLine(observation ? "Estudiante / observador/a" : "Entrevistado/a",
+                    "____________________________________________");
+        } else if (respondent != null && !respondent.isBlank()) {
+            writeLabeledLine("Entrevistado/a", respondent);
+        }
+        verticalSpace(14F);
+
+        int sequence = 1;
+        for (PdfInterviewQuestion question : questions == null ? List.<PdfInterviewQuestion>of() : questions) {
+            String prompt = question.prompt() == null ? "" : question.prompt().trim();
+            String answer = blankCopy ? "" : question.answer() == null || question.answer().isBlank()
+                    ? "Sin respuesta registrada" : question.answer().trim();
+            int number = question.order() == null || question.order() < 1 ? sequence : question.order();
+            List<String> promptLines = wrapText(number + ". " + prompt, boldFont, BODY_SIZE, pageWidth() - MARGIN * 2F);
+            ensureSpace(promptLines.size() * 17F + 30F);
+            for (String line : promptLines) {
+                writeTextAt(line, boldFont, BODY_SIZE, Color.BLACK, MARGIN, y);
+                y -= 17F;
+            }
+            y -= 3F;
+            if (blankCopy && question.options() != null && !question.options().isEmpty()) {
+                List<String> options = question.options().stream()
+                        .map(option -> "[   ] " + safeText(option))
+                        .toList();
+                for (String option : options) {
+                    List<String> optionLines = wrapText(option, regularFont, BODY_SIZE, pageWidth() - MARGIN * 2F - 18F);
+                    for (String line : optionLines) {
+                        ensureSpace(BODY_LEADING);
+                        writeTextAt(line, regularFont, BODY_SIZE, Color.BLACK, MARGIN + 10F, y);
+                        y -= BODY_LEADING;
+                    }
+                }
+                if (options.stream().anyMatch(option -> option.trim().toLowerCase(Locale.ROOT).startsWith("[   ] otro"))) {
+                    writeLabeledLine("Especifique", "____________________________________________");
+                }
+            } else if (blankCopy && "YES_NO".equals(question.type())) {
+                writeLabeledLine("Respuesta", "[   ] Sí      [   ] No");
+            } else if (blankCopy && "SCALE".equals(question.type())) {
+                int min = question.scaleMin() == null ? 1 : question.scaleMin();
+                int max = question.scaleMax() == null ? 5 : question.scaleMax();
+                String values = java.util.stream.IntStream.rangeClosed(min, max)
+                        .mapToObj(value -> "[   ] " + value)
+                        .collect(java.util.stream.Collectors.joining("     "));
+                writeLabeledLine("Seleccione", values);
+            } else {
+                List<String> answerLines = blankCopy
+                        ? List.of("", "", "")
+                        : wrapText(answer, regularFont, BODY_SIZE, pageWidth() - MARGIN * 2F - 12F);
+                for (String line : answerLines) {
+                    ensureSpace(23F);
+                    if (!line.isBlank()) writeTextAt(line, regularFont, BODY_SIZE, Color.BLACK, MARGIN + 10F, y);
+                    contentStream.setStrokingColor(new Color(105, 105, 105));
+                    contentStream.setLineWidth(0.45F);
+                    contentStream.moveTo(MARGIN + 8F, y - 4F);
+                    contentStream.lineTo(pageWidth() - MARGIN, y - 4F);
+                    contentStream.stroke();
+                    y -= 23F;
+                }
+            }
+            y -= 12F;
+            sequence++;
+        }
+        writeInterviewSignatures(interviewer, respondent, responseDate, blankCopy, observation);
+    }
+
+    private void writeObservationDocument(String title, List<PdfInterviewQuestion> questions,
+            String student, String tutor, String date, boolean blankCopy,
+            String institution, String course) throws IOException {
+        writeAcademicHeader();
+        y = pageHeight() - 112F;
+        writeCentered("FICHA DE OBSERVACIÓN ÁULICA", boldFont, 15F, 20F);
+        if (title != null && !title.isBlank()
+                && !title.trim().toLowerCase(Locale.ROOT).startsWith("ficha de observación")) {
+            writeCentered(safeText(title).toUpperCase(Locale.forLanguageTag("es-EC")), boldFont, 11F, 15F);
+        }
+        verticalSpace(14F);
+        writeRightLabeledLine("Ficha N°", "____________________");
+        verticalSpace(16F);
+        writeObservationSectionHeading("A. INFORMACIÓN GENERAL");
+        List<String[]> generalFields = List.of(
+                new String[]{"Nombre de la institución", blankCopy ? "" : institution},
+                new String[]{"Nombre del docente", ""},
+                new String[]{"Asignatura", ""},
+                new String[]{"Grado / Curso", blankCopy ? "" : course},
+                new String[]{"Fecha", blankCopy ? "" : date},
+                new String[]{"Horario", ""},
+                new String[]{"Estudiante observador", blankCopy ? "" : student});
+        for (String[] field : generalFields) {
+            writeObservationField(field[0], field[1]);
+        }
+
+        List<PdfInterviewQuestion> orderedQuestions = questions == null ? List.of() : questions;
+        writeObservationGroup("B. PLANIFICACIÓN MICROCURRICULAR", orderedQuestions, 'B', blankCopy);
+        writeObservationGroup("C. ACTITUD DEL DOCENTE", orderedQuestions, 'C', blankCopy);
+        writeObservationGroup("D. DESARROLLO DE LA CLASE", orderedQuestions, 'D', blankCopy);
+        List<PdfInterviewQuestion> ungrouped = orderedQuestions.stream()
+                .filter(question -> observationGroup(question) == '\0')
+                .toList();
+        if (!ungrouped.isEmpty()) {
+            writeObservationGroup("OBSERVACIÓN", ungrouped, '\0', blankCopy);
+        }
+
+        ensureSpace(190F);
+        verticalSpace(14F);
+        writeLabeledLine("Observaciones", "");
+        writeObservationRules(6);
+        verticalSpace(28F);
+        float gap = 34F;
+        float columnWidth = (pageWidth() - MARGIN * 2F - gap) / 2F;
+        writeSignatureField(MARGIN, columnWidth, tutor, "DOCENTE TUTOR INSTITUCIONAL");
+        writeSignatureField(MARGIN + columnWidth + gap, columnWidth, student,
+                "ESTUDIANTE OBSERVADOR/A");
+    }
+
+    private void writeObservationGroup(String heading, List<PdfInterviewQuestion> questions,
+            char group, boolean blankCopy)
+            throws IOException {
+        List<PdfInterviewQuestion> matching = questions.stream()
+                .filter(question -> group == '\0' ? observationGroup(question) == '\0'
+                        : observationGroup(question) == group)
+                .toList();
+        if (matching.isEmpty()) return;
+        PdfInterviewQuestion first = matching.get(0);
+        String firstPrompt = observationPrompt(first, group, 1);
+        int firstPromptLines = wrapText(firstPrompt, boldFont, BODY_SIZE, pageWidth() - MARGIN * 2F).size();
+        int firstOptionLines = first.options() == null ? 0 : first.options().size();
+        ensureSpace(38F + firstPromptLines * BODY_LEADING
+                + (firstOptionLines > 0 ? firstOptionLines * BODY_LEADING : 48F));
+        verticalSpace(8F);
+        writeObservationSectionHeading(heading);
+        int observationIndex = 1;
+        int questionIndex = 1;
+        for (PdfInterviewQuestion question : matching) {
+            if (group == 'D') {
+                writeObservationTableRow(question, blankCopy, observationIndex++, observationPrompt(question, group, questionIndex++));
+                continue;
+            }
+            String prompt = observationPrompt(question, group, questionIndex++);
+            List<String> promptLines = wrapText(prompt, boldFont, BODY_SIZE, pageWidth() - MARGIN * 2F);
+            ensureSpace(promptLines.size() * BODY_LEADING + 44F);
+            for (String line : promptLines) {
+                writeTextAt(line, boldFont, BODY_SIZE, Color.BLACK, MARGIN, y);
+                y -= BODY_LEADING;
+            }
+            if (question.options() != null && !question.options().isEmpty()) {
+                for (String option : question.options()) {
+                    boolean selected = !blankCopy && question.answer() != null
+                            && question.answer().toLowerCase(Locale.ROOT).contains(option.toLowerCase(Locale.ROOT));
+                    String optionLabel = option.trim().toLowerCase(Locale.ROOT).startsWith("otro")
+                            ? option + ": ____________________________________" : option;
+                    if (selected && option.trim().toLowerCase(Locale.ROOT).startsWith("otro")
+                            && question.answer().contains("Otro:")) {
+                        optionLabel = option + ": " + question.answer()
+                                .substring(question.answer().indexOf("Otro:") + 5).trim();
+                    }
+                    List<String> optionLines = wrapText((selected ? "[ X ] " : "[   ] ") + safeText(optionLabel), regularFont, BODY_SIZE,
+                            pageWidth() - MARGIN * 2F - 14F);
+                    for (String line : optionLines) {
+                        ensureSpace(BODY_LEADING);
+                        writeTextAt(line, regularFont, BODY_SIZE, Color.BLACK, MARGIN + 12F, y);
+                        y -= BODY_LEADING;
+                    }
+                }
+            } else if ("YES_NO".equals(question.type())) {
+                String answer = question.answer() == null ? "" : question.answer().trim();
+                writeLabeledLine("", "[ " + (answer.equalsIgnoreCase("Sí") ? "X" : " ") + " ] Sí       [ "
+                        + (answer.equalsIgnoreCase("No") ? "X" : " ") + " ] No");
+            } else {
+                String answer = question.answer() == null ? "" : question.answer().trim();
+                if (!answer.isEmpty()) {
+                    List<String> answerLines = wrapText(answer, regularFont, BODY_SIZE, pageWidth() - MARGIN * 2F - 12F);
+                    for (String line : answerLines) {
+                        ensureSpace(BODY_LEADING);
+                        writeTextAt(line, regularFont, BODY_SIZE, Color.BLACK, MARGIN + 12F, y);
+                        y -= BODY_LEADING;
+                    }
+                } else {
+                    writeObservationRules(group == 'B' ? 1 : 2);
+                }
+            }
+            y -= 6F;
+        }
+    }
+
+    private char observationGroup(String prompt) {
+        if (prompt == null || prompt.isBlank()) return '\0';
+        String trimmed = prompt.trim().toUpperCase(Locale.ROOT);
+        if (trimmed.length() > 1 && trimmed.charAt(1) >= '0' && trimmed.charAt(1) <= '9'
+                && trimmed.charAt(0) >= 'B' && trimmed.charAt(0) <= 'D') {
+            return trimmed.charAt(0);
+        }
+        return '\0';
+    }
+
+    private char observationGroup(PdfInterviewQuestion question) {
+        if (question.observationSection() != null && question.observationSection().matches("[BCD]")) {
+            return question.observationSection().charAt(0);
+        }
+        char explicitGroup = observationGroup(question.prompt());
+        if (explicitGroup != '\0') return explicitGroup;
+        int order = question.order() == null ? Integer.MAX_VALUE : question.order();
+        if (order <= 2) return 'B';
+        if (order <= 6) return 'C';
+        if (order != Integer.MAX_VALUE) return 'D';
+        return '\0';
+    }
+
+    private void writeObservationTableRow(PdfInterviewQuestion question, boolean blankCopy, int index,
+            String displayPrompt)
+            throws IOException {
+        float tableLeft = MARGIN;
+        float tableRight = pageWidth() - MARGIN;
+        float tableWidth = tableRight - tableLeft;
+        float promptWidth = tableWidth * 0.37F;
+        float rowTop = y + 8F;
+        float textWidth = promptWidth - 14F;
+        List<String> promptLines = wrapText(displayPrompt,
+                regularFont, BODY_SIZE, textWidth);
+        String label = question.answerLabel() != null && !question.answerLabel().isBlank()
+                ? question.answerLabel().trim() : defaultObservationAnswerLabel(question, index);
+        String answer = question.answer() == null ? "" : question.answer().trim();
+        List<String> answerLines = answer.isBlank() ? List.of()
+                : wrapText(answer, regularFont, BODY_SIZE, tableWidth - promptWidth - 16F);
+        float responseHeight = answer.isBlank() ? 3F * 20F + 14F
+                : (answerLines.size() + 1F) * BODY_LEADING;
+        float rowHeight = Math.max(promptLines.size() * BODY_LEADING + 14F, responseHeight + 16F);
+        ensureSpace(rowHeight + 8F);
+        rowTop = y + 8F;
+        float rowBottom = rowTop - rowHeight;
+
+        contentStream.setStrokingColor(new Color(85, 85, 85));
+        contentStream.setLineWidth(0.55F);
+        contentStream.addRect(tableLeft, rowBottom, tableWidth, rowHeight);
+        contentStream.moveTo(tableLeft + promptWidth, rowBottom);
+        contentStream.lineTo(tableLeft + promptWidth, rowTop);
+        contentStream.stroke();
+
+        float promptY = rowTop - 15F;
+        for (String line : promptLines) {
+            writeTextAt(line, regularFont, BODY_SIZE, Color.BLACK, tableLeft + 7F, promptY);
+            promptY -= BODY_LEADING;
+        }
+        float answerX = tableLeft + promptWidth + 7F;
+        float answerY = rowTop - 15F;
+        String labelText = label != null && !label.isBlank() ? safeText(label) + ":" : "";
+        if (!labelText.isBlank()) {
+            writeTextAt(labelText, regularFont, BODY_SIZE, Color.BLACK, answerX, answerY);
+            answerY -= BODY_LEADING;
+        }
+        if (!answerLines.isEmpty()) {
+            for (String line : answerLines) {
+                writeTextAt(line, regularFont, BODY_SIZE, Color.BLACK, answerX + 5F, answerY);
+                answerY -= BODY_LEADING;
+            }
+        } else {
+            for (int line = 0; line < 3; line++) {
+                float ruleY = answerY - 4F - line * 20F;
+                contentStream.moveTo(answerX, ruleY);
+                contentStream.lineTo(tableRight - 7F, ruleY);
+            }
+            contentStream.stroke();
+        }
+        y = rowBottom - 8F;
+    }
+
+    private String defaultObservationAnswerLabel(PdfInterviewQuestion question, int index) {
+        String prompt = question.prompt() == null ? "" : question.prompt().trim().toUpperCase(Locale.ROOT);
+        int itemNumber = index;
+        if (prompt.matches("D\\d+.*")) {
+            int end = 1;
+            while (end < prompt.length() && Character.isDigit(prompt.charAt(end))) end++;
+            try {
+                itemNumber = Integer.parseInt(prompt.substring(1, end));
+            } catch (NumberFormatException ignored) {
+                itemNumber = index;
+            }
+        }
+        return switch (itemNumber) {
+            case 1 -> "Tema";
+            case 2 -> "Estrategias";
+            case 3 -> "Orientaciones";
+            case 4 -> "Objetivo";
+            case 5 -> "Metodología";
+            case 6 -> "Proceso";
+            case 10 -> "Recursos";
+            default -> "Estrategia";
+        };
+    }
+
+    private String observationPrompt(PdfInterviewQuestion question, char group, int index) {
+        String prompt = question.prompt() == null ? "" : question.prompt().trim();
+        if (prompt.matches("(?i)^[BCD]\\d+.*")) return prompt;
+        return group == '\0' ? prompt : group + String.valueOf(index) + ". " + prompt;
+    }
+
+    private void writeObservationSectionHeading(String heading) throws IOException {
+        ensureSpace(28F);
+        writeTextAt(safeText(heading), boldFont, 11F, Color.BLACK, MARGIN, y);
+        y -= 23F;
+    }
+
+    private void writeObservationField(String label, String value) throws IOException {
+        String cleanLabel = safeText(label) + ":";
+        float labelWidth = textWidth(cleanLabel, regularFont, BODY_SIZE);
+        float valueX = MARGIN + labelWidth + 8F;
+        float availableWidth = pageWidth() - MARGIN - valueX;
+        String cleanValue = value == null ? "" : safeText(value);
+        List<String> valueLines = cleanValue.isBlank()
+                ? List.of("") : wrapText(cleanValue, regularFont, BODY_SIZE, availableWidth);
+        for (String valueLine : valueLines) {
+            ensureSpace(BODY_LEADING + 4F);
+            writeTextAt(cleanLabel, regularFont, BODY_SIZE, Color.BLACK, MARGIN, y);
+            if (!valueLine.isBlank()) {
+                writeTextAt(valueLine, regularFont, BODY_SIZE, Color.BLACK, valueX, y);
+            } else {
+                contentStream.setStrokingColor(new Color(85, 85, 85));
+                contentStream.setLineWidth(0.45F);
+                contentStream.moveTo(valueX, y - 3F);
+                contentStream.lineTo(pageWidth() - MARGIN, y - 3F);
+                contentStream.stroke();
+            }
+            y -= BODY_LEADING + 4F;
+        }
+    }
+
+    private void writeObservationRules(int count) throws IOException {
+        for (int index = 0; index < count; index++) {
+            ensureSpace(23F);
+            contentStream.setStrokingColor(new Color(85, 85, 85));
+            contentStream.setLineWidth(0.45F);
+            contentStream.moveTo(MARGIN, y - 4F);
+            contentStream.lineTo(pageWidth() - MARGIN, y - 4F);
+            contentStream.stroke();
+            y -= 23F;
+        }
+    }
+
+    private void writeRightLabeledLine(String label, String value) throws IOException {
+        String text = safeText(label) + "  " + safeText(value);
+        float width = regularFont.getStringWidth(text) / 1000F * 11F;
+        ensureSpace(20F);
+        writeTextAt(text, boldFont, 11F, Color.BLACK, pageWidth() - MARGIN - width, y);
+        y -= 20F;
+    }
+
+    private void writeLabeledLine(String label, String value) throws IOException {
+        String text = label == null || label.isBlank()
+                ? safeText(value)
+                : safeText(label) + ": " + safeText(value);
+        List<String> lines = wrapText(text, regularFont, BODY_SIZE, pageWidth() - MARGIN * 2F);
+        for (String line : lines) {
+            ensureSpace(BODY_LEADING);
+            writeTextAt(line, regularFont, BODY_SIZE, Color.BLACK, MARGIN, y);
+            y -= BODY_LEADING;
+        }
+    }
+
+    private void writeInterviewSignatures(String interviewer, String respondent, String responseDate,
+            boolean blankCopy, boolean observation) throws IOException {
+        ensureSpace(180F);
+        verticalSpace(18F);
+        String date = responseDate == null || responseDate.isBlank() ? "________________________" : safeText(responseDate);
+        writeLabeledLine("Fecha de entrevista", date);
+        verticalSpace(10F);
+        writeCentered("GRACIAS POR SU COOPERACIÓN", boldFont, 12F, 18F);
+        verticalSpace(44F);
+        float gap = 32F;
+        float columnWidth = (pageWidth() - MARGIN * 2F - gap) / 2F;
+        float left = MARGIN;
+        float right = MARGIN + columnWidth + gap;
+        writeSignatureField(left, columnWidth, interviewer,
+                observation ? "Firma del estudiante / observador/a" : "Firma del entrevistador/a");
+        writeSignatureField(right, columnWidth, respondent,
+                observation ? "Firma del tutor/a institucional" : "Firma del entrevistado/a");
+    }
+
+    private void writeSignatureField(float x, float width, String name, String label) throws IOException {
+        float lineY = y - 27F;
+        contentStream.setStrokingColor(Color.BLACK);
+        contentStream.setLineWidth(0.7F);
+        contentStream.moveTo(x, lineY);
+        contentStream.lineTo(x + width, lineY);
+        contentStream.stroke();
+        String displayName = name == null || name.isBlank() ? "" : safeText(name);
+        String[] nameAndCredentials = displayName.split("\\R", 2);
+        List<String> nameLines = wrapText(nameAndCredentials[0], regularFont, 10F, width);
+        float baseline = lineY - 15F;
+        for (String line : nameLines) {
+            writeTextAt(line, regularFont, 10F, Color.BLACK, x, baseline);
+            baseline -= 11F;
+        }
+        if (nameAndCredentials.length > 1 && !nameAndCredentials[1].isBlank()) {
+            for (String line : wrapText(nameAndCredentials[1], regularFont, 8F, width)) {
+                writeTextAt(line, regularFont, 8F, Color.BLACK, x, baseline);
+                baseline -= 9F;
+            }
+        }
+        writeTextAt(label, boldFont, 9.5F, Color.BLACK, x, baseline - 3F);
+    }
+
     void writeLetterhead() throws IOException {
         if (letterhead != null) {
             drawImage(document, contentStream, letterhead, MARGIN, pageHeight() - 112F,

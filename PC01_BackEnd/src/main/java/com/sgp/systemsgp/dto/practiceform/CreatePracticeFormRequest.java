@@ -31,7 +31,7 @@ public class CreatePracticeFormRequest {
     @Positive(message = "La inscripción seleccionada no es válida")
     private Long enrollmentId;
 
-    @NotNull(message = "Debe seleccionar quién responderá el formulario")
+    @NotNull(message = "Debe seleccionar el destinatario del formulario")
     private PracticeFormTargetRole targetRole;
 
     @NotBlank(message = "El título del formulario es obligatorio")

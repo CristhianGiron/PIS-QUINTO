@@ -38,6 +38,12 @@ test('tutor opens a parallel before seeing its students', async () => {
  expect(screen.getByRole('button', { name: /Ana.*Abrir práctica/ })).toBeInTheDocument();
  expect(screen.queryByRole('button', { name: /Luis.*Abrir práctica/ })).not.toBeInTheDocument();
 });
+test('a person with both practice roles can choose the separate director or tutor workspace', () => {
+ mockRoles = ['ROLE_DIRECTOR_PRACTICAS', 'ROLE_TUTOR_PRACTICAS'];
+ render(<PracticeWorkspacePage />);
+ fireEvent.click(screen.getByRole('button', { name: /Tutoría de prácticas/ }));
+ expect(window.location.hash).toBe('#practices?roleMode=tutor');
+});
 test('workspace retains only selected practice photos and carries the practice into the upload form', async () => {
  render(<PracticeWorkspacePage route="practices/7/photos" />);
  expect(await screen.findByText('Evidencia actual')).toBeInTheDocument();

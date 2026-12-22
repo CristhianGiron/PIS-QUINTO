@@ -64,6 +64,12 @@ public class StudentPracticeFormQuestion {
     @Column(nullable = false, length = 1000)
     private String prompt;
 
+    @Column(name = "observation_section", length = 1)
+    private String observationSection;
+
+    @Column(name = "answer_label", length = 80)
+    private String answerLabel;
+
     @Builder.Default
     private boolean required = true;
 
@@ -76,7 +82,4 @@ public class StudentPracticeFormQuestion {
     @Builder.Default
     private List<StudentPracticeFormOption> options = new ArrayList<>();
 
-    @Lob
-    @Column(columnDefinition = "LONGTEXT")
-    private String studentInterpretation;
 }

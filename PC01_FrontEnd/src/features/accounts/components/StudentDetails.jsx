@@ -12,6 +12,8 @@ export function StudentDetails({ student }) {
     ['Dirección', student?.address || student?.studentAddress],
   ];
   const academic = [
+    ['Títulos académicos', Array.isArray(student?.academicTitles) ? student.academicTitles.join('; ') : student?.academicTitles],
+    ['Verificación de títulos', student?.academicTitles?.length ? (student.academicTitlesVerified ? 'Verificados' : 'Pendiente') : null],
     ['Facultad', student?.faculty || student?.facultyName],
     ['Carrera', student?.career || student?.careerName],
     ['Ciclo académico', student?.academicCycle || student?.academicCycleName || student?.studentAcademicCycle || student?.courseAcademicCycle],

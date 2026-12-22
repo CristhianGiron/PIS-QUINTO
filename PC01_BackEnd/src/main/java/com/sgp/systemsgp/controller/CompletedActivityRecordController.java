@@ -140,7 +140,7 @@ public class CompletedActivityRecordController {
             @PathVariable Long id) {
 
         return PdfResponseFactory.attachment(
-                completedActivityRecordService.exportApprovedPdf(
+                completedActivityRecordService.downloadPdf(
                         id,
                         authentication.getName()),
                 "L.6. Registro de Actividades Cumplidas.pdf");

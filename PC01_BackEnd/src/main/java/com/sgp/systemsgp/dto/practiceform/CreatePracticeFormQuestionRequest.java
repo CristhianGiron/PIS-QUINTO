@@ -35,6 +35,12 @@ public class CreatePracticeFormQuestionRequest {
     @Size(max = 1000, message = "La pregunta no puede superar 1000 caracteres")
     private String prompt;
 
+    @Size(max = 1, message = "El apartado debe ser una letra")
+    private String observationSection;
+
+    @Size(max = 80, message = "La etiqueta de respuesta no puede superar 80 caracteres")
+    private String answerLabel;
+
     private Boolean required;
 
     @Min(value = 0, message = "La escala mínima no puede ser negativa")

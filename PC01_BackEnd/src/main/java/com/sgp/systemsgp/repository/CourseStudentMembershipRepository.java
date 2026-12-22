@@ -22,6 +22,7 @@ import org.springframework.data.repository.query.Param;
 public interface CourseStudentMembershipRepository extends JpaRepository<CourseStudentMembership,Long> {
     List<CourseStudentMembership> findByStudent_IdAndActiveTrue(Long studentId);
     boolean existsByCourse_IdAndStudent_IdAndActiveTrue(Long courseId,Long studentId);
+    boolean existsByCourse_PracticeTutor_UsernameAndStudent_IdAndActiveTrue(String practiceTutorUsername,Long studentId);
     Optional<CourseStudentMembership> findByCourse_IdAndStudent_Id(Long courseId,Long studentId);
     List<CourseStudentMembership> findByCourse_IdOrderByIdAsc(Long courseId);
 

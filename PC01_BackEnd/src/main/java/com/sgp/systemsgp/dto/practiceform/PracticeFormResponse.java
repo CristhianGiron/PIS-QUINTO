@@ -41,6 +41,8 @@ public class PracticeFormResponse {
 
     private String studentFullName;
 
+    private String institutionalTutorName;
+
     private Long educationalInstitutionId;
 
     private String educationalInstitutionName;
@@ -59,9 +61,15 @@ public class PracticeFormResponse {
 
     private LocalDateTime createdAt;
 
-    private LocalDateTime answeredAt;
+    private String completedPdfFilename;
 
-    private PracticeFormResponseSummary response;
+    private Long completedPdfSize;
+
+    private LocalDateTime completedPdfUploadedAt;
+
+    private String completedPdfUploadedBy;
+
+    private String completedPdfUrl;
 
     private List<PracticeFormQuestionResponse> questions;
 }

@@ -84,8 +84,14 @@ final class DocumentPdfData {
     static String name(Account account) {
         if (account == null) return null;
         if (account.getPerson() == null) return account.getUsername();
-        return (Objects.toString(account.getPerson().getNames(), "") + " "
+        String fullName = (Objects.toString(account.getPerson().getNames(), "") + " "
                 + Objects.toString(account.getPerson().getLastNames(), "")).trim();
+        if (fullName.isBlank()) fullName = account.getUsername();
+        List<String> titles = !account.getPerson().isAcademicTitlesVerified() || account.getPerson().getAcademicTitles() == null
+                ? List.of()
+                : account.getPerson().getAcademicTitles().stream()
+                        .filter(Objects::nonNull).map(String::trim).filter(title -> !title.isBlank()).distinct().toList();
+        return titles.isEmpty() ? fullName : fullName + "\nCredenciales académicas: " + String.join("; ", titles);
     }
 
     static String career(Course course, Account student) {

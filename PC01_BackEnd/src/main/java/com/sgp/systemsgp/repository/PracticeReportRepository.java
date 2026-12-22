@@ -68,9 +68,12 @@ public interface PracticeReportRepository
             "reviewedBy",
             "directorReviewedBy"
     })
-    List<PracticeReport> findByCourse_PracticeTutor_UsernameAndStatusInAndCourse_ActiveTrueAndCourse_DeletedFalseAndDeletedFalse(
+    List<PracticeReport> findByCourse_PracticeTutor_UsernameAndStatusInAndDeletedFalse(
             String username,
             List<PracticeReportStatus> statuses);
+
+    @EntityGraph(attributePaths = {"enrollment", "student", "course", "educationalInstitution", "reviewedBy", "directorReviewedBy"})
+    List<PracticeReport> findByCourse_PracticeTutor_UsernameAndDeletedFalse(String username);
 
     @EntityGraph(attributePaths = {
             "enrollment",

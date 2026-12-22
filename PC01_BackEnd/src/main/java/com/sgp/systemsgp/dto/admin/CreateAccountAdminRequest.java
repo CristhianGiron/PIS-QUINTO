@@ -51,6 +51,11 @@ public class CreateAccountAdminRequest {
     @Size(max = 255, message = "La dirección no puede superar 255 caracteres")
     private String address;
 
+    @Size(max = 10, message = "Puedes registrar hasta 10 títulos académicos")
+    private List<@NotBlank @Size(max = 160, message = "Cada título puede tener hasta 160 caracteres") String> academicTitles;
+
+    private boolean academicTitlesVerified;
+
     @NotBlank(message = "El rol es obligatorio")
     private String role;
 

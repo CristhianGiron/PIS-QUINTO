@@ -134,8 +134,9 @@ public class PracticeReportController {
             @RequestParam(required = false) List<Long> annexFormIds,
             @RequestParam(required = false) List<Long> annexPlanIds,
             @RequestParam(required = false) List<Long> annexPhotoIds,
+            @RequestParam(required = false) List<Long> annexAttachmentIds,
             @RequestParam(defaultValue = "false") boolean includeAgreement) {
-        return PdfResponseFactory.inline(practiceReportService.previewPdf(id, authentication.getName(), annexVersionIds, annexFormIds, annexPlanIds, annexPhotoIds, includeAgreement));
+        return PdfResponseFactory.inline(practiceReportService.previewPdf(id, authentication.getName(), annexVersionIds, annexFormIds, annexPlanIds, annexPhotoIds, annexAttachmentIds, includeAgreement));
     }
 
     @GetMapping("/{id}/annex-options")
@@ -153,12 +154,13 @@ public class PracticeReportController {
             @RequestParam(required = false) List<Long> annexFormIds,
             @RequestParam(required = false) List<Long> annexPlanIds,
             @RequestParam(required = false) List<Long> annexPhotoIds,
+            @RequestParam(required = false) List<Long> annexAttachmentIds,
             @RequestParam(defaultValue = "false") boolean includeAgreement) {
 
         return PdfResponseFactory.attachment(
-                practiceReportService.exportApprovedPdf(
+                practiceReportService.exportCurrentPdf(
                         id,
-                        authentication.getName(), annexVersionIds, annexFormIds, annexPlanIds, annexPhotoIds, includeAgreement),
+                        authentication.getName(), annexVersionIds, annexFormIds, annexPlanIds, annexPhotoIds, annexAttachmentIds, includeAgreement),
                 "L.1. Informe de Actividades Cumplidas.pdf");
     }
 

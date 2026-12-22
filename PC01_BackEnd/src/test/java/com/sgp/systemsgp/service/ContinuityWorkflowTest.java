@@ -135,9 +135,9 @@ class ContinuityWorkflowTest {
   var plan=submittedPlan();returnPlan(plan,director,"DIRECTOR_PRACTICAS",200,"Corregir");
   mvc.perform(get("/api/didactic-plans/"+plan.getId()+"/revisions").with(user(foreignDirector.getUsername()).roles("DIRECTOR_PRACTICAS"))).andExpect(status().isForbidden());
  }
- @Test void answeredInterviewRemainsAssignedToExactlyItsRecipient()throws Exception{
+ @Test void receivedPdfRemainsAssignedToExactlyItsRecipient()throws Exception{
   var form=save(StudentPracticeForm.builder().enrollment(enrollment).student(student).educationalInstitution(school).targetAccount(tutor)
-   .targetRole(PracticeFormTargetRole.INSTITUTIONAL_TUTOR).formKind(PracticeFormKind.INTERVIEW).status(PracticeFormStatus.ANSWERED).title("Entrevista respondida").build());em.flush();
+   .targetRole(PracticeFormTargetRole.INSTITUTIONAL_TUTOR).formKind(PracticeFormKind.INTERVIEW).status(PracticeFormStatus.PDF_RECEIVED).title("Entrevista con PDF recibido").build());em.flush();
   mvc.perform(get("/api/practice-forms/assigned").with(user(tutor.getUsername()).roles("TUTOR_INSTITUCIONAL"))).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].id").value(form.getId()));
   mvc.perform(get("/api/practice-forms/assigned").with(user(practiceTutor.getUsername()).roles("TUTOR_PRACTICAS"))).andExpect(status().isForbidden());
   assertThat(forms.assignedForms(director.getUsername())).isEmpty();

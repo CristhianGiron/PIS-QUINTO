@@ -101,6 +101,9 @@ public class AdminAccountService {
                                 request.getGradeParallelId(),
                                 institution);
 
+                java.util.List<String> academicTitles = roleNames.contains(RoleName.ROLE_ESTUDIANTE.name())
+                        ? java.util.List.of()
+                        : cleanAcademicTitles(request.getAcademicTitles());
                 Person person = Person.builder()
                                 .names(request.getNames())
                                 .lastNames(request.getLastNames())
@@ -108,6 +111,8 @@ public class AdminAccountService {
                                 .institutionalEmail(request.getInstitutionalEmail())
                                 .phone(request.getPhone())
                                 .address(request.getAddress())
+                                .academicTitles(academicTitles)
+                                .academicTitlesVerified(!academicTitles.isEmpty() && request.isAcademicTitlesVerified())
                                 .build();
 
                 Account account = Account.builder()
@@ -127,6 +132,11 @@ public class AdminAccountService {
                 Account saved = accountRepository.save(account);
 
                 return saved.getId();
+        }
+
+        private java.util.List<String> cleanAcademicTitles(java.util.List<String> titles) {
+                if (titles == null) return java.util.List.of();
+                return titles.stream().map(String::trim).filter(title -> !title.isBlank()).distinct().toList();
         }
 
         @Transactional

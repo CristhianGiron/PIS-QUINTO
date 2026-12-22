@@ -15,6 +15,7 @@ package com.sgp.systemsgp.controller;
 import com.sgp.systemsgp.dto.practicephoto.PracticePhotoFileResponse;
 import com.sgp.systemsgp.dto.practicephoto.PracticePhotoResponse;
 import com.sgp.systemsgp.service.PracticePhotoService;
+import com.sgp.systemsgp.service.pdf.EvidenceGridPdfService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ContentDisposition;
@@ -41,6 +42,7 @@ import java.util.List;
 public class PracticePhotoController {
 
     private final PracticePhotoService practicePhotoService;
+    private final EvidenceGridPdfService evidenceGridPdfService;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ESTUDIANTE')")
@@ -99,6 +101,21 @@ public class PracticePhotoController {
         return practicePhotoService.enrollmentPhotos(
                 enrollmentId,
                 authentication.getName());
+    }
+
+    @GetMapping(value = "/enrollment/{enrollmentId}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    @PreAuthorize("hasAnyRole('ESTUDIANTE','TUTOR_PRACTICAS','TUTOR_INSTITUCIONAL','DIRECTOR_PRACTICAS','ADMIN')")
+    public ResponseEntity<byte[]> enrollmentEvidencePdf(
+            Authentication authentication,
+            @PathVariable Long enrollmentId) {
+
+        byte[] pdf = evidenceGridPdfService.createForEnrollment(enrollmentId, authentication.getName());
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .contentLength(pdf.length)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename("Evidencias-fotograficas-APA7.pdf").build().toString())
+                .body(pdf);
     }
 
     @GetMapping("/{id}")

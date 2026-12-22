@@ -146,7 +146,8 @@ public class NotificationService {
                 plan.getCourse(),
                 "plan de actividades",
                 documentLink("activity-plans", plan.getId()),
-                "ACTIVITY_PLAN_SUBMITTED");
+                "ACTIVITY_PLAN_SUBMITTED",
+                plan.getReviewCycle() != null && plan.getReviewCycle() > 1);
     }
 
     @Transactional
@@ -161,7 +162,8 @@ public class NotificationService {
                 report.getCourse(),
                 "informe de prácticas",
                 documentLink("practice-reports", report.getId()),
-                "PRACTICE_REPORT_SUBMITTED");
+                "PRACTICE_REPORT_SUBMITTED",
+                report.getReviewCycle() != null && report.getReviewCycle() > 1);
     }
 
     @Transactional
@@ -177,6 +179,7 @@ public class NotificationService {
                 "informe final",
                 documentLink("final-reports", report.getId()),
                 "FINAL_REPORT_SUBMITTED",
+                report.getReviewCycle() != null && report.getReviewCycle() > 1,
                 InstitutionalAssignmentResolver.institutionalTutor(report.getEnrollment()));
     }
 
@@ -192,7 +195,8 @@ public class NotificationService {
                 record.getCourse(),
                 "registro de actividades cumplidas",
                 documentLink("completed-records", record.getId()),
-                "COMPLETED_ACTIVITY_RECORD_SUBMITTED");
+                "COMPLETED_ACTIVITY_RECORD_SUBMITTED",
+                record.getReviewCycle() != null && record.getReviewCycle() > 1);
     }
 
     private void notifyDocumentSubmitted(
@@ -202,6 +206,7 @@ public class NotificationService {
             String documentName,
             String link,
             String type,
+            boolean update,
             Account... additionalRecipients) {
 
         if (course == null) {
@@ -225,19 +230,18 @@ public class NotificationService {
         String courseName = StringUtils.hasText(course.getName())
                 ? course.getName()
                 : "sin nombre";
-        String title = "Nuevo " + documentName + " enviado";
-        String message = String.format(
-                "El estudiante %s ha enviado el %s del curso %s para revisión.",
-                studentName,
-                documentName,
-                courseName);
+        String title = update ? "Actualización de " + documentName : "Nuevo " + documentName + " enviado";
+        String message = update
+                ? String.format("El estudiante %s ha enviado una actualización del %s del curso %s para revisión.", studentName, documentName, courseName)
+                : String.format("El estudiante %s ha enviado el %s del curso %s para revisión.", studentName, documentName, courseName);
+        String notificationType = update ? type.replace("_SUBMITTED", "_UPDATED") : type;
 
         recipients.values().forEach(recipient -> createNotification(
                 recipient,
                 title,
                 message,
                 link,
-                type));
+                notificationType));
     }
 
     @Transactional
